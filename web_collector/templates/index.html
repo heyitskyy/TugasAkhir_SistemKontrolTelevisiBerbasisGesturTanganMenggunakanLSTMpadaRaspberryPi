@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gesture Data Collector — TA ITS</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    :root {
+      --bg: #090d16;
+      --surface: #0f172a;
+      --surface2: #1e293b;
+      --surface3: #334155;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --green: #10b981;
+      --yellow: #f59e0b;
+      --red: #ef4444;
+      --purple: #8b5cf6;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+    .app-root {
+      display: grid;
+      grid-template-rows: 54px 1fr;
+      height: 100vh;
+    }
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .topbar-title {
+      font-weight: 700;
+      font-size: 14.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.01em;
+    }
+    .topbar-title .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .cam-select {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+    .cam-select:focus { border-color: var(--accent); }
+    .btn-icon {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 5px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+    }
+    .btn-icon:hover { background: var(--surface3); }
+    .btn-icon.active { background: rgba(59, 130, 246, 0.2); border-color: var(--accent); color: #fff; }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-green { background: rgba(16, 185, 129, 0.15); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-yellow { background: rgba(245, 158, 11, 0.15); color: var(--yellow); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-red { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .badge-blue { background: rgba(59, 130, 246, 0.15); color: var(--accent); border: 1px solid rgba(59, 130, 246, 0.3); }
+
+    /* Main split layout */
+    .main-split {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .camera-col {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+      min-height: 0;
+      padding: 14px 16px;
+      gap: 12px;
+    }
+
+    /* Gesture quick chips */
+    .gesture-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .g-chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: var(--surface);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .g-chip.active { color: #fff; }
+    .g-chip:hover { filter: brightness(1.2); }
+
+    /* Camera viewport */
+    .camera-wrapper {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .camera-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .cam-osd {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .osd-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Big Countdown Overlay */
+    .countdown-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .countdown-overlay.active { display: flex; }
+    .countdown-num {
+      font-size: 110px;
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 0 50px var(--accent);
+      animation: zoomin 0.85s ease-out;
+      line-height: 1;
+    }
+    .countdown-sub {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--yellow);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    @keyframes zoomin { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    /* Action row buttons */
+    .action-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 9px 18px;
+      border-radius: var(--radius-sm);
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+    .btn kbd {
+      font-size: 10px;
+      opacity: 0.75;
+      font-family: inherit;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .btn-primary { background: var(--green); color: #fff; }
+    .btn-primary:hover { background: #0d9e6e; }
+    .btn-primary:disabled { background: #1f3d32; color: #4e7d69; cursor: not-allowed; }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { background: var(--surface3); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+    .btn-muted { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-muted:hover { background: var(--surface3); }
+
+    .auto-rec-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .auto-rec-wrap input { cursor: pointer; accent-color: var(--accent); }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      min-height: 0;
+    }
+    .dash-section {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dash-section:last-child { border-bottom: none; }
+    .dash-section-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rec-status-box {
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+    }
+    .rec-status-label { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+    .rec-status-val { font-size: 22px; font-weight: 700; color: var(--text); }
+    .rec-status-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .rec-progress-bar { height: 5px; background: var(--surface3); border-radius: 4px; margin-top: 8px; overflow: hidden; }
+    .rec-progress-fill { height: 5px; background: var(--green); transition: width 0.12s; border-radius: 4px; }
+
+    .gesture-target-card {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 2px solid;
+      transition: all 0.2s;
+    }
+    .gesture-target-label { font-size: 13px; font-weight: 700; }
+    .gesture-target-action { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .param-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .param-row:last-child { border-bottom: none; }
+    .param-label { font-size: 11px; color: var(--muted); }
+    .param-value { font-size: 12px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; }
+    .param-cycle-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s;
+    }
+    .param-cycle-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+    .subject-row { display: flex; gap: 6px; margin-top: 2px; }
+    .subject-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      color: var(--text);
+      font-size: 12px;
+      font-family: inherit;
+    }
+    .subject-input:focus { outline: none; border-color: var(--accent); }
+    .btn-set {
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .stats-list { display: flex; flex-direction: column; gap: 6px; }
+    .stat-row { display: flex; align-items: center; gap: 8px; }
+    .stat-label { font-size: 11px; color: var(--muted); width: 88px; flex-shrink: 0; }
+    .stat-bar-wrap { flex: 1; height: 6px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+    .stat-bar-fill { height: 6px; border-radius: 4px; transition: width 0.3s; }
+    .stat-count { font-size: 11px; font-weight: 700; color: var(--text); width: 28px; text-align: right; }
+
+    .shortcuts { display: flex; flex-wrap: wrap; gap: 5px; }
+    .shortcut-chip {
+      font-size: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 3px 6px;
+      color: var(--muted);
+    }
+    .shortcut-chip kbd { font-size: 10px; color: var(--text); font-family: inherit; font-weight: 600; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      border-radius: var(--radius-sm);
+      padding: 10px 18px;
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.25s;
+      pointer-events: none;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+<div class="app-root">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">
+        <span class="dot"></span>
+        Gesture Data Collector — TA ITS
+      </div>
+      <span id="handChip" class="badge badge-red">✋ No Hand</span>
+      <span id="fpsChip"  class="badge badge-blue">FPS: 0</span>
+      <span id="seqChip"  class="badge badge-yellow">Seq #—</span>
+    </div>
+
+    <div class="topbar-right">
+      <label for="camSelect" style="font-size:11px;color:var(--muted)">Kamera:</label>
+      <select id="camSelect" class="cam-select" onchange="switchCamera(this.value)">
+        <option value="0">Index 0 (Default)</option>
+        <option value="1">Index 1</option>
+        <option value="2">Index 2</option>
+      </select>
+
+      <button class="btn-icon active" id="audioToggleBtn" onclick="toggleAudio()" title="Toggle Bunyi Beep">
+        <span id="audioIcon">🔊</span> Audio
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Body -->
+  <div class="main-split">
+    <!-- Camera Column -->
+    <div class="camera-col">
+      <!-- Quick Gesture Selection Bar -->
+      <div class="gesture-bar" id="gestureBar">
+        <div class="g-chip active" id="g1" onclick="setGesture('1')">1 — swipe_right</div>
+        <div class="g-chip" id="g2" onclick="setGesture('2')">2 — swipe_left</div>
+        <div class="g-chip" id="g3" onclick="setGesture('3')">3 — rotate_right</div>
+        <div class="g-chip" id="g4" onclick="setGesture('4')">4 — rotate_left</div>
+        <div class="g-chip" id="g5" onclick="setGesture('5')">5 — no_gesture</div>
+      </div>
+
+      <!-- Live Stream Viewport -->
+      <div class="camera-wrapper" id="cameraWrapper">
+        <img id="camImg" src="/video_feed" alt="Live Camera Feed"/>
+        <div class="cam-osd">
+          <span class="osd-badge">● Live 640x480 (Native)</span>
+          <span class="osd-badge" id="osdHand" style="color:var(--red)">NO HAND</span>
+        </div>
+        <div class="countdown-overlay" id="cdOverlay">
+          <span class="countdown-num" id="cdNum">3</span>
+          <span class="countdown-sub">Bersiap melakukan gestur...</span>
+        </div>
+      </div>
+
+      <!-- Action Row -->
+      <div class="action-row">
+        <button class="btn btn-primary" id="btnRec" onclick="sendCmd('start_record')">
+          ▶ Rekam &nbsp;<kbd>[Spasi]</kbd>
+        </button>
+        <button class="btn btn-secondary" onclick="snapPhoto()" title="Ambil foto bukti dataset untuk dokumentasi & lampiran skripsi">
+          📸 Snap Foto &nbsp;<kbd>[C]</kbd>
+        </button>
+        <button class="btn btn-danger" onclick="sendCmd('cancel')">
+          ✕ Batal &nbsp;<kbd>[E]</kbd>
+        </button>
+        <button class="btn btn-muted" onclick="sendCmd('undo')" title="Hapus sequence terakhir">
+          ↺ Undo &nbsp;<kbd>[Z]</kbd>
+        </button>
+
+        <label class="auto-rec-wrap" title="Otomatis rekam sequence berikutnya setelah jeda 2.5 detik">
+          <input type="checkbox" id="autoRecToggle" onchange="toggleAutoRecord(this.checked)"/>
+          Auto-Record loop
+        </label>
+      </div>
+    </div>
+
+    <!-- Sidebar Dashboard -->
+    <div class="sidebar">
+      <!-- Status Rekaman -->
+      <div class="dash-section">
+        <div class="dash-section-title">Status Rekaman</div>
+        <div class="rec-status-box">
+          <div class="rec-status-label" id="recLabel">● Menunggu Input</div>
+          <div class="rec-status-val">
+            <span id="recFrameCount">0</span>
+            <span style="font-size:13px;font-weight:400;color:var(--muted)">/ 30 frame</span>
+          </div>
+          <div class="rec-progress-bar">
+            <div class="rec-progress-fill" id="recProgressFill" style="width:0%"></div>
+          </div>
+          <div class="rec-status-sub" style="margin-top:6px">
+            Sequence ID: <strong id="seqId" style="color:var(--text)">#—</strong>
+          </div>
+          <div class="rec-status-sub" style="margin-top:4px">
+            Frame miss: <strong id="missCount" style="color:var(--green)">0 / 5</strong>
+            &middot; Ditolak: <strong id="rejectCount" style="color:var(--text)">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Target Gestur Aktif -->
+      <div class="dash-section">
+        <div class="dash-section-title">Gestur Aktif</div>
+        <div class="gesture-target-card" id="gestureCard">
+          <div class="gesture-target-label" id="gestureCardLabel">swipe_right</div>
+          <div class="gesture-target-action" id="gestureCardAction">Next Channel (CH+)</div>
+        </div>
+      </div>
+
+      <!-- Metadata Pengambilan Data -->
+      <div class="dash-section">
+        <div class="dash-section-title">Metadata Sesi</div>
+
+        <div class="param-row">
+          <span class="param-label">Subjek:</span>
+          <div class="subject-row">
+            <input type="text" id="subjectInput" class="subject-input" value="S01" maxlength="10"/>
+            <button class="btn-set" onclick="setSubject()">Set</button>
+          </div>
+        </div>
+
+        <div class="param-row">
+          <span class="param-label">Jarak:</span>
+          <div class="param-value">
+            <span id="distVal">1.0 m</span>
+            <button class="param-cycle-btn" onclick="sendCmd('cycle_distance')" title="Cycle Jarak [D]">↻</button>
+          </div>
+        </div>
+
+        <div class="param-row">
+          <span class="param-label">Cahaya:</span>
+          <div class="param-value">
+            <span id="lightVal">Normal</span>
+            <button class="param-cycle-btn" onclick="sendCmd('cycle_lighting')" title="Cycle Cahaya [L]">↻</button>
+          </div>
+        </div>
+
+        <div class="param-row">
+          <span class="param-label">Tangan:</span>
+          <div class="param-value">
+            <span id="handVal">Right</span>
+            <button class="param-cycle-btn" onclick="sendCmd('cycle_hand')" title="Cycle Tangan [H]">↻</button>
+          </div>
+        </div>
+
+        <div class="param-row">
+          <span class="param-label">Posisi:</span>
+          <div class="param-value">
+            <span id="postureVal">Duduk</span>
+            <button class="param-cycle-btn" onclick="sendCmd('cycle_posture')" title="Cycle Posisi [P]">↻</button>
+          </div>
+        </div>
+
+        <div class="param-row">
+          <span class="param-label">Kecepatan:</span>
+          <div class="param-value">
+            <span id="speedVal">Normal</span>
+            <button class="param-cycle-btn" onclick="sendCmd('cycle_speed')" title="Cycle Kecepatan [V]">↻</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Dataset -->
+      <div class="dash-section" style="flex:1">
+        <div class="dash-section-title">
+          <span>Distribusi Dataset</span>
+          <span style="font-size:9.5px;color:var(--accent);text-transform:none">Real-time</span>
+        </div>
+        <div class="stats-list" id="statsList">
+          <div style="font-size:11px;color:var(--muted)">Memuat statistik...</div>
+        </div>
+      </div>
+
+      <!-- Shortcuts Footer -->
+      <div class="dash-section" style="padding:10px 16px">
+        <div class="dash-section-title" style="margin-bottom:6px">Shortcuts</div>
+        <div class="shortcuts">
+          <div class="shortcut-chip"><kbd>Spasi</kbd> Rekam</div>
+          <div class="shortcut-chip"><kbd>C</kbd> Snap Foto</div>
+          <div class="shortcut-chip"><kbd>E</kbd> Batal</div>
+          <div class="shortcut-chip"><kbd>Z</kbd> Undo</div>
+          <div class="shortcut-chip"><kbd>1-5</kbd> Gestur</div>
+          <div class="shortcut-chip"><kbd>D</kbd> Jarak</div>
+          <div class="shortcut-chip"><kbd>L</kbd> Cahaya</div>
+          <div class="shortcut-chip"><kbd>H</kbd> Tangan</div>
+          <div class="shortcut-chip"><kbd>A</kbd> Auto-Rec</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Notifikasi</div>
+
+<script>
+const GESTURES = {
+  "1": { label: "swipe_right",  action: "Next Channel (CH+)", color: "#3b82f6" },
+  "2": { label: "swipe_left",   action: "Prev Channel (CH-)", color: "#8b5cf6" },
+  "3": { label: "rotate_right", action: "Volume Up (VOL+)",   color: "#10b981" },
+  "4": { label: "rotate_left",  action: "Volume Down (VOL-)", color: "#f59e0b" },
+  "5": { label: "no_gesture",   action: "Idle / Negatif",     color: "#6b7280" },
+};
+
+let audioEnabled = true;
+let autoRecordEnabled = false;
+let autoRecordTimer = null;
+let prevLastSavedId = null;
+let prevRejectCount = null;
+let prevRecording = false;
+let lastCdVal = 0;
+let audioCtx = null;
+
+// Web Audio Beep Generator
+function playBeep(freq = 600, duration = 0.12) {
+  if (!audioEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc  = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+
+function toggleAudio() {
+  audioEnabled = !audioEnabled;
+  const btn = document.getElementById("audioToggleBtn");
+  const icon = document.getElementById("audioIcon");
+  if (audioEnabled) {
+    btn.classList.add("active");
+    icon.textContent = "🔊";
+    showToast("Audio diaktifkan");
+    playBeep(600, 0.08);
+  } else {
+    btn.classList.remove("active");
+    icon.textContent = "🔇";
+    showToast("Audio dibisukan");
+  }
+}
+
+function toggleAutoRecord(val) {
+  autoRecordEnabled = val;
+  if (!val && autoRecordTimer) {
+    clearTimeout(autoRecordTimer);
+    autoRecordTimer = null;
+  }
+  showToast(val ? "Auto-Record AKTIF: jeda 2.5s tiap selesai" : "Auto-Record DINONAKTIFKAN");
+}
+
+// Polling /api/state
+async function pollState() {
+  try {
+    const res  = await fetch("/api/state");
+    if (!res.ok) return;
+    const data = await res.json();
+    renderState(data);
+  } catch(e) {}
+}
+setInterval(pollState, 250);
+pollState();
+
+function renderState(s) {
+  const fpsChip = document.getElementById("fpsChip");
+  fpsChip.textContent = "FPS: " + (s.fps || 0);
+  if (s.fps >= 20) {
+    fpsChip.className = "badge badge-green";
+  } else if (s.fps >= 14) {
+    fpsChip.className = "badge badge-blue";
+  } else {
+    fpsChip.className = "badge badge-yellow";
+  }
+  document.getElementById("seqChip").textContent = "Seq #" + s.sequence_id;
+
+  const handChip = document.getElementById("handChip");
+  const osdHand  = document.getElementById("osdHand");
+  if (s.hand_detected) {
+    handChip.textContent = "✋ Hand OK"; handChip.className = "badge badge-green";
+    osdHand.textContent  = "HAND OK";   osdHand.style.color = "var(--green)";
+  } else {
+    handChip.textContent = "✋ No Hand"; handChip.className = "badge badge-red";
+    osdHand.textContent  = "NO HAND";   osdHand.style.color = "var(--red)";
+  }
+
+  // Kamera sync (auto detect & list nama kamera asli)
+  if (s.cameras && s.cameras.length) {
+    const sel = document.getElementById("camSelect");
+    if (sel.options.length !== s.cameras.length) {
+      sel.innerHTML = s.cameras.map(c => 
+        `<option value="${c.index}">[${c.index}] ${c.name}</option>`
+      ).join("");
+    }
+    if (sel.value != s.camera_index && !sel.matches(":focus")) {
+      sel.value = s.camera_index;
+    }
+  } else if (s.camera_index !== undefined) {
+    const sel = document.getElementById("camSelect");
+    if (sel.value != s.camera_index && !sel.matches(":focus")) {
+      sel.value = s.camera_index;
+    }
+  }
+
+  // Countdown overlay & Audio Cue
+  const cdOverlay = document.getElementById("cdOverlay");
+  const cdNum     = document.getElementById("cdNum");
+  if (s.counting_down) {
+    cdOverlay.classList.add("active");
+    if (s.countdown_val !== lastCdVal) {
+      lastCdVal = s.countdown_val;
+      cdNum.textContent = s.countdown_val;
+      cdNum.style.animation = "none";
+      void cdNum.offsetWidth;
+      cdNum.style.animation = "";
+      playBeep(440, 0.08); // Beep countdown
+    }
+  } else {
+    cdOverlay.classList.remove("active");
+    lastCdVal = 0;
+  }
+
+  // Transition from countdown to recording: beep tinggi
+  if (!prevRecording && s.recording) {
+    playBeep(880, 0.16);
+  }
+  prevRecording = s.recording;
+
+  // Recording status
+  const cnt   = s.seq_count || 0;
+  const total = 30;
+  const pct   = Math.min(100, Math.round((cnt / total) * 100));
+  document.getElementById("recFrameCount").textContent   = cnt;
+  document.getElementById("recProgressFill").style.width = pct + "%";
+  document.getElementById("seqId").textContent           = "#" + s.sequence_id;
+
+  // Quality control: frame miss counter
+  const miss    = s.miss_count || 0;
+  const maxMiss = s.max_miss || 5;
+  const missEl  = document.getElementById("missCount");
+  missEl.textContent = miss + " / " + maxMiss;
+  missEl.style.color = miss === 0 ? "var(--green)"
+                     : (miss < maxMiss ? "var(--yellow)" : "var(--red)");
+  document.getElementById("rejectCount").textContent = s.reject_count || 0;
+
+  const recLabel = document.getElementById("recLabel");
+  if (s.counting_down) {
+    recLabel.textContent = "● Countdown (" + s.countdown_val + "s)...";
+    recLabel.style.color = "var(--yellow)";
+  } else if (s.recording) {
+    recLabel.textContent = "● Merekam Gesture (" + pct + "%)";
+    recLabel.style.color = "var(--red)";
+  } else {
+    recLabel.textContent = "● Menunggu Input";
+    recLabel.style.color = "var(--muted)";
+  }
+  document.getElementById("btnRec").disabled = s.recording || s.counting_down;
+
+  // Saved feedback & Auto-Record Loop
+  if (s.last_saved_id && s.last_saved_id !== prevLastSavedId) {
+    prevLastSavedId = s.last_saved_id;
+    showToast("✓ Sequence #" + s.last_saved_id + ": " + s.last_label + " tersimpan!");
+    playBeep(880, 0.10);
+    setTimeout(() => playBeep(1100, 0.12), 110);
+
+    if (autoRecordEnabled) {
+      if (autoRecordTimer) clearTimeout(autoRecordTimer);
+      showToast("Auto-Record: sequence berikutnya dalam 2.5s...");
+      autoRecordTimer = setTimeout(() => {
+        sendCmd("start_record");
+      }, 2500);
+    }
+  }
+
+  // Reject feedback (sequence tidak disimpan & tidak dihitung) -> retake
+  const rc = s.reject_count || 0;
+  if (prevRejectCount !== null && rc > prevRejectCount && s.last_reject) {
+    const r = s.last_reject;
+    showToast("✗ Sequence #" + r.sequence_id + " (" + r.label + ") DITOLAK: " +
+              r.miss_count + " frame miss. Silakan retake!");
+    playBeep(300, 0.18);
+    setTimeout(() => playBeep(220, 0.25), 200);
+
+    if (autoRecordEnabled) {
+      if (autoRecordTimer) clearTimeout(autoRecordTimer);
+      autoRecordTimer = setTimeout(() => {
+        sendCmd("start_record");
+      }, 2500);
+    }
+  }
+  prevRejectCount = rc;
+
+  // Target gesture card
+  const g = GESTURES[s.gesture_key];
+  if (g) {
+    document.getElementById("gestureCardLabel").textContent  = g.label;
+    document.getElementById("gestureCardAction").textContent = g.action;
+    const card = document.getElementById("gestureCard");
+    card.style.borderColor = g.color;
+    card.style.background  = g.color + "18";
+  }
+
+  // Gesture chips update
+  for (const key of Object.keys(GESTURES)) {
+    const chip = document.getElementById("g" + key);
+    if (!chip) continue;
+    const gd   = GESTURES[key];
+    if (key === s.gesture_key) {
+      chip.classList.add("active");
+      chip.style.borderColor = gd.color;
+      chip.style.color       = "#fff";
+      chip.style.background  = gd.color + "28";
+    } else {
+      chip.classList.remove("active");
+      chip.style.borderColor = "transparent";
+      chip.style.color       = "var(--muted)";
+      chip.style.background  = "var(--surface)";
+    }
+  }
+
+  // Metadata
+  document.getElementById("distVal").textContent    = s.distance_m ? s.distance_m + " m" : "—";
+  document.getElementById("lightVal").textContent   = s.lighting  || "—";
+  document.getElementById("handVal").textContent    = s.hand      || "—";
+  document.getElementById("postureVal").textContent = s.posture   || "—";
+  document.getElementById("speedVal").textContent   = s.speed     || "—";
+
+  renderStats(s.stats || {});
+} // end renderState
+
+function renderStats(stats) {
+  const list    = document.getElementById("statsList");
+  const entries = Object.entries(stats).sort((a, b) => b[1] - a[1]);
+  const maxVal  = entries.length ? Math.max(...entries.map(e => e[1])) : 1;
+  const colors  = {
+    swipe_right:  "#3b82f6",
+    swipe_left:   "#8b5cf6",
+    rotate_right: "#10b981",
+    rotate_left:  "#f59e0b",
+    no_gesture:   "#6b7280"
+  };
+  let total = 0;
+  for (const [, c] of entries) total += c;
+
+  if (!entries.length) {
+    list.innerHTML = '<div style="font-size:11px;color:var(--muted)">Belum ada data sequence</div>';
+    return;
+  }
+
+  list.innerHTML = entries.map(([lbl, cnt]) => {
+    const pct   = maxVal > 0 ? Math.round((cnt / maxVal) * 100) : 0;
+    const color = colors[lbl] || "var(--accent)";
+    return `<div class="stat-row">
+      <div class="stat-label">${lbl}</div>
+      <div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+      <div class="stat-count">${cnt}</div>
+    </div>`;
+  }).join("") +
+    `<div style="font-size:11px;color:var(--muted);text-align:right;margin-top:8px">
+       Total: <strong style="color:var(--text)">${total} seq</strong> (${total * 30} frames)
+     </div>`;
+}
+
+async function sendCmd(cmd, value) {
+  const body = { cmd };
+  if (value !== undefined) body.value = value;
+  try {
+    const res = await fetch("/api/cmd", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    return await res.json();
+  } catch(e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+function setGesture(key) {
+  sendCmd("set_gesture", key);
+}
+
+function setSubject() {
+  const val = document.getElementById("subjectInput").value.trim();
+  if (val) {
+    sendCmd("set_subject", val);
+    showToast("Subjek diset ke: " + val);
+  }
+}
+
+async function switchCamera(idx) {
+  showToast("Mengganti kamera ke index " + idx + "...");
+  const res = await sendCmd("switch_camera", parseInt(idx));
+  if (res && res.ok) {
+    showToast("✓ Berhasil membuka kamera index " + idx);
+    // Refresh video feed stream
+    const img = document.getElementById("camImg");
+    img.src = "/video_feed?t=" + Date.now();
+  } else {
+    showToast("⚠ Gagal membuka kamera index " + idx);
+  }
+}
+
+async function snapPhoto() {
+  playBeep(1200, 0.05);
+  setTimeout(() => playBeep(1400, 0.08), 60);
+  const res = await sendCmd("snap_photo");
+  if (res && res.ok) {
+    showToast("📸 Foto tersimpan: " + res.filename);
+  } else {
+    showToast("⚠ Gagal snap foto: " + (res.filename || "Error"));
+  }
+}
+
+// Keyboard shortcuts
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  const key = e.key;
+  if (key === " " || key === "r" || key === "R") {
+    e.preventDefault();
+    sendCmd("start_record");
+  } else if (key === "c" || key === "C" || key === "f" || key === "F") {
+    e.preventDefault();
+    snapPhoto();
+  } else if (key === "Escape" || key === "e" || key === "E") {
+    if (autoRecordTimer) clearTimeout(autoRecordTimer);
+    sendCmd("cancel");
+    showToast("Rekaman dibatalkan");
+  } else if (key === "z" || key === "Z") {
+    sendCmd("undo");
+    showToast("Undo sequence terakhir");
+  } else if (["1","2","3","4","5"].includes(key)) {
+    setGesture(key);
+  } else if (key === "d" || key === "D") {
+    sendCmd("cycle_distance");
+  } else if (key === "l" || key === "L") {
+    sendCmd("cycle_lighting");
+  } else if (key === "h" || key === "H") {
+    sendCmd("cycle_hand");
+  } else if (key === "p" || key === "P") {
+    sendCmd("cycle_posture");
+  } else if (key === "v" || key === "V") {
+    sendCmd("cycle_speed");
+  } else if (key === "a" || key === "A") {
+    const toggle = document.getElementById("autoRecToggle");
+    toggle.checked = !toggle.checked;
+    toggleAutoRecord(toggle.checked);
+  }
+});
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+// Reconnect image stream if network glitch occurs
+const camImg = document.getElementById("camImg");
+camImg.onerror = () => {
+  setTimeout(() => {
+    camImg.src = "/video_feed?t=" + Date.now();
+  }, 1000);
+};
+</script>
+</body>
+</html>

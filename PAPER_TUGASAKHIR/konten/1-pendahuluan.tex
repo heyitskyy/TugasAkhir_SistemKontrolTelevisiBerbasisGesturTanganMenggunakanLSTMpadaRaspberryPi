@@ -1,0 +1,47 @@
+\chapter{PENDAHULUAN}
+
+\section{Latar Belakang}
+
+% Ubah paragraf-paragraf berikut sesuai dengan latar belakang dari tugas akhir
+\indent Latar belakang penelitian ini berangkat dari perkembangan Human-Computer Interaction (HCI) yang mendorong terciptanya interaksi lebih natural, terutama melalui hand gesture recognition (HGR). Teknologi ini memungkinkan pengguna mengontrol perangkat tanpa kontak fisik. Pendekatan tersebut sangat relevan dalam ekosistem smart home dan otomasi perangkat. Sistem berbasis gestur terbukti meningkatkan kenyamanan, efisiensi, serta aksesibilitas bagi pengguna, khususnya lansia dan penyandang disabilitas \cite{ref1}. Selain itu, integrasi HGR dengan perangkat seperti Raspberry Pi dan IoT memungkinkan pengendalian perangkat rumah tangga secara real-time dan fleksibel \cite{ref2}. Hal ini menjadikan gesture-based control sebagai solusi interaksi masa depan yang lebih intuitif dibandingkan metode konvensional seperti remote atau tombol fisik.
+
+Namun, pengembangan sistem gesture recognition masih menghadapi berbagai tantangan. Faktor lingkungan seperti pencahayaan, latar belakang kompleks, serta variasi bentuk tangan dapat mempengaruhi akurasi sistem \cite{ref3}. Selain itu, pengenalan gestur dinamis memerlukan pemodelan temporal yang kompleks dari data video \cite{ref4}. Sistem berbasis computer vision juga sering mengalami penurunan performa pada kondisi real-world serta membutuhkan model yang cukup ringan agar dapat berjalan optimal pada perangkat dengan keterbatasan resource seperti edge device.
+
+Berbagai penelitian telah mencoba mengatasi permasalahan tersebut. Penggunaan MediaPipe dan OpenCV banyak digunakan untuk deteksi tangan secara real-time dan implementasi sistem berbasis kamera \cite{ref5}. Pendekatan deep learning seperti CNN telah menunjukkan performa tinggi dalam klasifikasi gestur, bahkan pada skenario video dengan akurasi mendekati 99% \cite{ref4}. Selain itu, penelitian juga mengembangkan sistem gesture-based smart home berbasis Raspberry Pi yang mampu mengontrol perangkat secara langsung melalui relai dan GPIO \cite{ref2}. Integrasi dengan IoT juga memungkinkan kontrol multi-perangkat melalui berbagai protokol komunikasi seperti MQTT, HTTP, dan Bluetooth untuk meningkatkan fleksibilitas sistem \cite{ref1}.
+
+Meskipun demikian, masih terdapat gap penelitian dalam implementasi sistem gesture recognition yang mampu mengenali gestur dinamis secara akurat, ringan secara komputasi, dan optimal untuk edge computing. Oleh karena itu, penelitian ini bertujuan untuk mengembangkan sistem kontrol televisi berbasis gestur tangan menggunakan MediaPipe dan model Long Short-Term Memory (LSTM) untuk menangkap pola temporal gestur dinamis. Sistem diimplementasikan pada Raspberry Pi sebagai edge device dan diintegrasikan dengan modul infrared (IR) untuk menerjemahkan gestur menjadi perintah televisi. Dengan pendekatan ini, diharapkan sistem dapat memberikan solusi kontrol perangkat yang lebih natural, real-time, dan efisien dalam lingkungan smart home.
+
+\section{Rumusan Masalah}
+
+\indent Rumusan masalah dalam penelitian ini disusun berdasarkan latar belakang yang telah diuraikan sebagai berikut:
+\begin{enumerate}[label=\arabic*., leftmargin=2em, labelsep=0.5em, align=left, itemsep=0.35em, topsep=0.5em, parsep=0pt]
+	\item Bagaimana merancang dan mengimplementasikan sistem hand gesture recognition berbasis MediaPipe dan model Long Short-Term Memory (LSTM) pada Raspberry Pi yang mampu mengenali gestur tangan dinamis secara akurat dan real-time untuk kontrol televisi?
+	\item Bagaimana mengintegrasikan hasil pengenalan gestur tangan dengan modul infrared (IR) transmitter agar dapat menerjemahkan gestur menjadi perintah kontrol televisi secara contactless dan responsif?
+\end{enumerate}
+
+\section{Tujuan Penelitian}
+
+\indent Tujuan penelitian ini dirumuskan sebagai berikut:
+\begin{enumerate}[label=\arabic*., leftmargin=2em, labelsep=0.5em, align=left, itemsep=0.35em, topsep=0.5em, parsep=0pt]
+	\item Merancang dan mengimplementasikan sistem hand gesture recognition berbasis MediaPipe dan model Long Short-Term Memory (LSTM) pada Raspberry Pi yang mampu mengenali gestur tangan dinamis secara akurat dan real-time untuk kontrol televisi.
+	\item Mengintegrasikan hasil pengenalan gestur tangan dengan modul infrared (IR) transmitter sehingga gestur yang dikenali dapat diterjemahkan menjadi perintah kontrol televisi secara contactless dan responsif.
+\end{enumerate}
+
+\section{Manfaat Penelitian}
+
+\indent Manfaat penelitian ini diharapkan dapat memberikan kontribusi secara teoretis maupun praktis sebagai berikut:
+\begin{enumerate}[label=\arabic*., leftmargin=2em, labelsep=0.5em, align=left, itemsep=0.35em, topsep=0.5em, parsep=0pt]
+	\item Memberikan kontribusi pada pengembangan \emph{Human-Computer Interaction} (HCI) melalui implementasi \emph{hand gesture recognition} berbasis MediaPipe dan LSTM pada perangkat \emph{edge computing}.
+	\item Menghasilkan sistem kontrol televisi berbasis gestur tangan yang memungkinkan interaksi \emph{contactless} secara \emph{real-time} sebagai alternatif yang lebih intuitif dibandingkan \emph{remote} konvensional.
+	\item Meningkatkan aksesibilitas dan kenyamanan pengguna, khususnya bagi lansia atau penyandang keterbatasan fisik, serta membuka peluang pengembangan teknologi \emph{gesture control} pada ekosistem \emph{smart home}.
+\end{enumerate}
+
+\section{Batasan Masalah}
+
+\indent Batasan masalah dalam penelitian tugas akhir ini ditetapkan sebagai berikut:
+\begin{enumerate}[label=\arabic*., leftmargin=2em, labelsep=0.5em, align=left, itemsep=0.35em, topsep=0.5em, parsep=0pt]
+	\item Pengambilan data gestur dilakukan menggunakan kamera webcam yang terhubung ke Raspberry Pi, dengan kondisi pencahayaan normal di dalam ruangan dan latar belakang yang tidak terlalu kompleks.
+	\item Ekstraksi fitur tangan menggunakan MediaPipe Hands, dan model yang digunakan untuk klasifikasi gestur adalah Long Short-Term Memory (LSTM) tanpa membandingkan dengan model lain.
+	\item Output berupa sinyal infrared (IR) untuk mengontrol televisi, dengan pengujian pada kondisi lingkungan terbatas.
+\end{enumerate}
+

@@ -1,0 +1,243 @@
+% Ubah judul dan label berikut sesuai dengan yang diinginkan.
+\section{Proposed Method}
+\label{sec:metode}
+
+The proposed system focuses on the computational pipeline of
+sequence-based hand gesture recognition executed locally on a
+Raspberry Pi 4. This section details the software architecture, the
+gesture vocabulary and data preprocessing, the deep learning
+architecture, the edge deployment, and the evaluation metrics used to
+validate the system.
+
+\subsection{Software Pipeline Architecture}
+\label{subsec:pipeline}
+
+The proposed system focuses entirely on the computational pipeline of
+sequence-based hand gesture recognition, executed locally on a
+Raspberry Pi 4. The core software architecture is designed to process
+video streams in real time, extract spatial features, and classify
+temporal sequences without relying on external cloud processing.
+
+As illustrated in Fig. \ref{fig:pipeline}, the data processing flow
+consists of four sequential stages:
+
+\begin{figure} [ht]
+  \centering
+  \includegraphics[width=0.48\textwidth]{gambar/pipeline.png}
+  \caption{Software pipeline architecture illustrating the sequential
+  data flow from raw video capture to final logic output on the edge
+  device.}
+  \label{fig:pipeline}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Video Acquisition:} the system captures continuous
+        video frames from a standard webcam at 30 frames per second
+        (FPS) with a resolution of 320$\times$240 pixels. Each frame is
+        mirrored horizontally so that the displayed motion direction
+        matches the user's perception.
+  \item \textbf{Spatial Feature Extraction:} each raw frame is
+        processed using the MediaPipe Hands framework \cite{ref10} to
+        extract the spatial coordinates of 21 3D hand landmarks, which
+        are then reduced to 31 spatial features per frame.
+  \item \textbf{Temporal Sequence Buffering:} the extracted spatial
+        coordinates are stored in a rolling buffer. A complete sequence
+        consists of 30 consecutive frames, effectively capturing the
+        temporal dynamics of the gesture over a one-second window.
+  \item \textbf{Inference and State Management:} once the buffer
+        reaches its capacity, the temporal sequence is fed into the
+        LSTM model. The predicted gesture class is then processed by a
+        state machine to validate the command, handle timeouts, and
+        trigger the corresponding infrared (IR) output.
+\end{enumerate}
+
+\subsection{Gesture Vocabulary and Data Preprocessing}
+\label{subsec:vocabulary}
+
+A comprehensive dataset was constructed involving 5 different subjects
+to capture natural human movement variability. Data acquisition was
+performed under diverse environmental conditions, including variations
+in lighting and non-uniform backgrounds to prevent model overfitting
+\cite{ref9}. The distance between the subject's hands and the camera
+was varied within a range of 1.0 m to 2.5 m. This process resulted in a
+total of 750 sequences, balanced across five classes (150 sequences
+each).
+
+The system utilizes a 5-class physical gesture set mapped to four
+logical control commands plus an idle state. As detailed in Table
+\ref{tab:gesturedef}, these gestures are represented as dynamic
+sequences of 30 frames. The vocabulary is divided into two primary
+categories:
+
+\begin{itemize}
+  \item \textbf{Swipe Gestures:} \emph{swipe\_left} and
+        \emph{swipe\_right} are horizontal hand movements used for
+        navigation commands.
+  \item \textbf{Rotate Gestures:} \emph{rotate\_left} and
+        \emph{rotate\_right} are circular wrist movements used for
+        continuous adjustment commands.
+  \item \textbf{Idle Gesture:} \emph{no\_gesture} represents the
+        neutral hand state and is used to reject unintended movements.
+\end{itemize}
+
+\begin{table}[htbp]
+  \caption{Definition of Physical Gestures and Logical Command Mapping}
+  \label{tab:gesturedef}
+  \centering
+  \begin{tabular}{lll}
+    \toprule
+    \textbf{Category} & \textbf{Gesture Class} & \textbf{Logical Command} \\
+    \midrule
+    Swipe & \emph{swipe\_right} & \textsc{arrow\_right} \\
+    Swipe & \emph{swipe\_left} & \textsc{arrow\_left} \\
+    Rotate & \emph{rotate\_right} & \textsc{volume\_up} \\
+    Rotate & \emph{rotate\_left} & \textsc{volume\_down} \\
+    Idle & \emph{no\_gesture} & (none) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Following sequence capture, spatial feature extraction is performed
+using the MediaPipe Hands framework. As illustrated in Fig.
+\ref{fig:landmarks}, MediaPipe identifies and extracts the spatial
+coordinates of 21 3D hand landmarks for each individual video frame
+\cite{ref10}.
+
+\begin{figure} [ht]
+  \centering
+  \includegraphics[width=0.35\textwidth]{gambar/hand-landmarks.png}
+  \caption{Topology of the 21 3D hand landmarks extracted by MediaPipe
+  \cite{ref10}.}
+  \label{fig:landmarks}
+\end{figure}
+
+The raw 63-dimensional coordinates are then reduced to 31 features per
+frame that represent the wrist position, the relative position of the
+five fingertips to the wrist (coordinate differences, distances, and
+sine/cosine of angles), and the hand orientation angle. This reduction
+produces a lighter representation that is also more robust to hand
+position changes within the camera frame. These frame-level vectors are
+accumulated sequentially over time to capture the temporal dynamics of
+the movement. In this study, a complete gesture sequence is defined by
+a temporal window of $T = 30$ consecutive frames. Consequently, the
+final preprocessed data fed into the Deep Learning model is structured
+as a two-dimensional numerical tensor $X$ of shape $(30, 31)$,
+representing the sequence of spatial vectors.
+
+\subsection{Deep Learning Architecture}
+\label{subsec:dl}
+
+This study employs a two-layer Long Short-Term Memory (LSTM) network to
+effectively learn the temporal dependencies inherent in dynamic hand
+movements. LSTM networks are explicitly designed to overcome the
+vanishing gradient problem in standard recurrent networks, making them
+highly effective for processing sequentially buffered spatial feature
+tensors \cite{ref16}. The model builds a hierarchical representation of
+the temporal data through a stacked architecture, where deeper layers
+capture higher-level abstractions of the gesture dynamics. The complete
+layer-by-layer configuration of the proposed network is detailed in
+Table \ref{tab:arsitektur}.
+
+\begin{table}[htbp]
+  \caption{Detailed Architecture of the Proposed LSTM Model}
+  \label{tab:arsitektur}
+  \centering
+  \begin{tabular}{llll}
+    \toprule
+    \textbf{Layer (Type)} & \textbf{Units / Rate} & \textbf{Activation} & \textbf{Output Shape} \\
+    \midrule
+    Input Layer & -- & -- & (30, 31) \\
+    LSTM 1 & 64 units & \emph{tanh} & (30, 64) \\
+    Dropout 1 & 0.3 rate & -- & (30, 64) \\
+    LSTM 2 & 32 units & \emph{tanh} & (32) \\
+    Dropout 2 & 0.3 rate & -- & (32) \\
+    Dense 1 & 32 units & \emph{relu} & (32) \\
+    Dropout 3 & 0.2 rate & -- & (32) \\
+    Dense 2 (Output) & 5 units & \emph{softmax} & (5) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+As shown in the architectural summary, the core feature extraction
+engine consists of two stacked LSTM layers with 64 and 32 units,
+respectively. The first LSTM layer is configured to return the full
+sequence, allowing the subsequent layer to analyze the temporal
+progression comprehensively. The final LSTM layer extracts the most
+salient temporal features and returns a flattened 32-dimensional
+vector. Dropout layers with rates of 0.3 and 0.2 are strategically
+inserted to mitigate the risk of overfitting during training, and L2
+kernel regularization is applied to the recurrent layers. The network
+is then forced to learn robust, generalized representations rather than
+memorizing the training data \cite{ref12}. Finally, the output layer
+consists of 5 dense units with a \emph{softmax} activation function,
+which provides a normalized probability distribution suitable for
+multi-class classification. The complete model contains 38,213
+trainable parameters.
+
+\subsection{Edge Deployment and Stabilization}
+\label{subsec:edge}
+
+The trained 32-bit floating-point (FP32) Keras model is converted into
+the TensorFlow Lite (TFLite) format to enable efficient inference on
+the resource-constrained Raspberry Pi 4. This conversion reduces the
+memory footprint and accelerates inference while introducing only a
+negligible accuracy change, making it suitable for continuous
+deployment.
+
+To translate raw model predictions into robust smart home commands, the
+deployment incorporates a stabilization and command-locking pipeline. A
+prediction is accepted only if its confidence exceeds a class-specific
+threshold (0.70--0.85) and the margin over the runner-up class is at
+least 0.12. The label is then stabilized using majority voting over a
+window of seven frames (requiring at least four matches), followed by a
+0.8 s cooldown between commands. An \emph{enabler} mechanism requires
+the user to hold a thumbs-up pose for about one second before any
+gesture command can be issued; once active, the first recognized
+gesture is locked and repeated while the hand is held, and switching to
+another gesture requires re-activation. This design suppresses
+unintended triggers during free movement and prevents accidental
+commands.
+
+Recognized gestures are mapped to television commands (Table
+\ref{tab:gesturedef}) and sent as NEC-protocol IR signals through a
+GPIO-connected IR transmitter module \cite{ref17}. Because the system
+captures the raw IR codes from the television's own remote, it is
+agnostic to the remote's brand and button functions.
+
+\subsection{Evaluation Metrics}
+\label{subsec:metrics}
+
+A comprehensive evaluation is conducted using standard machine learning
+metrics to rigorously assess the performance of the proposed dynamic
+gesture classification model. The evaluation process utilizes several
+key metrics derived from a confusion matrix to provide a multi-faceted
+analysis of predictive reliability, as relying solely on overall
+accuracy can be misleading in multi-class classification tasks. The
+metrics utilized in this study are described as follows:
+
+\begin{enumerate}
+  \item \textbf{Confusion Matrix:} a tabular representation that
+        visualizes the performance of an algorithm by comparing the
+        predicted labels against the actual ground truth labels.
+  \item \textbf{Accuracy:} the ratio of correctly predicted
+        observations to the total observations, providing a general
+        overview of the overall system performance.
+  \item \textbf{Precision:} the ratio of correctly predicted positive
+        observations to the total predicted positives to ensure that
+        detected gestures are highly likely to be correct, thereby
+        minimizing accidental triggers.
+  \item \textbf{Recall (Sensitivity):} the ratio of correctly predicted
+        positive observations to all actual observations, indicating
+        the system's ability to avoid missing intended gestures.
+  \item \textbf{F1-Score:} the harmonic mean of Precision and Recall
+        used to determine the optimal balance between exactness and
+        completeness in classification.
+\end{enumerate}
+
+Crucially, to evaluate cross-user generalization, the model is
+evaluated using a \emph{subject-wise split}: sequences from three
+subjects (A, B, C) are used for training and validation, while
+sequences from the two remaining subjects (D, E) are held out entirely
+for testing. This protocol
+prevents sequences from the same person from appearing in both training
+and test sets, which would otherwise inflate the measured accuracy.

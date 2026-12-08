@@ -1,0 +1,28 @@
+\chapter*{ABSTRAK}
+\begin{center}
+  \large
+  \textbf{SISTEM KONTROL TELEVISI MENGGUNAKAN GESTUR TANGAN BERBASIS \emph{LSTM} PADA \emph{RASPBERRY PI}}
+\end{center}
+\addcontentsline{toc}{chapter}{ABSTRAK}
+% Menyembunyikan nomor halaman
+\thispagestyle{empty}
+
+\begin{flushleft}
+  \setlength{\tabcolsep}{0pt}
+  \bfseries
+  \begin{tabular}{ll@{\hspace{6pt}}l}
+  Nama Mahasiswa / NRP&:& Zaky Ahmad Septyan Pradana / 5024 23 1051\\
+  Departemen&:& Teknik Komputer FTEIC - ITS\\
+  Dosen Pembimbing&:& 1. Dr. Eko Mulyanto Yuniarno, S.T., M.T.\\
+  & & 2. Dr. Diah Puspito Wulandari, S.T., M.Sc.\\
+  \end{tabular}
+  \vspace{4ex}
+\end{flushleft}
+\textbf{Abstrak}
+
+% Isi Abstrak
+Perkembangan \emph{Human-Computer Interaction} (HCI) mendorong kebutuhan antarmuka yang lebih natural dan tanpa kontak fisik, khususnya pada perangkat rumah tangga. Penelitian ini merancang dan mengimplementasikan sistem kontrol televisi berbasis gestur tangan dinamis menggunakan MediaPipe dan model Long Short-Term Memory (LSTM) pada Raspberry Pi sebagai perangkat \emph{edge computing}. Sistem menangkap video secara \emph{real-time} melalui kamera, mendeteksi tangan dan mengekstraksi 21 titik \emph{landmark} menggunakan MediaPipe, kemudian mereduksinya menjadi 31 fitur per \emph{frame} yang membentuk sekuens 30 \emph{frame} sebagai masukan model LSTM. Model dilatih pada dataset 750 sekuens dari lima subjek dengan augmentasi dan regularisasi moderat, serta dievaluasi menggunakan protokol \emph{subject-wise split}. Hasil klasifikasi lima kelas gestur dipetakan menjadi perintah televisi dan dieksekusi melalui modul \emph{infrared} (IR) \emph{transmitter} dengan mekanisme \emph{enabler} dan penguncian perintah untuk menekan pemicuan yang tidak disengaja. Hasil penelitian menunjukkan model mencapai akurasi uji \emph{subject-wise} sebesar 74\% terhadap subjek yang tidak dikenal---jauh lebih rendah dari akurasi \emph{random split} (94,67\%), yang menegaskan pentingnya evaluasi antar-subjek---dengan keterbatasan utama pada keragaman subjek data latih dan sensitivitas terhadap jarak pengguna. Pada sisi sistem, pipeline berjalan secara \emph{real-time} pada 16,5 FPS dengan waktu inferensi 1,60 ms per sekuens; sistem mengenali keempat gestur kontrol dengan akurasi 100\% pada pengguna yang dikenal, dan 39 dari 40 percobaan fungsional \emph{end-to-end} berhasil direspons televisi (keberhasilan 97,5\%). Hasil ini menunjukkan bahwa kontrol televisi \emph{contactless} berbasis gestur tangan layak dijalankan pada perangkat berdaya komputasi terbatas, dengan arah pengembangan pada perluasan keragaman data latih dan ketahanan terhadap variasi jarak.
+
+\vspace{2ex}
+\noindent
+\textbf{\indent Kata Kunci: \emph{Hand Gesture Recognition, MediaPipe, LSTM, Raspberry Pi, Infrared Control}}

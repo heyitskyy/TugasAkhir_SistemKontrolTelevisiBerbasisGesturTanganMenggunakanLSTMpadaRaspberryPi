@@ -1,0 +1,10 @@
+# Virtual environment Python (2,3 GB, install ulang via requirements)
+ta_lstm_env/
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Foto dokumentasi subjek (privasi: wajah + nama asli, tidak dipublikasikan)
+dataset_laptop/photos/

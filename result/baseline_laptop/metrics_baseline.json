@@ -1,0 +1,178 @@
+{
+  "n_sequences": 750,
+  "n_train": 600,
+  "n_test": 150,
+  "test_accuracy": 0.9467,
+  "epochs_ran": 52,
+  "classification_report": {
+    "no_gesture": {
+      "precision": 0.96,
+      "recall": 0.8,
+      "f1-score": 0.8727272727272727,
+      "support": 30.0
+    },
+    "rotate_left": {
+      "precision": 0.9375,
+      "recall": 1.0,
+      "f1-score": 0.967741935483871,
+      "support": 30.0
+    },
+    "rotate_right": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 30.0
+    },
+    "swipe_left": {
+      "precision": 0.9090909090909091,
+      "recall": 1.0,
+      "f1-score": 0.9523809523809523,
+      "support": 30.0
+    },
+    "swipe_right": {
+      "precision": 0.9333333333333333,
+      "recall": 0.9333333333333333,
+      "f1-score": 0.9333333333333333,
+      "support": 30.0
+    },
+    "accuracy": 0.9466666666666667,
+    "macro avg": {
+      "precision": 0.9479848484848485,
+      "recall": 0.9466666666666667,
+      "f1-score": 0.9452366987850859,
+      "support": 150.0
+    },
+    "weighted avg": {
+      "precision": 0.9479848484848484,
+      "recall": 0.9466666666666667,
+      "f1-score": 0.945236698785086,
+      "support": 150.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      24,
+      1,
+      0,
+      3,
+      2
+    ],
+    [
+      0,
+      30,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      30,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      30,
+      0
+    ],
+    [
+      1,
+      1,
+      0,
+      0,
+      28
+    ]
+  ],
+  "label_order": [
+    "no_gesture",
+    "rotate_left",
+    "rotate_right",
+    "swipe_left",
+    "swipe_right"
+  ],
+  "per_condition": {
+    "subject": {
+      "Devanka": {
+        "n": 8,
+        "acc": 1.0
+      },
+      "Gilang": {
+        "n": 9,
+        "acc": 0.8889
+      },
+      "Panji": {
+        "n": 15,
+        "acc": 1.0
+      },
+      "Yoga": {
+        "n": 10,
+        "acc": 0.9
+      },
+      "Zaky": {
+        "n": 108,
+        "acc": 0.9444
+      }
+    },
+    "distance_m": {
+      "1.0": {
+        "n": 51,
+        "acc": 1.0
+      },
+      "1.5": {
+        "n": 27,
+        "acc": 0.9259
+      },
+      "2.0": {
+        "n": 45,
+        "acc": 0.8889
+      },
+      "2.5": {
+        "n": 27,
+        "acc": 0.963
+      }
+    },
+    "lighting": {
+      "Normal": {
+        "n": 142,
+        "acc": 0.9437
+      },
+      "Redup": {
+        "n": 8,
+        "acc": 1.0
+      }
+    },
+    "hand": {
+      "Left": {
+        "n": 25,
+        "acc": 0.96
+      },
+      "Right": {
+        "n": 125,
+        "acc": 0.944
+      }
+    },
+    "posture": {
+      "Berdiri": {
+        "n": 28,
+        "acc": 0.8929
+      },
+      "Duduk": {
+        "n": 122,
+        "acc": 0.959
+      }
+    },
+    "speed": {
+      "Cepat": {
+        "n": 7,
+        "acc": 0.7143
+      },
+      "Normal": {
+        "n": 143,
+        "acc": 0.958
+      }
+    }
+  }
+}

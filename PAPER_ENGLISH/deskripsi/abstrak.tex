@@ -1,0 +1,41 @@
+% Mengubah keterangan `Abstract` ke bahasa inggris.
+\renewcommand\abstractname{Abstract}
+
+\begin{abstract}
+
+  Conventional television remote controls require physical contact and
+  are easily misplaced, prompting the need for a more natural,
+  contactless interaction method. This study designs and implements a
+  dynamic hand gesture--based television control system using MediaPipe
+  and a Long Short-Term Memory (LSTM) model on a Raspberry Pi 4 as an
+  edge computing device. The system captures video in real time,
+  extracts 21 hand landmarks per frame, reduces them to 31 spatial
+  features, and classifies 30-frame sequences into five gesture
+  classes. Recognized gestures are mapped to television commands and
+  transmitted through an infrared (IR) module with an enabler and
+  command-locking mechanism to suppress unintended triggers. The model,
+  trained on 750 sequences from five subjects with moderate
+  augmentation, achieves a subject-wise test accuracy of 74\% on unseen
+  subjects---considerably lower than the 94.67\% random-split accuracy,
+  underscoring the importance of cross-subject evaluation. On the
+  system side, the pipeline runs in real time at 16.5 FPS with an
+  inference time of 1.60 ms per sequence, recognizes all four control
+  gestures with 100\% accuracy for a known user, and achieves a 97.5\%
+  success rate over 40 end-to-end functional trials (39 of 40). The main
+  limitations are the limited subject diversity of the training data
+  and sensitivity to user distance, which define clear directions for
+  future improvement. These results demonstrate that contactless
+  gesture-based television control is feasible on resource-constrained
+  hardware.
+
+\end{abstract}
+
+% Mengubah keterangan `Index terms` ke bahasa inggris.
+\renewcommand\IEEEkeywordsname{Keywords}
+
+\begin{IEEEkeywords}
+
+  Smart Home, Hand Gesture Recognition, LSTM, MediaPipe, Raspberry Pi,
+  Edge Computing, Infrared Control, Subject-Wise Evaluation.
+
+\end{IEEEkeywords}

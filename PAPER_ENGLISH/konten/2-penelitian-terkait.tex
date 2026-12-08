@@ -1,0 +1,39 @@
+% Ubah judul dan label berikut sesuai dengan yang diinginkan.
+\section{Related Work}
+\label{sec:penelitianterkait}
+
+Hand gesture recognition has been widely explored for controlling
+household devices. Hu et al. \cite{ref1} prototyped a
+gesture-controlled smart home assistant integrated with IoT, while
+Vijayaraghavan et al. \cite{ref2} built a gesture-based home automation
+system on a Raspberry Pi that controls appliances directly through
+relays and GPIO. These works demonstrate the feasibility of gesture
+control on low-cost hardware, but focus mainly on static gestures.
+
+For dynamic gestures, deep learning approaches have shown strong
+performance. Le{\'o}n et al. \cite{ref4} achieved high accuracy on
+video gesture recognition using a depth camera and a lightweight CNN,
+and Verma et al. \cite{ref3} proposed a hybrid feature-aware
+transformer for HGR. However, such models are generally computationally
+heavy for edge devices. To address temporal modeling on constrained
+hardware, several studies have employed LSTM networks. Di Leo et al.
+\cite{ref11} implemented LSTM networks for dynamic hand gesture
+recognition on a microcontroller, showing that recurrent models can be
+deployed on resource-limited platforms, and Ho and Santoso \cite{ref12}
+applied LSTM for Indonesian sign language recognition. A review of
+computer vision--based HGR techniques is provided by Oudah et al.
+\cite{ref7}, and Ferri et al. \cite{ref8} reviewed HGR on edge devices,
+covering sensor technologies, algorithms, and processing hardware.
+
+For hand landmark extraction, Google's MediaPipe Hands \cite{ref10}
+provides real-time 21-keypoint tracking that is lightweight enough for
+edge deployment. On the actuation side, infrared (IR) remote control
+remains the dominant interface for consumer televisions; Young et al.
+\cite{ref14} proposed a gesture framework for teleoperation of IR
+consumer devices, and Ali and Bao \cite{ref15} studied the design of IR
+remote control systems. Our work combines these building
+blocks---MediaPipe landmarks, a compact LSTM classifier, and an IR
+transmitter---into a complete contactless television control system on
+a Raspberry Pi, and contributes a careful subject-wise evaluation of
+cross-user generalization as well as an analysis of operational
+limitations such as user distance and false triggering.

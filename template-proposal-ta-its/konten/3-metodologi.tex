@@ -1,0 +1,155 @@
+\chapter{METODOLOGI}
+
+% Membantu pemenggalan baris agar paragraf di Bab 3 tidak menjorok keluar margin.
+% Ubah konten-konten berikut sesuai dengan isi dari metodologi
+
+\section{Perancangan Dataset}
+
+\indent Perancangan dataset pada penelitian ini merupakan tahapan fundamental untuk memperoleh data gestur tangan yang akan digunakan pada proses pelatihan model klasifikasi berbasis Long Short-Term Memory (LSTM). Dataset yang digunakan merupakan dataset yang dikumpulkan secara mandiri menggunakan kamera sebagai input sistem, sehingga data yang diperoleh sesuai dengan kebutuhan serta karakteristik sistem yang dikembangkan.
+
+\subsection{Sumber dan Karakteristik Data}
+
+\indent Data gestur diperoleh secara langsung melalui proses perekaman menggunakan kamera sebagai input sistem. Gestur yang digunakan dalam penelitian ini merupakan gestur dinamis yang terdiri dari rangkaian gerakan tangan dalam beberapa frame, seperti gerakan \emph{swipe} ke kanan dan ke kiri untuk mengontrol fungsi televisi.
+
+Setiap data yang direkam diproses menggunakan MediaPipe untuk mendeteksi tangan dan mengekstraksi 21 titik landmark. Setiap titik landmark memiliki tiga koordinat (x, y, z), sehingga setiap frame direpresentasikan sebagai 63 fitur. Data yang dikumpulkan memiliki karakteristik berupa data sekuensial yang merepresentasikan perubahan posisi tangan dari waktu ke waktu.
+
+Untuk meningkatkan kualitas dataset, pengambilan data dilakukan dengan variasi kondisi, seperti perbedaan pengguna, jarak terhadap kamera, serta kondisi pencahayaan. Dengan demikian, model yang dihasilkan diharapkan lebih robust terhadap perubahan kondisi lingkungan.
+
+\subsection{Pra-pemrosesan dan Kelas Gesture}
+
+\indent Tahap pra-pemrosesan dilakukan untuk mengubah data mentah hasil deteksi MediaPipe menjadi format yang sesuai untuk pelatihan model Long Short-Term Memory (LSTM). Proses ini meliputi ekstraksi landmark tangan, konversi data menjadi vektor fitur berdimensi 63, serta pembentukan data sekuensial berdasarkan sejumlah frame tertentu (\emph{sequential length}).
+
+Data sekuensial tersebut digunakan sebagai input model LSTM untuk menangkap pola temporal dari gestur dinamis. Selain itu, setiap data diberi label sesuai dengan kelas gestur yang telah ditentukan, seperti \emph{swipe} kanan dan \emph{swipe} kiri, yang nantinya dipetakan menjadi perintah kontrol televisi.
+
+\subsection{Distribusi Data (\emph{Data Splitting})}
+
+\indent Dataset yang telah dikumpulkan kemudian dibagi menjadi beberapa bagian, yaitu data training, data validasi, dan data testing. Pembagian ini bertujuan untuk melatih model, mengoptimalkan parameter, serta mengevaluasi kinerja model secara objektif.
+
+Proporsi pembagian data yang digunakan dalam penelitian ini adalah 70\% untuk data training, 15\% untuk data validasi, dan 15\% untuk data testing. Pembagian dilakukan secara acak guna memastikan distribusi data yang merata.
+
+\section{Blok Diagram Sistem}
+
+\indent Diagram alur sistem ini menggambarkan tahapan proses kerja deteksi hand gesture dinamis berbasis Long Short-Term Memory (LSTM) dan edge computing pada Raspberry Pi.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{gambar/DiagramSistem.PNG}
+	\caption{Diagram alur sistem deteksi hand gesture dinamis}
+	\label{fig:diagram-alur-sistem}
+\end{figure}
+
+Berdasarkan diagram tersebut, alur kerja sistem dapat dijelaskan sebagai berikut:
+\begin{enumerate}[label=\arabic*., leftmargin=2em, labelsep=0.3em, align=left, itemsep=0.35em, topsep=0.5em, parsep=0pt]
+	\item Program dimulai dengan kamera yang digunakan untuk menangkap citra atau video gestur tangan pengguna secara \emph{real-time}. Data berupa frame video kemudian diproses lebih lanjut pada tahap berikutnya.
+	\item MediaPipe mendeteksi keberadaan tangan serta mengekstraksi 21 titik landmark tangan dari setiap frame yang diambil oleh kamera.
+	\item Landmark tangan yang diperoleh dari MediaPipe dikonversi menjadi vektor fitur berupa koordinat (x, y, z), sehingga setiap frame direpresentasikan sebagai 63 fitur.
+	\item Data fitur yang telah dibentuk menjadi sekuens kemudian digunakan sebagai input pada model Long Short-Term Memory (LSTM) untuk mengenali pola gesture dinamis berdasarkan urutan gerakan tangan.
+	\item Hasil klasifikasi gesture kemudian dipetakan menjadi perintah tertentu, seperti channel up, channel down, volume up, dan volume down.
+	\item Perintah yang dihasilkan digunakan untuk mengontrol modul infrared transmitter, yang akan mengirimkan sinyal inframerah ke televisi sesuai dengan perintah yang diberikan.
+	\item Televisi menerima sinyal inframerah dan mengeksekusi perintah yang diberikan, seperti perubahan channel atau volume.
+\end{enumerate}
+
+\section{Diagram Perangkat Keras}
+
+\indent Diagram blok hardware ini menggambarkan komponen perangkat keras yang digunakan dalam sistem deteksi hand gesture dinamis berbasis Long Short-Term Memory (LSTM) dan edge computing pada Raspberry Pi.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{gambar/DiagramHardware.PNG}
+	\caption{Diagram perangkat keras sistem}
+	\label{fig:diagram-perangkat-keras}
+\end{figure}
+
+\begin{enumerate}[label=\arabic*., leftmargin=2em, labelsep=0.3em, align=left, itemsep=0.35em, topsep=0.5em, parsep=0pt]
+	\item Kamera berfungsi sebagai perangkat input utama yang digunakan untuk menangkap citra atau video gestur tangan pengguna secara \emph{real-time}. Data yang dihasilkan berupa rangkaian frame video yang kemudian diproses oleh sistem untuk mendeteksi posisi dan pergerakan tangan. Kamera yang digunakan dapat berupa \emph{webcam} eksternal yang terhubung melalui port USB.
+	\item Raspberry Pi berperan sebagai pusat pemrosesan (\emph{processing unit}) dalam sistem. Perangkat ini bertugas untuk menjalankan seluruh proses komputasi, mulai dari pengambilan data dari kamera, deteksi dan ekstraksi landmark tangan menggunakan MediaPipe, hingga proses klasifikasi gesture menggunakan model Long Short-Term Memory (LSTM).
+	\item IR Transmitter berfungsi sebagai perangkat output yang digunakan untuk mengirimkan sinyal inframerah ke televisi. Modul ini dikendalikan oleh Raspberry Pi melalui pin GPIO dan bekerja dengan cara meniru sinyal yang dihasilkan oleh \emph{remote control} televisi. Setiap gestur yang dikenali oleh sistem akan diterjemahkan menjadi kode sinyal IR tertentu, seperti perintah untuk menaikkan atau menurunkan volume serta mengganti channel televisi.
+\end{enumerate}
+
+\section{Diagram Perangkat Lunak}
+
+\indent Diagram blok perangkat lunak ini menggambarkan alur pemrosesan data pada sistem deteksi hand gesture dinamis berbasis Long Short-Term Memory (LSTM) dan edge computing pada Raspberry Pi.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{gambar/DiagramSoftware.PNG}
+	\caption{Diagram perangkat lunak sistem}
+	\label{fig:diagram-perangkat-lunak}
+\end{figure}
+
+\begin{enumerate}[label=\arabic*., leftmargin=2em, labelsep=0.3em, align=left, itemsep=0.35em, topsep=0.5em, parsep=0pt]
+	\item Sistem menerima input berupa frame video dari kamera secara real-time. Frame ini menjadi data awal yang akan diproses untuk mendeteksi gesture tangan pengguna.
+	\item Setiap frame diproses menggunakan MediaPipe untuk mendeteksi keberadaan tangan serta menentukan posisi titik-titik landmark pada tangan secara akurat.
+	\item Hasil deteksi berupa 21 titik landmark tangan kemudian dikonversi menjadi data numerik berupa koordinat (x, y, z), sehingga menghasilkan 63 fitur untuk setiap frame.
+	\item Data fitur dari beberapa frame dikumpulkan dan disusun menjadi data sekuensial dengan panjang tertentu (sequence length). Tahap ini penting untuk menangkap informasi temporal dari gerakan tangan.
+	\item Data sekuensial yang telah terbentuk digunakan sebagai input pada model LSTM untuk mengklasifikasikan jenis gesture yang dilakukan oleh pengguna.
+	\item Hasil klasifikasi gesture kemudian dipetakan menjadi perintah tertentu, seperti channel up, channel down, volume up, dan volume down.
+	\item Perintah yang dihasilkan diteruskan ke modul infrared transmitter untuk dikirimkan ke televisi dalam bentuk sinyal inframerah.
+\end{enumerate}
+
+\section{Pengujian dan Evaluasi Sistem}
+
+\indent Pengujian dan evaluasi sistem dilakukan untuk mengukur kinerja sistem kontrol televisi berbasis gestur tangan yang telah dirancang. Pengujian dilakukan secara menyeluruh mulai dari proses pengenalan gestur hingga eksekusi perintah melalui modul infrared (IR) pada televisi.
+
+\subsection{Pengujian Model \emph{Gesture Recognition}}
+
+\indent Pengujian ini bertujuan untuk mengukur performa model Long Short-Term Memory (LSTM) dalam mengenali gestur tangan. Parameter yang digunakan adalah tingkat akurasi (\emph{accuracy}) dalam mengklasifikasikan gestur yang diberikan pengguna, yaitu Channel Up, Channel Down, Volume Up, dan Volume Down. Pengujian dilakukan dengan memberikan beberapa variasi gestur untuk melihat kemampuan model dalam mengenali pola gerakan secara konsisten.
+
+\subsection{Pengujian Performa Sistem Terpadu}
+
+\indent Pengujian ini dilakukan untuk mengevaluasi kinerja sistem secara keseluruhan setelah seluruh komponen diintegrasikan. Parameter yang diukur meliputi latensi sistem (waktu respons dari gestur hingga perintah dieksekusi) dan kecepatan pemrosesan (\emph{Frames Per Second}/FPS). Pengujian dilakukan dalam beberapa skenario kondisi penggunaan, seperti variasi pencahayaan dan jarak pengguna terhadap kamera.
+
+\subsection{Evaluasi Sistem}
+
+\indent Evaluasi sistem dilakukan dengan menganalisis hasil pengujian berdasarkan metrik yang telah ditentukan. Hasil evaluasi digunakan untuk mengetahui tingkat akurasi, kecepatan, serta stabilitas sistem dalam penggunaan secara real-time. Selain itu, evaluasi ini juga digunakan untuk mengidentifikasi keterbatasan sistem dan sebagai dasar untuk pengembangan lebih lanjut.
+
+\section{Jadwal Penelitian}
+
+\indent Jadwal penelitian disusun selama 16 minggu agar setiap tahapan penelitian dapat dilakukan secara terstruktur. Tahapan penelitian dimulai dari studi literatur, perancangan sistem, persiapan perangkat keras dan perangkat lunak, pengumpulan data gestur tangan, pelatihan model, hingga pengujian dan penyusunan laporan akhir. Rencana jadwal pengerjaan penelitian ditunjukkan pada Tabel \ref{tab:jadwal-penelitian}.
+
+\begin{table}[H]
+    \centering
+    \caption{Jadwal Pengerjaan Penelitian Selama 16 Minggu}
+    \label{tab:jadwal-penelitian}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{4.7cm}|*{16}{c|}}
+        \hline
+        \textbf{Kegiatan} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{7} & \textbf{8} & \textbf{9} & \textbf{10} & \textbf{11} & \textbf{12} & \textbf{13} & \textbf{14} & \textbf{15} & \textbf{16} \\ \hline
+
+        Studi literatur dan analisis kebutuhan
+        & \cellcolor{blue!40} & \cellcolor{blue!40} & \cellcolor{blue!40} &  &  &  &  &  &  &  &  &  &  &  &  &  \\ \hline
+
+        Perancangan arsitektur sistem
+        &  & \cellcolor{blue!40} & \cellcolor{blue!40} & \cellcolor{blue!40} &  &  &  &  &  &  &  &  &  &  &  &  \\ \hline
+
+        Persiapan perangkat keras dan lingkungan pengembangan
+        &  &  & \cellcolor{blue!40} & \cellcolor{blue!40} & \cellcolor{blue!40} &  &  &  &  &  &  &  &  &  &  &  \\ \hline
+
+        Pengumpulan dataset gestur tangan
+        &  &  &  & \cellcolor{blue!40} & \cellcolor{blue!40} & \cellcolor{blue!40} &  &  &  &  &  &  &  &  &  &  \\ \hline
+
+        Pra-pemrosesan data dan ekstraksi fitur
+        &  &  &  &  & \cellcolor{blue!40} & \cellcolor{blue!40} & \cellcolor{blue!40} &  &  &  &  &  &  &  &  &  \\ \hline
+
+        Pelatihan dan evaluasi model LSTM
+        &  &  &  &  &  & \cellcolor{blue!40} & \cellcolor{blue!40} & \cellcolor{blue!40} & \cellcolor{blue!40} &  &  &  &  &  &  &  \\ \hline
+
+        Implementasi model pada Raspberry Pi
+        &  &  &  &  &  &  &  & \cellcolor{blue!40} & \cellcolor{blue!40} & \cellcolor{blue!40} &  &  &  &  &  &  \\ \hline
+
+        Integrasi sistem dengan modul inframerah
+        &  &  &  &  &  &  &  &  & \cellcolor{blue!40} & \cellcolor{blue!40} & \cellcolor{blue!40} &  &  &  &  &  \\ \hline
+
+        Pengujian sistem secara real-time
+        &  &  &  &  &  &  &  &  &  & \cellcolor{blue!40} & \cellcolor{blue!40} & \cellcolor{blue!40} & \cellcolor{blue!40} &  &  &  \\ \hline
+
+        Analisis hasil pengujian
+        &  &  &  &  &  &  &  &  &  &  &  &  & \cellcolor{blue!40} & \cellcolor{blue!40} & \cellcolor{blue!40} &  \\ \hline
+
+        Penyusunan laporan akhir
+        &  &  &  &  &  &  &  &  &  &  &  &  \cellcolor{blue!40} & \cellcolor{blue!40} & \cellcolor{blue!40} & \cellcolor{blue!40} & \cellcolor{blue!40} \\ \hline
+
+    \end{tabular}
+    }
+\end{table}
+

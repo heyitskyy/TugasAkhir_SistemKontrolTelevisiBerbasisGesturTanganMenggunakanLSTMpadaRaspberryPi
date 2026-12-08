@@ -1,0 +1,81 @@
+\chapter{TINJAUAN PUSTAKA}
+
+% Ubah konten-konten berikut sesuai dengan isi dari tinjauan pustaka
+\section{Human-Computer Interaction (HCI)}
+
+\indent Human-Computer Interaction (HCI) merupakan bidang ilmu yang mempelajari interaksi antara manusia dan sistem komputer dengan tujuan menciptakan sistem yang lebih efektif, efisien, dan mudah digunakan. Seiring perkembangan teknologi, metode interaksi dalam HCI telah mengalami pergeseran dari perangkat input konvensional seperti keyboard dan mouse menuju pendekatan yang lebih natural, seperti suara dan gestur tangan \cite{ref6}.
+
+Salah satu pendekatan dalam HCI yang berkembang pesat adalah gesture-based interaction, yang memungkinkan pengguna berinteraksi dengan sistem tanpa kontak fisik. Gesture recognition memanfaatkan teknologi computer vision dan machine learning untuk mengenali gerakan tangan secara real-time, sehingga dapat meningkatkan kenyamanan, fleksibilitas, serta pengalaman pengguna dalam berbagai aplikasi seperti smart home dan perangkat hiburan \cite{ref6,ref7}.
+
+\section{Hand Gesture Recognition (HGR)}
+
+\indent Hand Gesture Recognition (HGR) merupakan teknologi berbasis computer vision yang memungkinkan sistem komputer mengenali dan menginterpretasikan gerakan tangan manusia sebagai bentuk interaksi dengan perangkat. Gesture dalam HGR dibagi menjadi dua jenis, yaitu gestur statis yang merepresentasikan posisi tangan pada satu waktu tertentu dan gestur dinamis yang melibatkan pergerakan tangan dalam rentang waktu sehingga memerlukan analisis temporal. Secara umum, sistem HGR terdiri dari beberapa tahapan utama, yaitu akuisisi data menggunakan kamera, preprocessing untuk meningkatkan kualitas citra, feature extraction untuk memperoleh informasi penting seperti posisi atau pergerakan tangan, serta classification menggunakan algoritma machine learning atau deep learning untuk menentukan jenis gestur \cite{ref3,ref8}.
+
+Dalam implementasinya, HGR masih menghadapi berbagai tantangan seperti variasi pencahayaan, latar belakang yang kompleks, serta perbedaan bentuk tangan antar pengguna yang dapat mempengaruhi akurasi sistem. Selain itu, kebutuhan sistem real-time juga menuntut model yang tidak hanya akurat tetapi juga efisien secara komputasi, terutama pada perangkat edge seperti Raspberry Pi. Penelitian terbaru menunjukkan bahwa penggunaan metode deep learning seperti CNN dan arsitektur berbasis transformer maupun model ringan (lightweight model) dapat meningkatkan performa pengenalan gestur, baik dari sisi akurasi maupun efisiensi. Pendekatan tersebut lebih cocok untuk implementasi real-time pada perangkat dengan keterbatasan sumber daya \cite{ref4,ref8,ref9}.
+
+\section{MediaPipe Frameworks}
+
+\indent MediaPipe merupakan framework open-source dari Google yang digunakan untuk membangun sistem machine learning berbasis perception pipeline, termasuk deteksi dan pelacakan tangan secara real-time. Salah satu modulnya adalah MediaPipe Hands, yaitu solusi untuk mendeteksi dan melacak tangan dengan akurasi tinggi menggunakan kamera RGB. MediaPipe Hands mampu mengestimasi posisi tangan dalam bentuk 21 titik landmark tiga dimensi hanya dari satu frame gambar, sehingga memungkinkan analisis pose tangan secara detail. Arsitektur MediaPipe Hands terdiri dari dua tahap utama, yaitu palm detection untuk mendeteksi area tangan pada citra, dan hand landmark model untuk memprediksi posisi titik-titik kunci tangan pada area tersebut \cite{ref10}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.62\textwidth]{gambar/hand-landmarks.png}
+	\caption{Visualisasi 21 hand landmark pada MediaPipe Hands \cite{ref10}}
+	\label{fig:mediapipe-hand-landmarks}
+\end{figure}
+
+Setiap tangan direpresentasikan oleh 21 landmark yang meliputi pergelangan tangan, ruas jari, hingga ujung jari, dengan koordinat (x, y, z) yang menggambarkan posisi spasial tangan. Pendekatan ini memungkinkan sistem melakukan feature extraction yang lebih efisien dibandingkan metode berbasis citra mentah. MediaPipe Hands dirancang untuk berjalan secara real-time bahkan pada perangkat dengan keterbatasan sumber daya seperti mobile atau edge device, sehingga sangat cocok untuk implementasi sistem berbasis Raspberry Pi. Selain itu, MediaPipe telah banyak digunakan dalam berbagai penelitian gesture recognition karena kemampuannya yang stabil, cepat, serta mudah diintegrasikan dengan model machine learning seperti LSTM untuk pengenalan gestur dinamis.
+
+\section{Long Short-Term Memory (LSTM)}
+
+\indent Long Short-Term Memory (LSTM) merupakan pengembangan dari Recurrent Neural Network (RNN) yang dirancang untuk memproses data berurutan (sequential data) dengan mengatasi permasalahan vanishing gradient pada RNN konvensional. LSTM memiliki kemampuan untuk menyimpan informasi dalam jangka panjang melalui mekanisme cell state serta tiga komponen utama yang disebut gate, yaitu input gate, forget gate, dan output gate. Input gate berfungsi menentukan informasi baru yang akan disimpan, forget gate mengatur informasi yang perlu dihapus dari memori, sedangkan output gate menentukan informasi yang akan dikeluarkan sebagai hasil. Struktur ini memungkinkan LSTM memahami hubungan temporal antar data secara lebih efektif, sehingga cocok digunakan pada data berbasis waktu seperti gestur dinamis \cite{ref11}.
+
+Keunggulan utama LSTM terletak pada kemampuannya dalam menangkap pola temporal dari data sekuensial, sehingga banyak digunakan dalam sistem hand gesture recognition untuk mengenali pergerakan tangan antar frame video. Dalam implementasinya, LSTM umumnya digunakan sebagai model klasifikasi setelah proses ekstraksi fitur, misalnya dari landmark tangan hasil MediaPipe. Penelitian menunjukkan bahwa LSTM mampu memberikan performa yang baik dalam pengenalan gestur dinamis, baik dari segi akurasi maupun stabilitas sistem, sehingga cocok digunakan dalam pengembangan sistem real-time berbasis gesture recognition \cite{ref11,ref12}.
+
+\section{Raspberry Pi}
+
+\indent Raspberry Pi merupakan single-board computer berukuran kecil dan berbiaya rendah yang dikembangkan untuk mendukung berbagai aplikasi komputasi seperti Internet of Things (IoT), robotika, serta computer vision. Salah satu varian yang banyak digunakan adalah Raspberry Pi 4 Model B yang dilengkapi dengan prosesor quad-core ARM Cortex-A72 dan pilihan RAM hingga 8GB, sehingga mampu menjalankan sistem berbasis machine learning secara lokal. Selain itu, Raspberry Pi memiliki berbagai antarmuka seperti GPIO, USB, HDMI, serta konektivitas jaringan yang memudahkan integrasi dengan perangkat eksternal seperti kamera dan sensor \cite{ref2}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{gambar/RaspberryPi.png}
+\caption{Perangkat Raspberry Pi sebagai platform edge computing \cite{ref2}}
+\label{fig:raspberry-pi-device}
+\end{figure}
+
+Raspberry Pi memiliki beberapa keunggulan, antara lain konsumsi daya yang rendah, ukuran yang ringkas, serta fleksibilitas dalam pengembangan sistem berbasis perangkat keras dan perangkat lunak. Hal ini menjadikannya cocok digunakan dalam implementasi sistem computer vision seperti hand gesture recognition yang membutuhkan pemrosesan data secara real-time. Namun, Raspberry Pi juga memiliki keterbatasan dalam hal kapasitas komputasi dibandingkan komputer konvensional, sehingga diperlukan optimasi model seperti penggunaan arsitektur ringan agar sistem tetap berjalan dengan baik. Oleh karena itu, Raspberry Pi menjadi pilihan yang efektif dan efisien dalam pengembangan sistem berbasis AI skala kecil hingga menengah \cite{ref13}.
+
+\section{Sistem Kontrol Televisi}
+
+\indent Sistem kontrol televisi umumnya menggunakan teknologi infrared (IR) sebagai media komunikasi nirkabel antara remote dan perangkat televisi. Remote control bekerja dengan memancarkan sinyal inframerah melalui IR transmitter, yang kemudian diterima oleh IR receiver pada televisi dan dikonversi menjadi sinyal listrik untuk diproses menjadi perintah tertentu. Teknologi IR banyak digunakan pada perangkat elektronik konsumen seperti televisi, AC, dan perangkat rumah tangga lainnya karena memiliki implementasi yang sederhana, biaya rendah, serta cukup andal untuk komunikasi jarak dekat. Setiap tombol pada remote direpresentasikan dalam bentuk kode digital yang dikirimkan melalui pulsa cahaya inframerah untuk menjalankan fungsi tertentu seperti pengaturan channel dan volume \cite{ref14}.
+
+Dalam komunikasi IR, sinyal umumnya dimodulasikan menggunakan frekuensi pembawa sekitar 36--38 kHz untuk mengurangi gangguan dari cahaya lingkungan. Sistem ini memungkinkan integrasi dengan berbagai perangkat seperti mikrokontroler maupun komputer mini seperti Raspberry Pi melalui modul IR transmitter dan receiver. Dengan demikian, hasil pemrosesan dari sistem lain, seperti hand gesture recognition, dapat diterjemahkan menjadi sinyal IR untuk mengontrol televisi secara contactless dan real-time. Penelitian menunjukkan bahwa sistem kontrol berbasis IR masih banyak digunakan dalam pengendalian perangkat elektronik rumah tangga serta dapat diintegrasikan dengan sistem cerdas untuk meningkatkan fleksibilitas interaksi pengguna \cite{ref14,ref15}.
+
+\section{State of the Art}
+
+\begin{table}[H]
+	\centering
+	\caption{State of the art penelitian terkait sistem kontrol televisi berbasis gestur}
+	\label{tab:state-of-the-art}
+	\renewcommand{\arraystretch}{1.2}
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{3.0cm}|}
+		\hline
+		\centering \textbf{Judul} & \centering \textbf{Metode} & \centering \textbf{Kelebihan} & \centering \textbf{Kekurangan dan Gap} \tabularnewline
+		\hline
+		\emph{Enhancing Gesture-Controlled Virtual Mouse and Virtual Keyboard Using AI Techniques} &
+		\emph{Computer Vision} (OpenCV), MediaPipe (\emph{Hand Tracking}), CNN (\emph{Gesture Recognition}) &
+		\emph{Real-time system} &
+		Akurasi gestur rendah \\
+		\hline
+		\emph{Video Hand Gestures Recognition Using Depth Camera and Lightweight CNN} &
+		\emph{Video-based gesture recognition}, \emph{lightweight} CNN, evaluasi \emph{edge computing} &
+		Akurasi sangat tinggi &
+		Butuh depth camera \\
+		\hline
+		\emph{Gesture Control based Home Automation using Raspberry Pi} &
+		Raspberry Pi 3B, OpenCV, dan MediaPipe &
+		Sistem \emph{real-time} dan akurasi tinggi &
+		Sensitif terhadap perubahan kondisi cahaya \\
+		\hline
+	\end{tabular}
+\end{table}

@@ -1,0 +1,253 @@
+\chapter{METODOLOGI}
+
+% Membantu pemenggalan baris agar paragraf di Bab 3 tidak menjorok keluar margin.
+% Ubah konten-konten berikut sesuai dengan isi dari metodologi
+
+\section{Diagram Sistem}
+
+\indent Diagram sistem menggambarkan gambaran umum kerja sistem deteksi hand gesture dinamis berbasis Long Short-Term Memory (LSTM) dan edge computing pada Raspberry Pi, mulai dari komponen perangkat keras, alur pemrosesan data perangkat lunak, hingga keterhubungan antara input gestur dan output perintah inframerah ke televisi. Gambaran tersebut disajikan dalam satu diagram terpadu yang menggambarkan keterkaitan antara sisi perangkat keras dan sisi perangkat lunak secara menyeluruh, tanpa dipisahkan menjadi diagram terpisah, seperti ditunjukkan pada Gambar \ref{fig:diagram-alur-sistem}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{gambar/DIAGRAMSISTEMFIX.jpeg}
+	\caption{Diagram sistem deteksi hand gesture dinamis}
+	\label{fig:diagram-alur-sistem}
+\end{figure}
+
+\indent Berdasarkan Gambar \ref{fig:diagram-alur-sistem}, sistem terdiri atas tujuh blok utama, yaitu \emph{webcam} USB, \emph{hand recognition} (MediaPipe), ekstraksi landmark, LSTM, \emph{mapping command}, IR \emph{transmitter}, dan televisi. Fungsi dan peran masing-masing blok tersebut dijelaskan pada subbab berikut.
+
+\subsection{Webcam USB}
+
+\indent \emph{Webcam} USB berfungsi sebagai perangkat input utama sistem yang digunakan untuk menangkap citra atau video gestur tangan pengguna secara \emph{real-time}. Data yang dihasilkan berupa rangkaian frame video yang diteruskan ke Raspberry Pi sebagai pusat pemrosesan untuk diolah pada tahap berikutnya. Kamera yang digunakan berupa \emph{webcam} eksternal yang terhubung melalui port USB, dengan resolusi yang digunakan sebesar 320$\times$240 piksel pada 30 FPS agar beban pemrosesan pada Raspberry Pi tetap ringan.
+
+\subsection{Hand Recognition (MediaPipe)}
+
+\indent \emph{Hand recognition} merupakan tahap pemrosesan pertama pada Raspberry Pi yang dijalankan menggunakan MediaPipe Hands. Pada setiap frame yang diterima dari kamera, MediaPipe mendeteksi keberadaan tangan serta mengekstraksi 21 titik landmark yang merepresentasikan posisi sendi-sendi jari dan pergelangan tangan. Apabila tidak ada tangan yang terdeteksi pada suatu frame, frame tersebut tidak menghasilkan keluaran landmark dan tidak diproses lebih lanjut.
+
+\subsection{Ekstraksi Landmark}
+
+\indent Pada tahap ekstraksi landmark, 21 titik landmark hasil deteksi MediaPipe diolah menjadi 31 fitur per frame yang terdiri dari posisi \emph{wrist}, posisi relatif lima ujung jari terhadap \emph{wrist} (selisih koordinat, jarak, serta sinus dan kosinus sudut), dan sudut orientasi tangan. Representasi ini lebih ringan dibandingkan penggunaan seluruh koordinat landmark secara mentah sekaligus lebih tahan terhadap perubahan posisi tangan di dalam bingkai kamera.
+
+\subsection{Long Short-Term Memory (LSTM)}
+
+\indent Fitur hasil ekstraksi landmark kemudian dikumpulkan dan disusun menjadi data sekuensial sepanjang 30 frame untuk menangkap informasi temporal dari gerakan tangan. Data sekuens tersebut digunakan sebagai input pada model Long Short-Term Memory (LSTM) yang mengklasifikasikan gestur dinamis berdasarkan pola urutan gerakan tangan menjadi salah satu dari lima kelas gestur yang telah ditentukan.
+
+\subsection{Mapping Command}
+
+\indent Hasil klasifikasi gestur kemudian dipetakan menjadi perintah tertentu, yaitu channel up, channel down, volume up, dan volume down. Perancangan sistem sengaja dibuat tidak bergantung pada merek televisi tertentu (\emph{TV-agnostic}). Kode sinyal inframerah untuk setiap perintah tidak di-\emph{hardcode} ke dalam program, melainkan disimpan sebagai berkas terpisah yang diperoleh dengan merekam sinyal \emph{remote control} asli melalui modul IR \emph{receiver}. Dengan demikian, apabila sistem digunakan pada televisi yang berbeda, pengguna cukup merekam ulang kode keempat tombol target dari \emph{remote} televisi tersebut tanpa perlu mengubah kode program.
+
+\subsection{IR Transmitter}
+
+\indent Perintah yang telah dipetakan diteruskan ke modul IR \emph{transmitter} yang dikendalikan oleh Raspberry Pi melalui pin GPIO 17. Modul ini berfungsi sebagai perangkat output yang mengirimkan sinyal inframerah ke televisi dengan cara meniru sinyal yang dihasilkan oleh \emph{remote control} televisi, sehingga setiap gestur yang dikenali sistem diterjemahkan menjadi kode sinyal IR yang sesuai dengan perintah yang dituju.
+
+\subsection{Televisi}
+
+\indent Televisi menerima sinyal inframerah yang dikirimkan oleh modul IR \emph{transmitter} dan mengeksekusi perintah yang diberikan, seperti perubahan channel atau volume, sebagaimana ketika televisi menerima sinyal dari \emph{remote control} bawaannya.
+
+\subsection{Spesifikasi Perangkat}
+
+\indent Spesifikasi perangkat keras dan lingkungan perangkat lunak yang digunakan pada penelitian ini dirangkum pada Tabel \ref{tab:spesifikasi-perangkat}. Perangkat utama adalah Raspberry Pi 4 Model B dengan RAM 8 GB yang menjalankan Raspberry Pi OS, dipilih karena kapasitas komputasinya memadai untuk deteksi landmark MediaPipe dan inferensi model TensorFlow Lite secara \emph{real-time} sekaligus tetap terjangkau sebagai platform \emph{edge computing}. Kamera yang digunakan adalah \emph{webcam} USB Logitech HD Webcam C615 dengan resolusi yang digunakan sebesar 320$\times$240 piksel pada 30 FPS. Sinyal inframerah dikirim melalui modul IR \emph{transmitter} pada GPIO 17 dan perekaman kode \emph{remote} dilakukan melalui modul IR \emph{receiver} pada GPIO 18, keduanya menggunakan driver bawaan kernel Linux sehingga pengiriman sinyal dilakukan tanpa beban tambahan pada aplikasi.
+
+\begin{table}[H]
+    \centering
+    \caption{Spesifikasi Perangkat Keras dan Perangkat Lunak Sistem}
+    \label{tab:spesifikasi-perangkat}
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Komponen} & \textbf{Spesifikasi} \\ \hline
+        Single-board computer & Raspberry Pi 4 Model B, RAM 8 GB \\ \hline
+        Sistem operasi & Raspberry Pi OS (Debian 13 ``trixie'') \\ \hline
+        Kamera & Logitech HD Webcam C615 (320$\times$240, 30 FPS) \\ \hline
+        IR transmitter & Modul IR LED pada GPIO 17 (\textit{gpio-ir-tx}) \\ \hline
+        IR receiver & Modul IR receiver pada GPIO 18 (\textit{gpio-ir}) \\ \hline
+        Televisi uji & LG (protokol NEC, kode tersimpan sebagai berkas \textit{.ir}) \\ \hline
+        Bahasa pemrograman & Python 3.11 \\ \hline
+        Library utama & MediaPipe 0.10.18, tflite-runtime 2.14.0, \\ & OpenCV (opencv-contrib) 4.11 \\ \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Mekanisme Pengaman Perintah dengan Thumbs-Up sebagai Enabler}
+
+\indent Keluaran model pada setiap frame tidak langsung dipakai memicu perintah, melainkan melewati serangkaian mekanisme penyaringan agar perintah televisi tidak terpicu secara tidak disengaja. Pertama, setiap prediksi harus melewati ambang keyakinan minimum yang berbeda per kelas (0,70--0,85) serta memiliki selisih keyakinan terhadap kelas kedua tertinggi (\emph{margin top-2}) minimal 0,12; prediksi yang tidak memenuhi ditandai sebagai \emph{unknown} dan tidak memicu apa pun. Kedua, label keputusan ditentukan melalui mekanisme stabilisasi berupa \emph{voting} atas tujuh prediksi terakhir, di mana sebuah label hanya diterima apabila muncul minimal empat kali dalam jendela tersebut. Ketiga, diterapkan jeda antar perintah (\emph{cooldown}) sebesar 0,8 detik agar satu gerakan tidak memicu perintah yang sama berulang kali secara tidak disengaja.
+
+\indent Sebagai pengaman tambahan, sistem menerapkan mekanisme penguncian perintah dua tahap menggunakan pose \emph{thumbs-up} sebagai \emph{enabler}. Tahap pertama, mode kontrol diaktifkan dengan menahan pose \emph{thumbs-up} selama kurang lebih satu detik. Setelah mode kontrol aktif, gestur pertama yang terdeteksi stabil langsung terkunci (\emph{locked}) sebagai perintah aktif; selama pengguna mempertahankan gestur tersebut di depan kamera, perintah yang sama dikirim berulang setiap 0,8 detik (\emph{hold-to-repeat}), sehingga pengguna dapat misalnya menaikkan volume beberapa tingkat tanpa mengulang gerakan. Untuk berpindah ke perintah lain, pengguna cukup menampilkan kembali pose \emph{thumbs-up} untuk membuka kunci, lalu melakukan gestur baru. Kunci juga otomatis terlepas dan mode kontrol nonaktif apabila tangan tidak terdeteksi selama lebih dari 1,5 detik. Dengan mekanisme ini, perintah televisi hanya dapat terpicu ketika pengguna benar-benar bermaksud memberi perintah, sehingga pergerakan tangan sehari-hari di depan kamera tidak mengubah saluran atau volume televisi secara tidak diinginkan.
+
+\indent Alur kerja mekanisme pengaman perintah tersebut divisualisasikan pada Gambar \ref{fig:flowchart-enabler}, yang menunjukkan perpindahan tiga status sistem: IDLE (tidak memicu perintah), AKTIF (siap menerima gestur), dan LOCKED (perintah terkunci aktif). Transisi antar status dipicu oleh deteksi pose \emph{thumbs-up}, stabilitas gestur, dan kehilangan deteksi tangan.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{gambar/flowchart-enabler.png}
+	\caption{Diagram status mekanisme pengaman perintah dengan thumbs-up sebagai enabler}
+	\label{fig:flowchart-enabler}
+\end{figure}
+
+\section{Perancangan Dataset}
+
+\indent Perancangan dataset pada penelitian ini merupakan tahapan fundamental untuk memperoleh data gestur tangan yang akan digunakan pada proses pelatihan model klasifikasi berbasis Long Short-Term Memory (LSTM). Dataset yang digunakan merupakan dataset yang dikumpulkan secara mandiri menggunakan kamera sebagai input sistem, sehingga data yang diperoleh sesuai dengan kebutuhan serta karakteristik sistem yang dikembangkan.
+
+\subsection{Sumber dan Karakteristik Data}
+
+\indent Data gestur diperoleh secara langsung melalui proses perekaman menggunakan kamera sebagai input sistem. Gestur yang digunakan dalam penelitian ini merupakan gestur dinamis yang terdiri dari rangkaian gerakan tangan dalam beberapa frame, seperti gerakan \emph{swipe} ke kanan dan ke kiri untuk mengontrol fungsi televisi.
+
+Setiap data yang direkam diproses menggunakan MediaPipe untuk mendeteksi tangan dan mengekstraksi 21 titik landmark. Tidak seluruh koordinat landmark tersebut digunakan secara mentah sebagai masukan model; alih-alih memakai seluruh 21 titik dengan tiga koordinat (63 nilai per frame), dilakukan reduksi fitur menjadi 31 fitur per frame yang merepresentasikan posisi \emph{wrist}, posisi relatif lima ujung jari terhadap \emph{wrist} (berupa selisih koordinat, jarak, serta nilai sinus dan kosinus sudut), serta sudut orientasi tangan. Reduksi ini membuat representasi lebih ringan sekaligus lebih tahan terhadap perubahan posisi tangan dalam bingkai kamera. Data yang dikumpulkan memiliki karakteristik berupa data sekuensial yang merepresentasikan perubahan posisi tangan dari waktu ke waktu.
+
+Untuk meningkatkan kualitas dataset, pengambilan data dilakukan dengan variasi kondisi, seperti perbedaan pengguna, jarak terhadap kamera, kondisi pencahayaan, tangan yang digunakan, posisi tubuh, serta kecepatan gerakan. Dengan demikian, model yang dihasilkan diharapkan lebih \emph{robust} terhadap perubahan kondisi lingkungan. Dataset utama penelitian ini berjumlah 750 sekuens yang seimbang untuk lima kelas gestur (150 sekuens per kelas), dikumpulkan dari lima subjek pengambil data.
+
+\indent Pengumpulan data dilakukan menggunakan \emph{web data collector}, yaitu aplikasi pengambil data berbasis peramban yang menampilkan aliran video dari kamera (\emph{MJPEG stream}) beserta hasil deteksi landmark secara langsung. Aplikasi ini menjalankan ekstraksi fitur dengan konfigurasi yang identik dengan pipeline inferensi pada Raspberry Pi, sehingga data hasil rekaman laptop memiliki format yang sama persis dengan data yang digunakan sistem pada perangkat akhir. Setiap sekuens yang berhasil direkam disertai metadata pengambilan data, yaitu identitas subjek, jarak tangan terhadap kamera, kondisi pencahayaan, tangan yang digunakan, posisi tubuh, dan kecepatan gerakan. Metadata ini digunakan untuk menganalisis kualitas dan distribusi dataset. Untuk menjaga kualitas data, perekaman yang kehilangan deteksi landmark lebih dari lima frame berturut-turut (misalnya karena gerakan terlalu cepat hingga tangan keluar dari bingkai) ditolak secara otomatis dan harus diulang.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{gambar/AMBILDATA.jpeg}
+    \caption{Tampilan aplikasi \emph{web data collector} saat pengambilan dataset. Panel kiri menampilkan aliran video dengan \emph{skeleton} landmark tangan, sedangkan panel kanan menampilkan status rekaman, gestur aktif, metadata sesi (subjek, jarak, pencahayaan, tangan, posisi, kecepatan), serta distribusi dataset \emph{real-time} per kelas.}
+    \label{fig:web-collector}
+\end{figure}
+
+\indent Tampilan aplikasi \emph{web data collector} saat proses pengambilan dataset ditunjukkan pada Gambar \ref{fig:web-collector}. Aplikasi ini menampilkan deteksi \emph{skeleton} landmark tangan secara langsung untuk memastikan tangan subjek terdeteksi dengan baik sebelum perekaman dimulai, sekaligus menampilkan distribusi jumlah sekuens per kelas secara \emph{real-time} agar kelima kelas tetap seimbang.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{gambar/dataset-subjek-grid.png}
+    \caption{Dokumentasi pengambilan dataset pada lima subjek dengan variasi jarak terhadap kamera (1,0--2,5 m). Setiap foto merupakan satu bingkai contoh per sesi yang disimpan sebagai dokumentasi penelitian dengan sepengetahuan subjek.}
+    \label{fig:dataset-subjek}
+\end{figure}
+
+\indent Proses pengambilan data pada kelima subjek didokumentasikan seperti pada Gambar \ref{fig:dataset-subjek}, yang menunjukkan variasi jarak tangan terhadap kamera sesuai metadata pengambilan data.
+
+\indent Dari sisi etika pengambilan data, seluruh subjek merupakan relawan yang mengetahui tujuan pengambilan data dan menyetujuinya. Untuk keperluan pelatihan, sistem hanya menyimpan hasil ekstraksi berupa fitur landmark numerik beserta metadata pengambilan data, sehingga model tidak dilatih maupun diuji menggunakan rekaman video mentah. Satu foto bingkai contoh per sesi pengambilan data disimpan semata-mata sebagai dokumentasi penelitian dengan sepengetahuan subjek, dan seluruh data yang terkumpul digunakan hanya untuk keperluan penelitian ini.
+
+\indent Ringkasan karakteristik dataset dan tahap pra-pemrosesan ditunjukkan pada Gambar \ref{fig:ringkasan-preprocessing}. Panel (a) memperlihatkan distribusi sekuens per kelas gestur yang seimbang (150 sekuens per kelas, total 750), panel (b) memperlihatkan pembagian data latih, validasi, dan uji, panel (c) memperlihatkan efek augmentasi data latih (dua kali lipat), dan panel (d) memperlihatkan rentang nilai fitur koordinat yang telah dinormalisasi.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{gambar/ringkasan-preprocessing.png}
+    \caption{Ringkasan dataset dan pra-pemrosesan: (a) distribusi sekuens per kelas gestur, (b) pembagian data latih, validasi, dan uji, (c) augmentasi data latih dua kali lipat, (d) rentang nilai fitur koordinat ternormalisasi}
+    \label{fig:ringkasan-preprocessing}
+\end{figure}
+
+\subsection{Kelas Gestur dan Definisi Operasional}
+
+\indent Sistem mengenali lima kelas gestur yang dipetakan menjadi perintah kontrol televisi. Rincian setiap kelas beserta perintah yang dipicunya ditunjukkan pada Tabel \ref{tab:kelas-gestur-definisi}.
+
+\begin{table}[H]
+    \centering
+    \caption{Kelas Gestur dan Pemetaan terhadap Perintah Televisi}
+    \label{tab:kelas-gestur-definisi}
+    \begin{tabular}{|c|>{\centering\arraybackslash}p{6.5cm}|c|}
+        \hline
+        \textbf{Kelas} & \textbf{Deskripsi Gerakan} & \textbf{Perintah} \\ \hline
+        \textit{swipe\_right} & Tangan bergeser ke kanan & \emph{Channel up} \\ \hline
+        \textit{swipe\_left} & Tangan bergeser ke kiri & \emph{Channel down} \\ \hline
+        \textit{rotate\_right} & Tangan memutar searah jarum jam & \emph{Volume up} \\ \hline
+        \textit{rotate\_left} & Tangan memutar berlawanan arah jarum jam & \emph{Volume down} \\ \hline
+        \textit{no\_gesture} & Tangan diam, tidak ada tangan, atau gerakan acak tanpa pola & tidak memicu perintah \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Kelas \emph{no\_gesture} berperan sebagai kelas negatif yang penting: sistem dituntut tidak memicu perintah apa pun ketika pengguna bergerak bebas tanpa maksud memberi perintah. Kehadiran kelas ini pada data latih membuat model belajar menolak pola gerakan yang tidak dikenali.
+
+\indent Terkait kecepatan gerakan, penelitian ini mendefinisikan kecepatan secara operasional berdasarkan durasi pengerjaan gerakan, yaitu cepat apabila gerakan selesai dalam kurang lebih 0,3 detik, normal apabila selesai dalam 0,5--0,6 detik, dan lambat apabila selesai dalam 0,9--1,2 detik. Batas atas definisi lambat memastikan seluruh gestur tetap selesai di dalam jendela sekuens 30 frame, sehingga pola gerakan dapat ditangkap secara utuh oleh model.
+
+\indent Tahap pra-pemrosesan dilakukan untuk mengubah data mentah hasil deteksi MediaPipe menjadi format yang sesuai untuk pelatihan model Long Short-Term Memory (LSTM). Proses ini meliputi ekstraksi landmark tangan, konversi data menjadi vektor fitur berdimensi 31, serta pembentukan data sekuensial berdasarkan sejumlah frame tertentu (\emph{sequence length}).
+
+\subsection{Pra-pemrosesan dan Pembentukan Sekuens}
+
+\indent Tahap pra-pemrosesan dimulai dengan ekstraksi 21 titik landmark tangan dari setiap frame menggunakan MediaPipe Hands, kemudian konversi landmark tersebut menjadi vektor fitur berdimensi 31 per frame. Representasi 31 fitur dirancang agar ringkas sekaligus tetap merepresentasikan pola gestur secara invarian terhadap posisi tangan dalam bingkai kamera. Komposisi 31 fitur per frame dirangkum pada Tabel \ref{tab:komposisi-fitur}.
+
+\begin{table}[H]
+    \centering
+    \caption{Komposisi 31 Fitur per Frame}
+    \label{tab:komposisi-fitur}
+    \begin{tabular}{|l|c|>{\raggedright\arraybackslash}p{6cm}|}
+        \hline
+        \textbf{Grup Fitur} & \textbf{Jumlah} & \textbf{Keterangan} \\ \hline
+        Posisi \emph{wrist} & 2 & wrist\_x, wrist\_y \\ \hline
+        Posisi relatif 5 ujung jari terhadap \emph{wrist} & 25 & per jari: dx, dy, jarak, sinus sudut, kosinus sudut (5 $\times$ 5) \\ \hline
+        Sudut antara \emph{thumb\_tip} dan \emph{index\_tip} & 2 & sinus sudut, kosinus sudut \\ \hline
+        Sudut orientasi tangan (\emph{index\_tip} ke \emph{pinky\_tip}) & 2 & sinus sudut, kosinus sudut \\ \hline
+        \textbf{Total} & \textbf{31} & \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Posisi \emph{wrist} disimpan sebagai fitur global (Persamaan \ref{eq:fitur-wrist}) untuk membedakan gestur \emph{swipe} ke kanan dan ke kiri berdasarkan posisi tangan dalam bingkai. Sementara itu, lima ujung jari direpresentasikan relatif terhadap \emph{wrist} agar fitur tidak bergantung pada posisi absolut tangan. Untuk setiap ujung jari $j \in \{1,2,3,4,5\}$, dihitung selisih koordinat, jarak Euclidean, serta sinus dan kosinus sudut arah vektor \emph{wrist} ke ujung jari (Persamaan \ref{eq:fitur-jari}).
+
+\begin{equation}
+    x_{\mathrm{wrist}}, \quad y_{\mathrm{wrist}}
+    \label{eq:fitur-wrist}
+\end{equation}
+
+\begin{equation}
+    \Delta x_j = x_j - x_{\mathrm{wrist}}, \quad \Delta y_j = y_j - y_{\mathrm{wrist}}, \quad d_j = \sqrt{\Delta x_j^2 + \Delta y_j^2}, \quad \sin\theta_j = \frac{\Delta y_j}{d_j}, \quad \cos\theta_j = \frac{\Delta x_j}{d_j}
+    \label{eq:fitur-jari}
+\end{equation}
+
+\noindent dengan $(x_j, y_j)$ adalah koordinat ujung jari ke-$j$ dan $(x_{\mathrm{wrist}}, y_{\mathrm{wrist}})$ adalah koordinat \emph{wrist}. Selain itu, dua sudut tambahan dihitung untuk menangkap orientasi tangan: sudut antara \emph{thumb\_tip} dan \emph{index\_tip} (Persamaan \ref{eq:fitur-thumbindex}), serta sudut orientasi tangan yang dihitung dari arah \emph{index\_tip} ke \emph{pinky\_tip} (Persamaan \ref{eq:fitur-orientasi}).
+
+\begin{equation}
+    \theta_{\mathrm{thumb\mbox{-}index}} = \mathrm{atan2}(y_{\mathrm{index}} - y_{\mathrm{thumb}},\; x_{\mathrm{index}} - x_{\mathrm{thumb}})
+    \label{eq:fitur-thumbindex}
+\end{equation}
+
+\begin{equation}
+    \theta_{\mathrm{tangan}} = \mathrm{atan2}(y_{\mathrm{pinky}} - y_{\mathrm{index}},\; x_{\mathrm{pinky}} - x_{\mathrm{index}})
+    \label{eq:fitur-orientasi}
+\end{equation}
+
+\noindent yang kemudian direpresentasikan sebagai pasangan sinus dan kosinus agar kontinu terhadap perubahan sudut tanpa diskontinuitas pada batas $\pm\pi$. Data sekuensial dibentuk dengan menggabungkan 30 frame berurutan, sehingga setiap sampel berukuran 30 frame $\times$ 31 fitur dan diberi label sesuai dengan salah satu dari lima kelas gestur. Sebelum masuk ke model, setiap fitur dinormalisasi menggunakan \emph{StandardScaler} yang dihitung dari data latih, dan \emph{scaler} yang sama digunakan kembali pada tahap inferensi di Raspberry Pi agar distribusi masukan konsisten antara pelatihan dan pemakaian.
+
+\indent Pentingnya representasi sekuensial divisualisasikan pada Gambar \ref{fig:temporal-landmark}, yang menampilkan perubahan posisi landmark tangan antar frame untuk satu contoh sekuens setiap kelas gestur. Terlihat bahwa gestur \emph{swipe\_right} dan \emph{swipe\_left} memiliki pola pergeseran posisi tangan yang berlawanan arah, sementara \emph{rotate\_right} dan \emph{rotate\_left} menunjukkan pola perputaran jari terhadap \emph{wrist} yang berbeda arah. Kelas \emph{no\_gesture} tidak memiliki pola temporal yang konsisten. Perbedaan pola antar frame inilah yang ditangkap oleh model LSTM untuk membedakan kelima kelas gestur.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{gambar/temporal-landmark-per-kelas.png}
+    \caption{Perubahan posisi landmark tangan antar frame pada satu contoh sekuens per kelas gestur (Subjek A). Kotak hitam menandakan posisi \emph{wrist}, titik berwarna menandakan ujung jari, dan garis menghubungkan \emph{wrist} dengan ujung jari}
+    \label{fig:temporal-landmark}
+\end{figure}
+
+\subsection{Distribusi Data (\emph{Data Splitting})}
+
+\indent Dataset yang telah dikumpulkan kemudian dibagi menjadi beberapa bagian, yaitu data latih, data validasi, dan data uji. Pembagian ini bertujuan untuk melatih model, mengoptimalkan parameter, serta mengevaluasi kinerja model secara objektif.
+
+\indent Berbeda dengan pembagian data secara acak yang umum digunakan, penelitian ini menerapkan protokol \emph{subject-wise split}, yaitu pemisahan data berdasarkan subjek pengambil data. Data uji berasal dari subjek yang sepenuhnya tidak pernah dilihat model selama proses pelatihan, sedangkan data validasi untuk pemilihan model diambil dari sebagian sekuens milik subjek latih. Protokol ini dipilih karena pembagian acak pada dataset gestur menyebabkan kebocoran data antar-subjek: sekuens dari orang yang sama dapat muncul baik pada data latih maupun data uji, sehingga model cukup mengenali kebiasaan gerakan spesifik orang tersebut untuk memperoleh akurasi tinggi tanpa benar-benar mengenali pola gestur secara umum. Dengan protokol \emph{subject-wise}, akurasi pada data uji mencerminkan kemampuan model terhadap pengguna baru, yang merupakan kondisi pemakaian sistem yang sebenarnya.
+
+\section{Perancangan Model Klasifikasi}
+
+\indent Model klasifikasi gestur dirancang berbasis Long Short-Term Memory (LSTM) karena kemampuannya menangkap dependensi temporal pada data sekuensial. Arsitektur model final terdiri atas dua lapisan LSTM bertumpuk dengan 64 unit pada lapisan pertama dan 32 unit pada lapisan kedua, diikuti satu lapisan \emph{dense} berukuran 32 dan lapisan keluaran \emph{softmax} berukuran lima (satu unit untuk setiap kelas gestur). Total parameter yang dapat dilatih berjumlah 38.213, cukup ringan untuk dijalankan pada Raspberry Pi setelah dikonversi ke format TensorFlow Lite. Rincian arsitektur model dirangkum pada Tabel \ref{tab:arsitektur-model}.
+
+\begin{table}[H]
+    \centering
+    \caption{Arsitektur Model LSTM untuk Klasifikasi Gestur}
+    \label{tab:arsitektur-model}
+    \begin{tabular}{|l|l|l|}
+        \hline
+        \textbf{Lapisan} & \textbf{Konfigurasi} & \textbf{Keluaran} \\ \hline
+        Masukan & -- & (30, 31): 30 \emph{frame}, masing-masing 31 fitur \\ \hline
+        LSTM 1 & 64 unit, meneruskan seluruh sekuens & (30, 64): 64 nilai per \emph{frame} \\ \hline
+        Dropout 1 & laju 0,4 & (30, 64): bentuk tidak berubah \\ \hline
+        LSTM 2 & 32 unit & (32,): 32 nilai ringkasan satu sekuens \\ \hline
+        Dropout 2 & laju 0,4 & (32,): bentuk tidak berubah \\ \hline
+        Dense & 32 unit, aktivasi ReLU & (32,): 32 nilai \\ \hline
+        Dropout 3 & laju 0,3 & (32,): bentuk tidak berubah \\ \hline
+        Dense (keluaran) & 5 unit, aktivasi \emph{softmax} & (5,): 5 skor keyakinan, satu per kelas \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Cara membaca kolom Keluaran pada Tabel \ref{tab:arsitektur-model}: pasangan angka $(a, b)$ menyatakan $a$ \emph{frame} dengan $b$ nilai pada setiap \emph{frame}, sedangkan satu angka $(a,)$ menyatakan $a$ nilai untuk seluruh sekuens. Dengan demikian, alur data pada model dapat dibaca sebagai berikut: satu sekuens berisi 30 \emph{frame} dengan 31 fitur per \emph{frame} masuk ke LSTM pertama dan diproses menjadi 64 nilai per \emph{frame}, kemudian LSTM kedua merangkum seluruh sekuens menjadi 32 nilai, dan lapisan keluaran mengubahnya menjadi lima skor keyakinan. Skor tertinggi menunjukkan gestur yang dikenali model. Total parameter yang dapat dilatih berjumlah 38.213, dan regularisasi diterapkan pada tiga titik dropout (setelah LSTM pertama, setelah LSTM kedua, dan sebelum lapisan keluaran) agar model tidak terlalu menghafal pola spesifik subjek latih.
+
+\indent Untuk meningkatkan kemampuan generalisasi terhadap subjek yang tidak dikenal, model dilatih dengan regularisasi moderat yang terdiri atas \emph{dropout} pada tiga titik (0,4; 0,4; dan 0,3) serta \emph{L2 penalty} dengan bobot $1 \times 10^{-4}$. Data latih diperluas menggunakan augmentasi sekuens sebanyak dua kali lipat, meliputi \emph{noise injection}, \emph{time-warping}, dan penskalaan amplitudo fitur. Konfigurasi ini dipilih berdasarkan eksperimen perbandingan beberapa tingkat regularisasi, yang menunjukkan bahwa regularisasi yang terlalu agresif justru menyebabkan \emph{underfitting}, sedangkan tanpa regularisasi menyebabkan \emph{overfitting} terhadap subjek latih.
+
+\indent Proses pelatihan menggunakan \emph{optimizer} Adam dan fungsi \emph{loss categorical cross-entropy} dengan \emph{early stopping} (kesabaran 15 \emph{epoch}) berdasarkan akurasi validasi, sehingga model terbaik merupakan model pada \emph{epoch} dengan generalisasi terbaik, bukan \emph{epoch} terakhir. Model terpilih kemudian dikonversi ke format TensorFlow Lite untuk deployment pada Raspberry Pi.
+
+\section{Implementasi dan Integrasi Sistem}
+
+\indent Tahap ini merupakan proses penggabungan seluruh modul perangkat keras dan perangkat lunak agar sistem dapat beroperasi secara utuh dan \emph{real-time}. Gambaran menyeluruh mengenai implementasi sistem ditunjukkan pada Gambar \ref{fig:implementasi-sistem}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.85\textwidth]{gambar/IMPLEMENTASI.jpg}
+	\caption{Implementasi perangkat keras sistem kontrol televisi berbasis gestur tangan}
+	\label{fig:implementasi-sistem}
+\end{figure}
+
+\indent Berdasarkan Gambar \ref{fig:implementasi-sistem}, seluruh komponen perangkat keras terintegrasi pada satu unit \emph{TV stand}. \emph{Webcam} USB dipasang pada bezel atas televisi dan diarahkan menghadap pengguna, sehingga gestur tangan pengguna yang berdiri di depan televisi dapat tertangkap dengan baik pada jarak operasional 1,0--2,5 meter. Sementara itu, Raspberry Pi beserta modul IR \emph{transmitter} dan IR \emph{receiver} ditempatkan pada rak kecil di bawah layar televisi; modul IR \emph{transmitter} diarahkan ke sensor inframerah televisi agar sinyal perintah dapat diterima dengan andal.
+
+\indent Dari sisi perangkat lunak, integrasi dilakukan dengan menjalankan seluruh \emph{pipeline} secara \emph{end-to-end} pada Raspberry Pi: frame video dari \emph{webcam} diproses oleh MediaPipe Hands untuk menghasilkan landmark, landmark dikonversi menjadi 31 fitur per frame dan dikumpulkan dalam \emph{buffer} sekuens 30 frame, kemudian model TensorFlow Lite hasil konversi dari model LSTM terlatih melakukan inferensi untuk menghasilkan kelas gestur. Hasil klasifikasi yang telah melalui mekanisme stabilisasi dan penguncian dipetakan menjadi perintah, dan perintah tersebut memicu pengiriman sinyal inframerah melalui modul IR \emph{transmitter} pada GPIO 17 menggunakan \emph{driver} bawaan \emph{kernel} Linux, sehingga pengiriman sinyal tidak menambah beban aplikasi. Dengan integrasi ini, pengguna cukup berdiri menghadap televisi dan melakukan gestur tangan untuk mengontrol televisi tanpa \emph{remote control}.

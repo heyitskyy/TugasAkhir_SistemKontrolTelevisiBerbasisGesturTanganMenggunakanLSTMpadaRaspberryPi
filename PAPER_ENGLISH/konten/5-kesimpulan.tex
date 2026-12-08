@@ -1,0 +1,51 @@
+% Ubah judul dan label berikut sesuai dengan yang diinginkan.
+\section{Discussion and Limitations}
+\label{sec:diskusi}
+
+The experimental results demonstrate that the compact LSTM model
+achieves a reasonable balance between accuracy and computational
+efficiency on the edge device. The honest subject-wise evaluation
+reveals a clear gap between random-split (94.67\%) and unseen-subject
+(74\%) accuracy, which is an important finding for the gesture
+recognition community: cross-user generalization remains the primary
+challenge, and evaluation protocols must be chosen accordingly.
+
+However, this study identifies certain limitations. The gesture
+recognition performance is highly dependent on the hand landmark
+extraction quality of the MediaPipe framework, which can be affected by
+extreme occlusion, suboptimal lighting, or hands positioned outside the
+camera's field of view. Furthermore, the current model is trained
+primarily on data from a single dominant subject (73\% of sequences),
+which limits its generalization to a broader demographic of hand shapes
+and movement styles. The system also has a valid operating distance
+range of approximately 1.0--2.5 m; at closer distances, the
+scale-dependent distance features fall outside the training
+distribution and cause confident misclassification that cannot be
+rejected by a confidence threshold alone. Finally, the enabler pose
+detection remains permissive toward hands holding objects, which can
+activate control mode unintentionally.
+
+\section{Conclusion}
+\label{sec:kesimpulan}
+
+This paper presented a contactless television control system based on
+dynamic hand gesture recognition running in real time on a Raspberry
+Pi. A compact two-layer LSTM model (38,213 parameters) trained on
+750 landmark sequences with moderate augmentation achieved a
+subject-wise test accuracy of 74\% on unseen subjects---substantially
+lower than the 94.67\% random-split accuracy, confirming the importance
+of cross-subject evaluation. The deployed pipeline runs at 16.5 FPS
+with only 1.60 ms of model inference per sequence, recognizes all four
+control gestures with 100\% accuracy for a known user, and achieves a
+97.5\% success rate in 40 end-to-end functional trials with the
+television (39 of 40; the single failure was an unrecognized
+\emph{swipe\_right} that safely triggered no command). Two practical limitations were identified: sensitivity to
+user distance, caused by scale-dependent fingertip-to-wrist features
+that fall outside the training distribution at close range, and
+unintended activations of the enabler pose, which motivated a
+redesigned command-locking mechanism.
+
+Future work will focus on scale-invariant feature normalization,
+broader subject diversity in the training data, tuning of the
+hold-to-repeat parameters to improve usability, and tightening of the
+enabler pose verification to reduce unintended activations.

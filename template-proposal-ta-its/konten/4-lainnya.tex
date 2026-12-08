@@ -1,0 +1,127 @@
+\chapter{HASIL SEMENTARA}
+
+\section{Pengumpulan Data dan Ekstraksi Fitur}
+
+\indent Tahap awal penelitian dilakukan dengan mengumpulkan data gestur tangan menggunakan Raspberry Pi yang terhubung dengan kamera sebagai perangkat input utama. Pengumpulan data dilakukan dengan merekam gerakan tangan berdasarkan beberapa kelas gestur yang telah ditentukan, yaitu \emph{no\_gesture}, \emph{rotate\_left}, \emph{rotate\_right}, \emph{swipe\_left}, dan \emph{swipe\_right}. Data hasil perekaman kemudian diproses menggunakan \emph{MediaPipe Hands} untuk mendeteksi titik-titik landmark tangan pada setiap frame.
+
+\indent Data mentah yang diperoleh pada tahap ini terdiri dari 276 sekuens gestur. Setiap kelas memiliki jumlah sekuens yang berbeda sesuai dengan hasil pengambilan data awal. Rincian jumlah data mentah pada setiap kelas ditunjukkan pada Tabel \ref{tab:data-mentah-setiap-kelas}.
+
+\begin{table}[H]
+    \centering
+    \caption{Jumlah Data Mentah Setiap Kelas}
+    \label{tab:data-mentah-setiap-kelas}
+    \begin{tabular}{|c|c|>{\raggedright\arraybackslash}p{7cm}|}
+        \hline
+        \textbf{Kelas} & \textbf{Jumlah Sekuens} & \textbf{Deskripsi} \\ \hline
+        \textit{no\_gesture} & 76 & Tangan diam, tidak ada tangan, atau gerakan acak. \\ \hline
+        \textit{rotate\_left} & 51 & Gerakan tangan memutar berlawanan arah jarum jam. \\ \hline
+        \textit{rotate\_right} & 50 & Gerakan tangan memutar searah jarum jam. \\ \hline
+        \textit{swipe\_left} & 50 & Gerakan tangan bergeser ke kiri. \\ \hline
+        \textit{swipe\_right} & 49 & Gerakan tangan bergeser ke kanan. \\ \hline
+        \textbf{Total} & \textbf{276} & Data mentah sebelum pemisahan data. \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Pada setiap frame, \emph{MediaPipe Hands} mendeteksi 21 titik landmark tangan yang masing-masing memiliki koordinat x, y, dan z. Landmark tersebut digunakan sebagai dasar untuk proses ekstraksi fitur. Namun, tidak seluruh nilai koordinat landmark digunakan secara langsung sebagai input model. Pada penelitian ini, fitur yang digunakan sebagai masukan model LSTM berjumlah 31 fitur per frame. Fitur tersebut terdiri dari posisi \emph{wrist}, posisi relatif lima ujung jari terhadap \emph{wrist}, jarak, sudut antarbagian tangan, serta fitur orientasi tangan. Fitur hasil ekstraksi ini kemudian disimpan bersama label gestur yang sesuai untuk digunakan pada tahap pembentukan dataset.
+
+\section{Pembentukan Dataset}
+
+\indent Setelah proses deteksi landmark dan ekstraksi fitur dilakukan, data yang diperoleh kemudian disusun menjadi dataset berbentuk sekuens. Setiap sampel dataset terdiri dari 30 frame berurutan, sehingga pola perubahan gerakan tangan dari waktu ke waktu dapat direpresentasikan dengan baik. Pembentukan data sekuens ini diperlukan karena gestur yang digunakan pada penelitian ini merupakan gestur dinamis yang bergantung pada perubahan posisi tangan antar-frame.
+
+\indent Pada tahap ini, hanya sekuens yang memiliki jumlah frame lengkap sesuai dengan parameter \emph{sequence length} yang digunakan dalam proses \emph{training}. Hal ini bertujuan agar setiap sampel memiliki bentuk input yang seragam ketika diproses oleh model Long Short-Term Memory (LSTM). Setiap frame pada sekuens berisi 31 fitur hasil ekstraksi, yang diperoleh dari pengolahan landmark tangan hasil deteksi \emph{MediaPipe Hands}. Dengan demikian, setiap sampel data memiliki struktur berukuran 30 frame dengan 31 fitur pada setiap frame.
+
+\indent Dataset yang terbentuk kemudian dibagi menjadi data latih dan data uji. Pembagian ini dilakukan agar model dapat dilatih menggunakan sebagian data, kemudian dievaluasi menggunakan data yang berbeda. Setelah tahap pra-pemrosesan, diperoleh 220 sekuens sebagai data latih dan 56 sekuens sebagai data uji. Rincian pembagian dataset ditunjukkan pada Tabel \ref{tab:pembagian-dataset-setelah-pra-pemrosesan}.
+
+\begin{table}[H]
+    \centering
+    \caption{Pembagian Dataset Setelah Pra-pemrosesan}
+    \label{tab:pembagian-dataset-setelah-pra-pemrosesan}
+    \begin{tabular}{|c|c|c|}
+        \hline
+        \textbf{Split} & \textbf{Jumlah Sekuens} & \textbf{Bentuk Data} \\ \hline
+        \textit{Latih} & 220 & (220, 30, 31) \\ \hline
+        \textit{Uji} & 56 & (56, 30, 31) \\ \hline
+        \textbf{Total} & \textbf{276} & -- \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Dataset yang digunakan terdiri dari lima kelas gestur, yaitu \emph{no\_gesture}, \emph{rotate\_left}, \emph{rotate\_right}, \emph{swipe\_left}, dan \emph{swipe\_right}. Kelas \emph{no\_gesture} merepresentasikan kondisi ketika tidak terdapat gerakan tangan tertentu yang dikenali oleh sistem. Sementara itu, kelas \emph{rotate\_left}, \emph{rotate\_right}, \emph{swipe\_left}, dan \emph{swipe\_right} merepresentasikan gestur dinamis yang digunakan sebagai dasar perintah kontrol televisi.
+
+\section{Hasil Pelatihan Model}
+
+\indent Dataset sekuens yang telah dibentuk kemudian digunakan untuk melatih model Long Short-Term Memory (LSTM). Model ini dipilih karena sesuai untuk mengenali pola gestur dinamis yang terbentuk dari urutan frame. Arsitektur model terdiri dari dua lapisan LSTM, dua lapisan \emph{dropout}, satu lapisan \emph{dense}, dan satu lapisan keluaran \emph{softmax} dengan total 38.213 parameter yang dapat dilatih.
+
+\indent Pelatihan model dilakukan menggunakan \emph{optimizer} Adam dan fungsi \emph{loss categorical cross\-entropy}. Untuk menjaga performa model, proses pelatihan menerapkan \emph{early stopping} serta penyimpanan model terbaik berdasarkan akurasi validasi. Hasil pelatihan model diamati melalui perubahan nilai loss dan akurasi pada data latih serta data validasi selama proses pelatihan berlangsung.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{gambar/loss_plot.png}
+    \caption{Grafik Loss Selama Proses Pelatihan}
+    \label{fig:loss-plot}
+\end{figure}
+
+\indent Berdasarkan Gambar \ref{fig:loss-plot}, nilai \emph{train loss} dan \emph{validation loss} mengalami penurunan secara signifikan pada beberapa epoch awal. Setelah itu, nilai loss cenderung stabil pada nilai yang rendah, meskipun terdapat sedikit fluktuasi pada beberapa epoch tertentu. Kondisi ini menunjukkan bahwa model mulai mampu mempelajari pola dari data sekuens gestur tangan yang digunakan.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{gambar/accuracy_plot.png}
+    \caption{Grafik Akurasi Selama Proses Pelatihan}
+    \label{fig:accuracy-plot}
+\end{figure}
+
+\indent Berdasarkan Gambar \ref{fig:accuracy-plot}, akurasi data latih dan data validasi mengalami peningkatan pada awal proses pelatihan hingga mendekati nilai maksimum. Secara umum, grafik akurasi menunjukkan bahwa model memiliki kemampuan awal yang baik dalam mengenali pola gestur pada dataset yang digunakan. Namun, karena penelitian ini masih berada pada tahap Seminar Proposal, hasil pelatihan ini masih bersifat sementara dan dapat berubah apabila dilakukan penambahan data, penyesuaian parameter, atau pengujian dengan kondisi yang lebih bervariasi.
+
+\section{Hasil Evaluasi Model}
+
+\indent Evaluasi model dilakukan menggunakan data uji yang terpisah dari data latih untuk mengetahui kemampuan awal model dalam mengenali setiap kelas gestur. Berdasarkan hasil pengujian sementara, model memperoleh nilai \emph{test loss} sebesar 0.00012740270176436752 dan \emph{test accuracy} sebesar 1.0 atau 100\%. Hasil tersebut menunjukkan bahwa seluruh sampel pada data uji berhasil diklasifikasikan dengan benar. Namun, nilai akurasi yang sangat tinggi ini masih perlu diperhatikan karena berpotensi mengarah pada kondisi \emph{overfitting}, terutama apabila data yang digunakan belum memiliki variasi kondisi yang cukup beragam.
+
+\indent Evaluasi lebih lanjut dilakukan menggunakan \emph{classification report}. Berdasarkan hasil tersebut, nilai \emph{precision}, \emph{recall}, dan \emph{F1-score} pada seluruh kelas mencapai 1.00. Data uji yang digunakan berjumlah 56 sampel, terdiri dari 16 sampel kelas \emph{no\_gesture}, serta masing-masing 10 sampel untuk kelas \emph{rotate\_left}, \emph{rotate\_right}, \emph{swipe\_left}, dan \emph{swipe\_right}. Pada pengujian ini, seluruh sampel berhasil diklasifikasikan sesuai dengan kelas sebenarnya.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{gambar/confusion_matrix.png}
+    \caption{Confusion Matrix Hasil Evaluasi Model}
+    \label{fig:confusion-matrix}
+\end{figure}
+
+\indent Berdasarkan Gambar \ref{fig:confusion-matrix}, hasil pada \emph{confusion matrix} menunjukkan bahwa tidak terdapat kesalahan klasifikasi antar kelas. Seluruh hasil prediksi berada pada diagonal utama matriks, yang menandakan bahwa model mampu membedakan setiap kelas gestur dengan baik pada data uji yang tersedia. Kelas \emph{no\_gesture} memiliki 16 sampel yang terklasifikasi dengan benar, sedangkan kelas \emph{rotate\_left}, \emph{rotate\_right}, \emph{swipe\_left}, dan \emph{swipe\_right} masing-masing memiliki 10 sampel yang juga terklasifikasi dengan benar.
+
+\indent Meskipun hasil evaluasi awal menunjukkan performa yang sangat baik, hasil ini masih bersifat sementara dan belum dapat dianggap sebagai hasil akhir sistem. Pengujian lanjutan tetap diperlukan dengan variasi data yang lebih beragam, seperti perbedaan pencahayaan, jarak pengguna, posisi tangan, serta kondisi latar belakang. Hal ini dilakukan untuk memastikan bahwa model tidak hanya bekerja baik pada data uji yang tersedia, tetapi juga mampu melakukan generalisasi pada kondisi penggunaan sebenarnya.
+
+\section{Hasil Implementasi Awal Sistem}
+
+\indent Implementasi awal sistem dilakukan untuk memastikan bahwa komponen utama pengenalan gestur tangan dapat berjalan pada Raspberry Pi. Pada tahap ini, sistem telah mampu mengakses kamera sebagai perangkat input, menangkap frame secara \textit{real-time}, serta menjalankan proses deteksi landmark tangan menggunakan \textit{MediaPipe Hands}. Hasil deteksi tersebut kemudian digunakan sebagai dasar dalam proses ekstraksi fitur dan pembentukan data sekuens.
+
+\indent Perangkat yang digunakan pada tahap implementasi awal terdiri dari Raspberry Pi, kamera sebagai masukan visual, serta modul inframerah sebagai komponen pendukung untuk tahap integrasi kontrol televisi. Bentuk implementasi perangkat awal ditunjukkan pada Gambar \ref{fig:perangkat-implementasi-awal}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{gambar/Alat.jpg}
+    \caption{Perangkat Implementasi Awal Sistem}
+    \label{fig:perangkat-implementasi-awal}
+\end{figure}
+
+\indent Gambar \ref{fig:perangkat-implementasi-awal} menunjukkan susunan perangkat yang digunakan pada tahap awal implementasi, yaitu Raspberry Pi yang terhubung dengan kamera dan modul inframerah. Konfigurasi ini digunakan untuk mendukung proses akuisisi data gestur tangan, pemrosesan fitur, serta persiapan integrasi dengan sistem kontrol televisi.
+
+\indent Selain proses akuisisi data, hasil pelatihan model juga telah disiapkan untuk kebutuhan implementasi lanjutan. Model yang telah dilatih disimpan ke dalam beberapa format, yaitu \texttt{.keras}, \texttt{.h5}, dan \texttt{.tflite}. Format TensorFlow Lite disiapkan agar model dapat digunakan pada Raspberry Pi dengan proses inferensi yang lebih ringan. Selain itu, \textit{label encoder}, \textit{scaler}, dan daftar label kelas juga disimpan agar proses prediksi dapat menggunakan konfigurasi yang sama seperti pada tahap pelatihan.
+
+\indent Implementasi awal sistem pada lingkungan pengujian ditunjukkan pada Gambar \ref{fig:implementasi-pada-televisi}. Pada tahap ini, kamera ditempatkan di bagian atas televisi untuk menangkap area gerakan tangan pengguna, sedangkan Raspberry Pi diletakkan di dekat perangkat televisi sebagai pusat pemrosesan.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{gambar/ImplementasiAlat.jpg}
+    \caption{Implementasi Awal Sistem pada Televisi}
+    \label{fig:implementasi-pada-televisi}
+\end{figure}
+
+\indent Gambar \ref{fig:implementasi-pada-televisi} menunjukkan bahwa sistem telah mulai diintegrasikan dengan televisi sebagai perangkat keluaran. Posisi kamera yang diletakkan di atas televisi memungkinkan sistem untuk menangkap gerakan tangan pengguna secara langsung. Sementara itu, Raspberry Pi berfungsi sebagai perangkat utama yang menjalankan proses deteksi landmark, ekstraksi fitur, dan persiapan inferensi model.
+
+\indent Berdasarkan hasil implementasi awal, sistem telah menunjukkan kesiapan untuk dilanjutkan ke tahap pengujian \textit{real-time} dan integrasi dengan keluaran kontrol televisi. Namun, pada tahap ini implementasi masih berfokus pada pengenalan gestur dan persiapan model, sehingga pengujian lanjutan tetap diperlukan untuk mengetahui performa sistem pada kondisi penggunaan sebenarnya.
+
+\section{Ringkasan Sementara}
+
+\indent Berdasarkan hasil implementasi dan pengujian awal, sistem pengenalan gestur tangan telah berhasil dikembangkan hingga tahap akuisisi data, ekstraksi fitur, pembentukan dataset, pelatihan model, dan evaluasi awal. Data gestur dikumpulkan menggunakan kamera pada Raspberry Pi, kemudian diproses menggunakan \emph{MediaPipe Hands}. Hasil deteksi landmark tidak digunakan secara langsung seluruhnya, melainkan diolah menjadi 31 fitur per frame dan disusun dalam sekuens sepanjang 30 frame.
+
+\indent Dataset sementara yang digunakan terdiri dari 276 sekuens dengan lima kelas gestur, yaitu \emph{no\_gesture}, \emph{rotate\_left}, \emph{rotate\_right}, \emph{swipe\_left}, dan \emph{swipe\_right}. Setelah pra-pemrosesan, data dibagi menjadi 220 sekuens data latih dan 56 sekuens data uji. Model LSTM yang digunakan memiliki 38.213 parameter yang dapat dilatih dan telah diekspor ke beberapa format, yaitu \texttt{.keras}, \texttt{.h5}, dan \texttt{.tflite} untuk kebutuhan implementasi lanjutan pada Raspberry Pi.
+
+\indent Hasil evaluasi sementara menunjukkan bahwa model memperoleh \emph{test accuracy} sebesar 100\% pada data uji yang tersedia. Namun, hasil ini masih belum dapat dianggap sebagai hasil akhir karena dataset yang digunakan masih terbatas dan kondisi pengujian belum sepenuhnya merepresentasikan penggunaan nyata. Oleh karena itu, pengujian lanjutan tetap diperlukan, terutama dengan variasi data yang lebih beragam, pengujian \emph{real-time} pada Raspberry Pi, serta integrasi penuh dengan modul inframerah sebagai keluaran kontrol televisi.

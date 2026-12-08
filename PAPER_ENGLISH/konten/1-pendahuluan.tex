@@ -1,0 +1,48 @@
+% Ubah judul dan label berikut sesuai dengan yang diinginkan.
+\section{Introduction}
+\label{sec:pendahuluan}
+
+The development of Human-Computer Interaction (HCI) has increased the
+demand for more natural and contactless interfaces, especially for
+household devices. Conventional television remote controls require
+physical contact, are easily misplaced, and offer limited accessibility
+for users such as the elderly and people with disabilities. Hand
+gesture recognition (HGR) enables users to control devices without
+physical contact, improving comfort and accessibility \cite{ref1}.
+Integrating HGR with edge devices such as the Raspberry Pi allows
+real-time and flexible control of household appliances \cite{ref2},
+making gesture-based control an intuitive alternative to conventional
+remote controls.
+
+However, developing a gesture recognition system still faces several
+challenges. Environmental factors such as lighting, complex
+backgrounds, and variations in hand shape can affect accuracy
+\cite{ref3}. Dynamic gesture recognition also requires temporal
+modeling of sequential data \cite{ref4}. Moreover, most existing
+studies evaluate their models using a random data split, which tends to
+inflate the reported accuracy and does not reflect the model's ability
+to recognize gestures from genuinely new users. This issue is critical
+for a system intended to be used by arbitrary users without
+personalized retraining.
+
+This study addresses these issues by designing a contactless
+television control system based on dynamic hand gesture recognition
+using MediaPipe for landmark extraction and a compact Long Short-Term
+Memory (LSTM) model for temporal classification, deployed on a
+Raspberry Pi and integrated with an infrared (IR) transmitter. The main
+contributions are: (1) an honest subject-wise evaluation of cross-user
+generalization that exposes the gap between random-split and
+unseen-subject accuracy; (2) a lightweight stabilization and
+command-locking pipeline that suppresses unintended triggers on an edge
+device; and (3) an empirical analysis of operational limitations,
+including sensitivity to user distance and false-positive behavior
+during free movement.
+
+The remainder of this paper is organized as follows. Section
+\ref{sec:penelitianterkait} presents related work. Section
+\ref{sec:metode} describes the proposed method, including the software
+pipeline, gesture vocabulary, deep learning architecture, edge
+deployment, and evaluation metrics. Section \ref{sec:hasil} presents
+the experimental results, followed by a discussion of limitations in
+Section \ref{sec:diskusi}. Finally, Section \ref{sec:kesimpulan}
+concludes the study.

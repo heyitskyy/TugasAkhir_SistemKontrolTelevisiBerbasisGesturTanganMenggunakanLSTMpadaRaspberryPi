@@ -1,0 +1,181 @@
+\chapter{TINJAUAN PUSTAKA}
+
+% Ubah konten-konten berikut sesuai dengan isi dari tinjauan pustaka
+\section{Human-Computer Interaction (HCI)}
+
+\indent Human-Computer Interaction (HCI) merupakan bidang ilmu yang mempelajari interaksi antara manusia dan sistem komputer dengan tujuan menciptakan sistem yang lebih efektif, efisien, dan mudah digunakan. Seiring perkembangan teknologi, metode interaksi dalam HCI telah mengalami pergeseran dari perangkat input konvensional seperti keyboard dan mouse menuju pendekatan yang lebih natural, seperti suara dan gestur tangan \cite{ref6}.
+
+Salah satu pendekatan dalam HCI yang berkembang pesat adalah gesture-based interaction, yang memungkinkan pengguna berinteraksi dengan sistem tanpa kontak fisik. Gesture recognition memanfaatkan teknologi computer vision dan machine learning untuk mengenali gerakan tangan secara real-time, sehingga dapat meningkatkan kenyamanan, fleksibilitas, serta pengalaman pengguna dalam berbagai aplikasi seperti smart home dan perangkat hiburan \cite{ref6,ref7}.
+
+\section{Hand Gesture Recognition (HGR)}
+
+\indent Hand Gesture Recognition (HGR) merupakan teknologi berbasis computer vision yang memungkinkan sistem komputer mengenali dan menginterpretasikan gerakan tangan manusia sebagai bentuk interaksi dengan perangkat. Gesture dalam HGR dibagi menjadi dua jenis, yaitu gestur statis yang merepresentasikan posisi tangan pada satu waktu tertentu dan gestur dinamis yang melibatkan pergerakan tangan dalam rentang waktu sehingga memerlukan analisis temporal. Secara umum, sistem HGR terdiri dari beberapa tahapan utama, yaitu akuisisi data menggunakan kamera, preprocessing untuk meningkatkan kualitas citra, feature extraction untuk memperoleh informasi penting seperti posisi atau pergerakan tangan, serta classification menggunakan algoritma machine learning atau deep learning untuk menentukan jenis gestur \cite{ref3,ref8}.
+
+Dalam implementasinya, HGR masih menghadapi berbagai tantangan seperti variasi pencahayaan, latar belakang yang kompleks, serta perbedaan bentuk tangan antar pengguna yang dapat mempengaruhi akurasi sistem. Selain itu, kebutuhan sistem real-time juga menuntut model yang tidak hanya akurat tetapi juga efisien secara komputasi, terutama pada perangkat edge seperti Raspberry Pi. Penelitian terbaru menunjukkan bahwa penggunaan metode deep learning seperti CNN dan arsitektur berbasis transformer maupun model ringan (lightweight model) dapat meningkatkan performa pengenalan gestur, baik dari sisi akurasi maupun efisiensi. Pendekatan tersebut lebih cocok untuk implementasi real-time pada perangkat dengan keterbatasan sumber daya \cite{ref4,ref8,ref9}. Tantangan perbedaan antar pengguna tersebut menjadi perhatian utama penelitian ini: karena setiap orang memiliki gaya gerakan yang khas, evaluasi model gestur perlu memastikan model tidak sekadar mengenali kebiasaan subjek yang datanya digunakan untuk pelatihan, melainkan benar-benar mengenali pola gestur secara umum. Prinsip ini mendasari penerapan protokol evaluasi \emph{subject-wise split} pada penelitian ini, di mana model diuji sepenuhnya terhadap subjek yang tidak pernah dilihat selama pelatihan.
+
+\section{MediaPipe Frameworks}
+
+\indent MediaPipe merupakan framework open-source dari Google yang digunakan untuk membangun sistem machine learning berbasis perception pipeline, termasuk deteksi dan pelacakan tangan secara real-time. Salah satu modulnya adalah MediaPipe Hands, yaitu solusi untuk mendeteksi dan melacak tangan dengan akurasi tinggi menggunakan kamera RGB. MediaPipe Hands mampu mengestimasi posisi tangan dalam bentuk 21 titik landmark tiga dimensi hanya dari satu frame gambar, sehingga memungkinkan analisis pose tangan secara detail. Arsitektur MediaPipe Hands terdiri dari dua tahap utama, yaitu palm detection untuk mendeteksi area tangan pada citra, dan hand landmark model untuk memprediksi posisi titik-titik kunci tangan pada area tersebut \cite{ref10}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.62\textwidth]{gambar/hand-landmarks.png}
+	\caption{Visualisasi 21 hand landmark pada MediaPipe Hands \cite{ref10}}
+	\label{fig:mediapipe-hand-landmarks}
+\end{figure}
+
+Setiap tangan direpresentasikan oleh 21 landmark yang meliputi pergelangan tangan, ruas jari, hingga ujung jari, dengan koordinat (x, y, z) yang menggambarkan posisi spasial tangan. Pendekatan ini memungkinkan sistem melakukan feature extraction yang lebih efisien dibandingkan metode berbasis citra mentah. MediaPipe Hands dirancang untuk berjalan secara real-time bahkan pada perangkat dengan keterbatasan sumber daya seperti mobile atau edge device, sehingga sangat cocok untuk implementasi sistem berbasis Raspberry Pi. Selain itu, MediaPipe telah banyak digunakan dalam berbagai penelitian gesture recognition karena kemampuannya yang stabil, cepat, serta mudah diintegrasikan dengan model machine learning seperti LSTM untuk pengenalan gestur dinamis.
+
+\section{Long Short-Term Memory (LSTM)}
+
+\indent Long Short-Term Memory (LSTM) merupakan pengembangan dari Recurrent Neural Network (RNN) yang dirancang untuk memproses data berurutan (sequential data) dengan mengatasi permasalahan vanishing gradient pada RNN konvensional. Pada RNN konvensional, masukan dan keluaran sebelumnya hanya dilewatkan melalui satu fungsi aktivasi, sehingga informasi dari waktu yang jauh sulit dipertahankan. LSTM mengatasi hal ini melalui mekanisme \emph{cell state} yang berperan sebagai memori jangka panjang, yang alirannya diatur oleh tiga komponen utama yang disebut \emph{gate}, yaitu \emph{input gate}, \emph{forget gate}, dan \emph{output gate} \cite{ref11,ref25}. Struktur sel LSTM ditunjukkan pada Gambar \ref{fig:lstm-cell}, sedangkan perbandingannya dengan sel RNN konvensional ditunjukkan pada Gambar \ref{fig:lstm-rnn} \cite{ref26}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.62\textwidth]{gambar/lstm-cell.png}
+	\caption{Struktur sel LSTM dengan tiga gate dan cell state \cite{ref16}}
+	\label{fig:lstm-cell}
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.95\textwidth]{gambar/lstm-rnn-lrcn.png}
+	\caption{Perbandingan sel RNN konvensional (kiri) dan sel LSTM (kanan) \cite{ref26}}
+	\label{fig:lstm-rnn}
+\end{figure}
+
+Mekanisme kerja LSTM diatur oleh ketiga \emph{gate} tersebut melalui persamaan berikut:
+\begin{equation}
+	f_t = \sigma(W_f \cdot [h_{t-1}, x_t] + b_f)
+\end{equation}
+\begin{equation}
+	i_t = \sigma(W_i \cdot [h_{t-1}, x_t] + b_i)
+\end{equation}
+\begin{equation}
+	\tilde{C}_t = \tanh(W_C \cdot [h_{t-1}, x_t] + b_C)
+\end{equation}
+\begin{equation}
+	C_t = (f_t \times C_{t-1}) + (i_t \times \tilde{C}_t)
+\end{equation}
+\begin{equation}
+	o_t = \sigma(W_o \cdot [h_{t-1}, x_t] + b_o)
+\end{equation}
+\begin{equation}
+	h_t = o_t \times \tanh(C_t)
+\end{equation}
+
+\emph{Forget gate} ($f_t$) menentukan seberapa banyak informasi lama pada \emph{cell state} yang dilupakan, \emph{input gate} ($i_t$) dan kandidat informasi baru ($\tilde{C}_t$) menentukan informasi baru yang disimpan, \emph{cell state} ($C_t$) diperbarui dari gabungan keduanya, dan \emph{output gate} ($o_t$) menentukan keluaran $h_t$. Pada persamaan tersebut, $x_t$ merupakan input pada waktu ke-$t$, $h_{t-1}$ merupakan output tersembunyi pada waktu sebelumnya, $W$ dan $b$ merupakan bobot dan bias yang dipelajari selama pelatihan, sedangkan $\sigma$ dan $\tanh$ merupakan fungsi aktivasi dengan rentang nilai 0--1 dan $-1$--1. Nilai gate yang mendekati 1 berarti informasi diteruskan, sedangkan nilai mendekati 0 berarti informasi diabaikan. Proses ini diulang pada setiap \emph{time step} sehingga LSTM dapat mengingat pola pergerakan tangan antar \emph{frame} ketika digunakan untuk mengenali gestur dinamis \cite{ref16}.
+
+\indent Agar lebih mudah dipahami, ketiga \emph{gate} tersebut dapat dianalogikan sebagai rangkaian ``penyaring informasi'' yang bekerja berurutan \cite{ref25}: \emph{forget gate} membuang informasi lama yang sudah tidak relevan, \emph{input gate} memutuskan informasi baru yang layak ditambahkan ke memori, dan \emph{output gate} hanya mengeluarkan bagian memori yang paling relevan. Pada konteks gestur \emph{swipe} ke kanan, \emph{forget gate} membuang posisi tangan pada \emph{frame} awal yang sudah tidak relevan, \emph{input gate} menambahkan posisi terbaru yang menjadi kunci arah gerakan, dan \emph{output gate} mengeluarkan ringkasan pola yang membedakan \emph{swipe} dari gestur lain. Dengan cara ini, model tidak sekadar mengenali pose tangan pada satu \emph{frame}, melainkan memahami urutan gerakan secara utuh \cite{ref25}.
+
+\indent Berdasarkan karakteristik penelitian ini, LSTM dipilih sebagai model klasifikasi dibandingkan arsitektur lain seperti Gated Recurrent Unit (GRU), Convolutional Neural Network (CNN), atau Transformer dengan pertimbangan sebagai berikut. Pertama, masukan model berupa fitur landmark numerik per frame (bukan citra mentah), sehingga kemampuan CNN dalam mengekstraksi fitur spasial dari piksel tidak diperlukan; tahap ekstraksi fitur telah dikerjakan oleh MediaPipe Hands. Kedua, panjang sekuens yang dianalisis relatif pendek (30 frame), sehingga keunggulan Transformer dalam memodelkan dependensi jarak jauh (\emph{long-range dependency}) pada sekuens panjang tidak memberikan manfaat yang sebanding dengan biaya komputasinya. Ketiga, arsitektur LSTM yang digunakan hanya memiliki 38.213 parameter sehingga ringan untuk dikonversi ke TensorFlow Lite dan dieksekusi pada Raspberry Pi, sesuai target \emph{edge computing} penelitian ini. Dengan pertimbangan yang sama, penelitian sejenis yang mengimplementasikan LSTM untuk pengenalan gestur dinamis pada perangkat dengan sumber daya terbatas juga melaporkan hasil yang memadai, baik dari segi akurasi maupun stabilitas sistem \cite{ref11,ref12}, sehingga LSTM dinilai pilihan yang tepat untuk kasus penggunaan ini.
+
+\section{Metrik Evaluasi Pengenalan Gestur}
+\label{sec:metrik-evaluasi}
+
+\indent Kinerja model klasifikasi gestur dievaluasi menggunakan \emph{confusion matrix}, yaitu tabel yang merinci prediksi benar dan salah pada setiap pasangan kelas. Elemen $C_{ij}$ pada \emph{confusion matrix} menyatakan jumlah sampel dengan kelas sebenarnya $i$ yang diprediksi sebagai kelas $j$, sehingga elemen diagonal $C_{ii}$ menyatakan jumlah prediksi yang benar pada kelas $i$. Dari \emph{confusion matrix} tersebut diturunkan empat metrik evaluasi yang lazim digunakan pada tugas klasifikasi, yaitu akurasi, \emph{precision}, \emph{recall}, dan F1-\emph{score} \cite{ref27}.
+
+Akurasi menyatakan proporsi seluruh prediksi yang sesuai dengan label sebenarnya, dengan persamaan sebagai berikut:
+\begin{equation}
+	\mathrm{Accuracy} = \frac{\sum_{i} C_{ii}}{\sum_{i} \sum_{j} C_{ij}}
+\end{equation}
+
+Untuk kelas ke-$i$, \emph{precision} mengukur proporsi prediksi kelas $i$ yang benar, sementara \emph{recall} mengukur proporsi data kelas $i$ yang berhasil dikenali, dengan persamaan sebagai berikut:
+\begin{equation}
+	\mathrm{Precision}_{i} = \frac{C_{ii}}{\sum_{j} C_{ji}}
+\end{equation}
+\begin{equation}
+	\mathrm{Recall}_{i} = \frac{C_{ii}}{\sum_{j} C_{ij}}
+\end{equation}
+
+F1-\emph{score} merupakan rata-rata harmonik antara \emph{precision} dan \emph{recall} pada kelas yang sama, sehingga memberikan keseimbangan antara kedua metrik tersebut:
+\begin{equation}
+	\mathrm{F1}_{i} = 2 \times \frac{\mathrm{Precision}_{i} \times \mathrm{Recall}_{i}}{\mathrm{Precision}_{i} + \mathrm{Recall}_{i}}
+\end{equation}
+
+Ketiga metrik per kelas tersebut kemudian dirata-ratakan secara \emph{macro}, yaitu rata-rata aritmetika antar seluruh kelas, untuk memperoleh gambaran kinerja keseluruhan yang tidak didominasi oleh kelas dengan jumlah sampel terbanyak.
+
+\indent Pada penelitian ini, akurasi dipilih sebagai metrik evaluasi utama pada seluruh pengujian, sedangkan \emph{precision}, \emph{recall}, dan F1-\emph{score} digunakan sebagai metrik pelengkap per kelas. Pemilihan akurasi sebagai metrik utama didasarkan pada dua alasan. Pertama, jumlah sampel data uji seimbang antar kelas (20 sekuens per kelas), sehingga akurasi tidak terdistorsi oleh ketimpangan jumlah sampel dan memadai sebagai ukuran ringkas kinerja keseluruhan. Kedua, akurasi merupakan metrik yang lazim dilaporkan pada penelitian pengenalan gestur sejenis, sehingga memudahkan perbandingan dengan literatur. Sementara itu, ketiga metrik pelengkap per kelas tetap dilaporkan untuk mengidentifikasi kelas gestur yang paling sering tertukar, yang tidak terlihat dari akurasi keseluruhan. Dengan demikian, seluruh angka kinerja yang dilaporkan pada Bab IV mengikuti konvensi yang sama: kinerja keseluruhan dinyatakan dalam akurasi, sedangkan analisis per kelas menggunakan \emph{precision}, \emph{recall}, dan F1-\emph{score}.
+
+\section{Evaluasi \emph{User-Independent} (\emph{Subject-Wise Split})}
+
+\indent Dalam evaluasi model pengenalan gestur, pembagian data latih dan data uji dapat dilakukan melalui dua protokol yang menghasilkan interpretasi berbeda. Protokol yang paling umum adalah \emph{random split}, di mana seluruh sampel dari semua subjek dicampur kemudian dibagi secara acak menjadi data latih dan data uji. Protokol ini sederhana, tetapi berpotensi menimbulkan \emph{subject-dependent bias}: karena sampel dari subjek yang sama dapat muncul pada data latih maupun data uji, model berpeluang ``menghafal'' kebiasaan gerak subjek tertentu alih-alih mempelajari pola gestur yang umum, sehingga akurasi yang dilaporkan cenderung lebih tinggi dari kemampuan generalisasi sesungguhnya \cite{ref18}.
+
+Protokol alternatif yang lebih ketat adalah \emph{subject-wise split}, yang juga dikenal sebagai evaluasi \emph{user-independent} atau \emph{leave-one-subject-out} (LOSO). Pada protokol ini, data dipartisi berdasarkan identitas subjek: satu atau beberapa subjek dikeluarkan sepenuhnya dari data latih dan hanya digunakan sebagai data uji. Dengan demikian, model diuji terhadap pengguna yang benar-benar belum pernah dilihat selama pelatihan, sehingga akurasi yang diperoleh mencerminkan kemampuan generalisasi lintas pengguna secara lebih realistis \cite{ref18,ref19}.
+
+Perbedaan kedua protokol tersebut terbukti berpengaruh signifikan terhadap kesimpulan penelitian. {\c{C}}elik dan Can \cite{ref18} melaporkan bahwa model pengenalan gestur yang sama mencapai akurasi 92,9--96,4\% dengan \emph{random split}, tetapi turun menjadi 74,0\% ketika dievaluasi secara \emph{subject-wise}. Temuan serupa dilaporkan pada \emph{benchmark} lintas subjek oleh Hassan et al. \cite{ref19}, di mana model yang mencapai 97,6\% pada \emph{random split} anjlok menjadi 79,1\% pada evaluasi LOSO. Kesenjangan ini menegaskan bahwa akurasi tinggi pada \emph{random split} tidak menjamin kemampuan model mengenali gestur dari pengguna baru.
+
+Berdasarkan karakteristik tersebut, penelitian ini menerapkan protokol \emph{subject-wise split} sebagai skema evaluasi utama. Pilihan ini didasarkan pada target aplikasi sistem kontrol televisi yang akan digunakan oleh beragam pengguna tanpa proses kalibrasi ulang, sehingga kemampuan generalisasi lintas pengguna menjadi aspek yang lebih penting untuk diukur dibandingkan akurasi pada subjek yang sudah dikenali model.
+
+\section{Raspberry Pi}
+
+\indent Raspberry Pi merupakan single-board computer berukuran kecil dan berbiaya rendah yang dikembangkan untuk mendukung berbagai aplikasi komputasi seperti Internet of Things (IoT), robotika, serta computer vision. Salah satu varian yang banyak digunakan adalah Raspberry Pi 4 Model B yang dilengkapi dengan prosesor quad-core ARM Cortex-A72 dan pilihan RAM hingga 8GB, sehingga mampu menjalankan sistem berbasis machine learning secara lokal. Selain itu, Raspberry Pi memiliki berbagai antarmuka seperti GPIO, USB, HDMI, serta konektivitas jaringan yang memudahkan integrasi dengan perangkat eksternal seperti kamera dan sensor \cite{ref2}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{gambar/RaspberryPi.png}
+\caption{Perangkat Raspberry Pi sebagai platform edge computing \cite{ref2}}
+\label{fig:raspberry-pi-device}
+\end{figure}
+
+Raspberry Pi memiliki beberapa keunggulan, antara lain konsumsi daya yang rendah, ukuran yang ringkas, serta fleksibilitas dalam pengembangan sistem berbasis perangkat keras dan perangkat lunak. Hal ini menjadikannya cocok digunakan dalam implementasi sistem computer vision seperti hand gesture recognition yang membutuhkan pemrosesan data secara real-time. Namun, Raspberry Pi juga memiliki keterbatasan dalam hal kapasitas komputasi dibandingkan komputer konvensional, sehingga diperlukan optimasi model seperti penggunaan arsitektur ringan agar sistem tetap berjalan dengan baik. Oleh karena itu, Raspberry Pi menjadi pilihan yang efektif dan efisien dalam pengembangan sistem berbasis AI skala kecil hingga menengah \cite{ref13}.
+
+\section{TensorFlow Lite dan Kuantisasi Model}
+
+\indent TensorFlow Lite (TFLite) merupakan \emph{framework} turunan TensorFlow yang dirancang khusus untuk menjalankan model \emph{machine learning} pada perangkat dengan sumber daya terbatas, seperti perangkat \emph{mobile} dan \emph{embedded}/\emph{edge device}. Berbeda dengan TensorFlow standar yang membutuhkan pustaka besar dan daya komputasi tinggi, TFLite mengonversi model ke dalam format FlatBuffer (\texttt{.tflite}) yang lebih ringkas, sehingga dapat dimuat dan dieksekusi dengan latensi rendah serta \emph{footprint} memori yang kecil. Proses konversi ini memungkinkan model yang dilatih di lingkungan desktop atau \emph{cloud} untuk di-\emph{deploy} secara lokal pada perangkat \emph{edge} tanpa bergantung pada koneksi internet \cite{ref21}.
+
+Salah satu teknik optimasi yang umum diterapkan bersama TFLite adalah kuantisasi, yaitu proses menurunkan presisi numerik bobot dan aktivasi model dari representasi \emph{floating-point} 32-bit (\emph{float32}) menjadi presisi yang lebih rendah seperti \emph{float16} atau integer 8-bit (\emph{int8}). Kuantisasi dapat memperkecil ukuran model secara signifikan dan mempercepat waktu inferensi, dengan penurunan akurasi yang relatif kecil apabila dilakukan dengan tepat \cite{ref20}. Teknik ini menjadi kunci untuk menjalankan model \emph{deep learning} secara \emph{real-time} pada perangkat berdaya komputasi rendah.
+
+Dalam konteks \emph{edge computing}, kombinasi konversi TFLite dan kuantisasi telah terbukti memungkinkan inferensi model \emph{deep learning} yang efisien pada perangkat komersial. Kolosov et al. \cite{ref21} menganalisis performa klasifikasi dan deteksi citra pada berbagai perangkat \emph{edge} komersial, termasuk Raspberry Pi 4, dan menunjukkan bahwa model yang dikonversi ke TFLite mampu berjalan secara \emph{real-time} dengan konsumsi sumber daya yang terkendali. Temuan tersebut relevan dengan penelitian ini yang melakukan \emph{deployment} model LSTM ke Raspberry Pi: arsitektur LSTM yang ringan dikonversi ke format TFLite agar inferensi gestur dapat dilakukan secara lokal dengan latensi rendah dan tanpa membebani CPU perangkat secara berlebihan.
+
+\section{Sistem Kontrol Televisi}
+
+\indent Sistem kontrol televisi umumnya menggunakan teknologi infrared (IR) sebagai media komunikasi nirkabel antara remote dan perangkat televisi. Remote control memancarkan kode digital melalui pulsa cahaya inframerah dari IR transmitter, yang kemudian diterima IR receiver pada televisi dan dikonversi menjadi perintah tertentu seperti pengaturan channel dan volume. Untuk mengurangi gangguan dari cahaya lingkungan, sinyal dimodulasikan pada frekuensi pembawa sekitar 36--38 kHz. Teknologi IR banyak digunakan pada perangkat elektronik konsumen karena implementasinya sederhana, berbiaya rendah, dan andal untuk komunikasi jarak dekat, serta mudah diintegrasikan dengan mikrokontroler maupun komputer mini seperti Raspberry Pi \cite{ref14,ref15}. Dengan demikian, hasil pemrosesan dari sistem lain, seperti hand gesture recognition, dapat diterjemahkan menjadi sinyal IR untuk mengontrol televisi secara contactless dan real-time. Modul IR transmitter dan receiver yang umum digunakan ditunjukkan pada Gambar \ref{fig:ir-module-kit}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.48\textwidth]{gambar/ir-module-kit.jpg}
+	\vspace{-0.5ex}
+	\caption{Modul IR transmitter dan IR receiver \cite{ref17}}
+	\label{fig:ir-module-kit}
+\end{figure}
+\vspace{-1ex}
+
+\indent Salah satu protokol \emph{infrared} yang paling banyak digunakan pada \emph{remote control} adalah protokol NEC. Protokol ini menggunakan teknik \emph{pulse-distance encoding} pada frekuensi pembawa 38 kHz dengan durasi pulsa (\emph{burst}) dasar 562,5 $\mu$s, di mana bit logika `0' dan `1' dibedakan dari panjang jeda setelah pulsa (masing-masing 562,5 $\mu$s dan 1687,5 $\mu$s) \cite{ref22,ref23}. Satu frame lengkap tersusun atas pulsa pemuka (\emph{leader}) 9 ms, jeda 4,5 ms, 8-bit \emph{address} beserta inversnya, dan 8-bit \emph{command} beserta inversnya, lalu ditutup pulsa akhir 562,5 $\mu$s; bit invers berfungsi sebagai deteksi kesalahan, sedangkan \emph{repeat code} dikirim berkala (setiap 108 ms) saat tombol ditahan. Struktur frame yang terstandardisasi ini membuat protokol NEC mudah di-\emph{decode} maupun ditiru oleh modul IR transmitter, sehingga sesuai digunakan pada penelitian ini untuk menerjemahkan hasil pengenalan gestur menjadi perintah televisi. Diagram waktu (\emph{timing diagram}) protokol NEC yang merangkum struktur frame, pengkodean bit, serta \emph{repeat code} ditunjukkan pada Gambar \ref{fig:nec-timing}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{gambar/nec_timing.png}
+	\caption{Diagram waktu protokol NEC: (a) struktur satu frame, (b) pengkodean bit logika `0' dan `1' dengan \emph{pulse-distance encoding} pada \emph{carrier} 38 kHz, serta (c) \emph{repeat code} saat tombol \emph{remote} ditahan \cite{ref24}}
+	\label{fig:nec-timing}
+\end{figure}
+
+\clearpage
+\section{State of the Art}
+
+\begin{table}[H]
+	\centering
+	\caption{State of the art penelitian terkait sistem kontrol televisi berbasis gestur}
+	\label{tab:state-of-the-art}
+	\renewcommand{\arraystretch}{1.2}
+	\begin{tabular}{|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{3.0cm}|}
+		\hline
+		\centering \textbf{Judul} & \centering \textbf{Metode} & \centering \textbf{Kelebihan} & \centering \textbf{Kekurangan dan Gap} \tabularnewline
+		\hline
+		\emph{Enhancing Gesture-Controlled Virtual Mouse and Virtual Keyboard Using AI Techniques} &
+		\emph{Computer Vision} (OpenCV), MediaPipe (\emph{Hand Tracking}), CNN (\emph{Gesture Recognition}) &
+		\emph{Real-time system} &
+		Akurasi gestur rendah \\
+		\hline
+		\emph{Video Hand Gestures Recognition Using Depth Camera and Lightweight CNN} &
+		\emph{Video-based gesture recognition}, \emph{lightweight} CNN, evaluasi \emph{edge computing} &
+		Akurasi sangat tinggi &
+		Butuh depth camera \\
+		\hline
+		\emph{Gesture Control based Home Automation using Raspberry Pi} &
+		Raspberry Pi 3B, OpenCV, dan MediaPipe &
+		Sistem \emph{real-time} dan akurasi tinggi &
+		Sensitif terhadap perubahan kondisi cahaya \\
+		\hline
+	\end{tabular}
+\end{table}

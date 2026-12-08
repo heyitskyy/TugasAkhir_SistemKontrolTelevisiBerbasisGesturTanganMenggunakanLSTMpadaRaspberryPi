@@ -1,0 +1,490 @@
+\chapter{HASIL DAN PEMBAHASAN}
+
+\section{Hasil Pelatihan dan Evaluasi Model}
+
+\indent Pelatihan model pada penelitian ini menggunakan dataset gestur tangan yang dikumpulkan menggunakan \emph{web data collector} pada laptop dengan konfigurasi ekstraksi fitur yang identik dengan Raspberry Pi, sehingga data yang dihasilkan konsisten dengan pipeline inferensi pada perangkat akhir. Kelas gestur yang digunakan terdiri atas lima kelas, yaitu \emph{no\_gesture}, \emph{rotate\_left}, \emph{rotate\_right}, \emph{swipe\_left}, dan \emph{swipe\_right}. Data hasil perekaman diproses menggunakan \emph{MediaPipe Hands} untuk mendeteksi titik-titik landmark tangan pada setiap frame, kemudian diolah menjadi 31 fitur per frame yang digunakan sebagai masukan model Long Short-Term Memory (LSTM). Model final menggunakan arsitektur dua lapisan LSTM (64 dan 32 unit, mode \emph{unroll}), tiga lapisan \emph{dropout}, satu lapisan \emph{dense}, dan satu lapisan keluaran \emph{softmax} dengan total 38.213 parameter yang dapat dilatih.
+
+\subsection{Hasil Pembentukan Dataset}
+
+\indent Dataset utama penelitian ini terdiri atas 750 sekuens gestur yang dikumpulkan dari lima subjek pengambil data melalui \emph{web data collector} pada laptop. Setiap kelas memiliki jumlah sekuens yang sama agar dataset seimbang. Rincian jumlah data pada setiap kelas ditunjukkan pada Tabel \ref{tab:data-mentah-setiap-kelas}.
+
+\begin{table}[H]
+    \centering
+    \caption{Jumlah Data Setiap Kelas pada Dataset Utama}
+    \label{tab:data-mentah-setiap-kelas}
+    \begin{tabular}{|c|c|>{\raggedright\arraybackslash}p{7cm}|}
+        \hline
+        \textbf{Kelas} & \textbf{Jumlah Sekuens} & \textbf{Deskripsi} \\ \hline
+        \textit{no\_gesture} & 150 & Tangan diam, tidak ada tangan, atau gerakan acak. \\ \hline
+        \textit{rotate\_left} & 150 & Gerakan tangan memutar berlawanan arah jarum jam. \\ \hline
+        \textit{rotate\_right} & 150 & Gerakan tangan memutar searah jarum jam. \\ \hline
+        \textit{swipe\_left} & 150 & Gerakan tangan bergeser ke kiri. \\ \hline
+        \textit{swipe\_right} & 150 & Gerakan tangan bergeser ke kanan. \\ \hline
+        \textbf{Total} & \textbf{750} & Dataset seimbang antar kelas. \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Pada setiap frame, \emph{MediaPipe Hands} mendeteksi 21 titik landmark tangan yang masing-masing memiliki koordinat x, y, dan z. Tidak seluruh nilai koordinat landmark digunakan secara langsung sebagai input model. Fitur yang digunakan sebagai masukan model LSTM berjumlah 31 fitur per frame, yang terdiri dari posisi \emph{wrist}, posisi relatif lima ujung jari terhadap \emph{wrist}, jarak, sudut antarbagian tangan, serta fitur orientasi tangan.
+
+\indent Data yang diperoleh kemudian disusun menjadi dataset berbentuk sekuens. Setiap sampel dataset terdiri dari 30 frame berurutan, sehingga pola perubahan gerakan tangan dari waktu ke waktu dapat direpresentasikan dengan baik. Pembentukan data sekuens ini diperlukan karena gestur yang digunakan pada penelitian ini merupakan gestur dinamis yang bergantung pada perubahan posisi tangan antar-frame. Setiap sampel data memiliki struktur berukuran 30 frame dengan 31 fitur pada setiap frame. Selain label kelas, setiap sekuens juga dilengkapi metadata pengambilan data yang mencakup identitas subjek, jarak tangan terhadap kamera, kondisi pencahayaan, tangan yang digunakan, posisi tubuh, dan kecepatan gerakan. Metadata ini digunakan untuk menganalisis kualitas dataset serta menjadi dasar pengambilan data lanjutan pada kondisi yang masih jarang terwakili.
+
+\indent Perlu dicatat bahwa distribusi subjek pada dataset belum sepenuhnya merata: 550 dari 750 sekuens (73\%) berasal dari satu subjek (Subjek A), sedangkan empat subjek lainnya masing-masing menyumbang 50 sekuens. Kondisi pencahayaan juga masih didominasi kondisi normal. Keterbatasan distribusi ini menjadi salah satu temuan utama pada tahap diagnostik dan dibahas lebih lanjut pada subbab analisis generalisasi model.
+
+\indent Evaluasi model dilakukan dengan protokol \emph{subject-wise split}: data latih dan data uji dipisahkan berdasarkan subjek pengambil data, sehingga data uji berasal dari orang yang sama sekali tidak pernah dilihat model selama pelatihan. Data validasi untuk pemilihan model diambil dari sebagian sekuens milik subjek latih. Berdasarkan pembagian tersebut, diperoleh 552 sekuens dari tiga subjek latih (Subjek A, Subjek B, dan Subjek C), 98 sekuens validasi dari subjek latih, dan 100 sekuens uji dari dua subjek yang tidak dikenal model (Subjek D dan Subjek E). Rincian pembagian dataset ditunjukkan pada Tabel \ref{tab:pembagian-dataset-setelah-pra-pemrosesan}.
+
+\begin{table}[H]
+    \centering
+    \caption{Pembagian Dataset dengan Protokol Subject-Wise}
+    \label{tab:pembagian-dataset-setelah-pra-pemrosesan}
+    \begin{tabular}{|c|c|c|}
+        \hline
+        \textbf{Bagian} & \textbf{Jumlah Sekuens} & \textbf{Subjek} \\ \hline
+        \textit{Latih} & 552 (1.104 setelah augmentasi) & Subjek A, Subjek B, Subjek C \\ \hline
+        \textit{Validasi} & 98 & diambil dari subjek latih \\ \hline
+        \textit{Uji} & 100 & Subjek D, Subjek E (tidak dikenal model) \\ \hline
+    \end{tabular}
+\end{table}
+
+% [TODO] Jika dataset final ditambah (variasi pencahayaan/jarak/pengguna),
+% perbarui angka pada kedua tabel di atas agar sesuai data terakhir.
+
+\subsection{Analisis Metrik Evaluasi Model}
+
+\indent Pelatihan model final dilakukan menggunakan \emph{optimizer} Adam dan fungsi \emph{loss categorical cross-entropy} dengan \emph{early stopping} (kesabaran 15 \emph{epoch}) yang memantau \emph{loss} validasi. Untuk meningkatkan generalisasi antar-subjek, data latih diperluas menggunakan augmentasi sekuens (\emph{noise injection}, \emph{time-warping}, dan penskalaan amplitudo) sehingga jumlah data latih efektif menjadi dua kali lipat, serta regularisasi berupa \emph{dropout} dan \emph{L2 penalty}. Konfigurasi pelatihan secara lengkap dirangkum pada Tabel \ref{tab:konfigurasi-pelatihan}.
+
+\begin{table}[H]
+    \centering
+    \caption{Konfigurasi Pelatihan Model Final (Regularisasi Sedang)}
+    \label{tab:konfigurasi-pelatihan}
+    \begin{tabular}{|l|l|}
+        \hline
+        \textbf{Parameter} & \textbf{Nilai} \\ \hline
+        Optimizer & Adam \\ \hline
+        Fungsi loss & categorical cross-entropy \\ \hline
+        Ukuran batch & 16 \\ \hline
+        Epoch maksimum & 150 \\ \hline
+        Early stopping & patience 15, monitor val\_loss, restore best weights \\ \hline
+        Epoch berhenti & 31 (bobot terbaik pada epoch ke-16) \\ \hline
+        Dropout & 0,4; 0,4; 0,3 (tiga titik) \\ \hline
+        L2 penalty & $1 \times 10^{-4}$ \\ \hline
+        Augmentasi & noise injection, time-warping, penskalaan amplitudo (2$\times$ lipat) \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Kurva pelatihan model final ditunjukkan pada Gambar \ref{fig:kurva-training-augmid}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{gambar/kurva-training-augmid.png}
+    \caption{Kurva Pelatihan Model Final (Akurasi dan \emph{Loss})}
+    \label{fig:kurva-training-augmid}
+\end{figure}
+
+\indent Berdasarkan Gambar \ref{fig:kurva-training-augmid}, akurasi data latih dan validasi meningkat dengan cepat pada \emph{epoch} awal dan konvergen mendekati nilai maksimum, sementara nilai \emph{loss} menurun dan stabil pada nilai rendah. Model final memperoleh akurasi latih 98,37\%, akurasi validasi 100\%, dan akurasi uji \emph{subject-wise} sebesar 74,00\%. Perlu dicatat bahwa akurasi validasi yang sempurna merupakan konsekuensi rancangan protokol: data validasi memang diambil dari sekuens milik subjek latih (satu-satunya sumber data yang boleh disentuh selain data latih), sehingga tingginya angka validasi wajar. Justru selisih antara akurasi validasi (100\%) dan akurasi uji (74\%) menjadi ukuran langsung kesulitan generalisasi antar-subjek yang hendak diukur oleh protokol ini. Sebagai pembanding, evaluasi dengan \emph{random split} 80/20 pada dataset yang sama menghasilkan akurasi 94,67\%; angka tersebut terbukti menggelembung karena sekuens dari orang yang sama dapat muncul pada data latih sekaligus data uji, sehingga tidak mencerminkan performa terhadap pengguna baru. Rincian metrik per kelas pada data uji (didefinisikan pada Subbab \ref{sec:metrik-evaluasi}) ditunjukkan pada Tabel \ref{tab:metrik-per-kelas-augmid}.
+
+\begin{table}[H]
+    \centering
+    \caption{Metrik Evaluasi Model Final per Kelas pada Data Uji Subject-Wise}
+    \label{tab:metrik-per-kelas-augmid}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        \textbf{Kelas} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{Support} \\ \hline
+        \textit{no\_gesture} & 0,52 & 0,80 & 0,63 & 20 \\ \hline
+        \textit{rotate\_left} & 0,86 & 0,90 & 0,88 & 20 \\ \hline
+        \textit{rotate\_right} & 0,88 & 0,70 & 0,78 & 20 \\ \hline
+        \textit{swipe\_left} & 0,89 & 0,80 & 0,84 & 20 \\ \hline
+        \textit{swipe\_right} & 0,71 & 0,50 & 0,59 & 20 \\ \hline
+        \textbf{Rata-rata (macro)} & \textbf{0,77} & \textbf{0,74} & \textbf{0,74} & \textbf{100} \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{gambar/confusion-matrix-augmid.png}
+    \caption{Confusion Matrix Model Final pada Data Uji Subject-Wise}
+    \label{fig:confusion-matrix}
+\end{figure}
+
+\indent Berdasarkan Tabel \ref{tab:metrik-per-kelas-augmid} dan Gambar \ref{fig:confusion-matrix}, kinerja model tidak merata antar kelas. Dari sisi nilai metrik, kelas \emph{rotate\_left}, \emph{rotate\_right}, dan \emph{swipe\_left} memperoleh F1-score di atas 0,78, sedangkan dua kelas terlemah adalah \emph{no\_gesture} dengan \emph{precision} 0,52 dan \emph{swipe\_right} dengan \emph{recall} 0,50. Dari sisi pola kesalahan yang terlihat pada Gambar \ref{fig:confusion-matrix}, kesalahan klasifikasi tidak tersebar merata, melainkan terkonsentrasi pada satu kelas: 8 dari 20 sekuens \emph{swipe\_right} milik subjek asing salah diklasifikasi sebagai \emph{no\_gesture}, dan 5 dari 20 sekuens \emph{rotate\_right} juga jatuh ke \emph{no\_gesture}. Dengan kata lain, ketika model meragukan gerakan dari pengguna yang tidak dikenal, model cenderung memilih kelas \emph{no\_gesture} sebagai prediksi paling aman. Perilaku ini selaras dengan rancangan sistem inferensi yang menerapkan ambang keyakinan per kelas: prediksi yang ragu lebih baik dibiarkan tidak memicu perintah daripada salah memicu perintah pada televisi.
+
+\indent Analisis per subjek uji memperkuat temuan tersebut. Model memperoleh akurasi 88\% pada Subjek D, namun hanya 60\% pada Subjek E. Subjek E merupakan pengguna dengan gaya gerakan yang berada di luar distribusi data latih (\emph{out-of-distribution}), sehingga banyak gerakannya tidak dikenali. Perbedaan 28 poin akurasi antar subjek uji ini menunjukkan bahwa keterbatasan utama model saat ini bukan pada kapasitas arsitektur, melainkan pada keragaman subjek dalam data latih yang masih didominasi satu orang (73\% dari total sekuens).
+
+\subsection{Perbandingan Konfigurasi Pelatihan Model untuk Generalisasi}
+
+\indent Sebelum menentukan konfigurasi pelatihan yang digunakan pada sistem akhir, dilakukan eksperimen yang membandingkan beberapa konfigurasi pelatihan dengan protokol evaluasi \emph{subject-wise} yang sama. Konfigurasi yang dibandingkan berbeda pada dua hal, yaitu regularisasi dan augmentasi. Regularisasi adalah teknik untuk mencegah \emph{overfitting}, yaitu kondisi di mana model terlalu menghafal data latih sehingga gagal mengenali data baru; teknik yang digunakan berupa \emph{dropout} (mematikan sebagian neuron secara acak saat pelatihan) dan \emph{penalty} L2 (membatasi besarnya bobot model). Sementara itu, augmentasi adalah teknik memperbanyak keragaman data latih dengan membuat variasi sintetis dari data asli (\emph{noise injection}, \emph{time-warping}, dan penskalaan fitur), sehingga model terbiasa menghadapi variasi gerakan yang tidak persis sama dengan data rekaman. Tujuan eksperimen ini adalah mengetahui tingkat regularisasi dan augmentasi yang paling tepat untuk meningkatkan kemampuan generalisasi model terhadap subjek yang tidak dikenal.
+
+\indent Eksperimen membandingkan tiga konfigurasi, ditambah satu konfigurasi referensi. Konfigurasi pertama adalah \textbf{model awal tanpa re\-gu\-la\-ri\-sa\-si}, yaitu model dasar yang dilatih apa adanya tanpa \emph{dropout}, tanpa \emph{penalty} L2, dan tanpa augmentasi; konfigurasi ini berfungsi sebagai titik acuan (\emph{baseline}) yang harus dilampaui oleh konfigurasi lainnya. Konfigurasi kedua adalah \textbf{re\-gu\-la\-ri\-sa\-si kuat}, di mana seluruh mekanisme pencegah \emph{overfitting} diterapkan pada tingkat paling kuat: arsitektur LSTM diperkecil menjadi 32$\rightarrow$16 unit, \emph{dropout} tinggi (0,5), \emph{penalty} L2, dan augmentasi data sebanyak empat kali lipat. Konfigurasi ketiga adalah \textbf{re\-gu\-la\-ri\-sa\-si sedang}, yaitu titik tengah di antara keduanya: arsitektur LSTM tetap 64$\rightarrow$32 unit, \emph{dropout} 0,4, \emph{penalty} L2, dan augmentasi dua kali lipat. Sebagai referensi, ditampilkan pula konfigurasi \emph{random split} 80/20 (pembagian data acak tanpa memisahkan subjek), yaitu konfigurasi evaluasi awal yang dilaporkan pada seminar proposal. Hasil perbandingan keempat konfigurasi dirangkum pada Tabel \ref{tab:perbandingan-varian-model}.
+
+\begin{table}[H]
+    \centering
+    \caption{Perbandingan Konfigurasi Pelatihan Model dengan Protokol Subject-Wise}
+    \label{tab:perbandingan-varian-model}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\centering\arraybackslash}p{1.3cm}|>{\centering\arraybackslash}p{1.3cm}|>{\centering\arraybackslash}p{1.3cm}|}
+        \hline
+        \textbf{Konfigurasi} & \textbf{Detail} & \textbf{Latih} & \textbf{Valid.} & \textbf{Uji} \\ \hline
+        \emph{Random split} 80/20 (referensi) & model awal, tanpa regularisasi dan augmentasi & 100\% & -- & 94,67\% \\ \hline
+        Model awal tanpa regularisasi & LSTM 64$\rightarrow$32, tanpa dropout, L2, maupun augmentasi & 98,9\% & 95,9\% & 69,0\% \\ \hline
+        Regularisasi kuat & LSTM 32$\rightarrow$16, dropout 0,5, L2, augmentasi x4 & 96,2\% & 98,0\% & 69,0\% \\ \hline
+        \textbf{Regularisasi sedang}\newline(konfigurasi final) & LSTM 64$\rightarrow$32, dropout 0,4, L2, augmentasi x2 & 98,4\% & 100\% & \textbf{74,0\%} \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Berdasarkan Tabel \ref{tab:perbandingan-varian-model}, terdapat tiga temuan utama. Pertama, akurasi \emph{random split} sebesar 94,67\% jauh lebih tinggi dibandingkan akurasi \emph{subject-wise} pada semua konfigurasi. Hal ini mengonfirmasi adanya kebocoran antar-subjek pada \emph{random split} (frame dari subjek yang sama muncul di data latih dan data uji), sehingga angka tersebut tidak mencerminkan performa terhadap pengguna baru dan tidak dapat dibandingkan secara adil dengan protokol \emph{subject-wise}. Kedua, regularisasi yang terlalu kuat justru merugikan karena model mengalami \emph{underfitting} --- model menjadi terlalu ``dibatasi'' sehingga kemampuannya menurun --- ditunjukkan oleh akurasi uji yang sama dengan model tanpa regularisasi (69,0\%). Titik optimal dicapai pada \textbf{regularisasi sedang} dengan akurasi uji 74,0\%, yang kemudian dipilih sebagai konfigurasi final pada sistem. Ketiga, ketiga konfigurasi menunjukkan pola serupa pada akurasi per subjek uji (Subjek D selalu lebih tinggi daripada Subjek E), sehingga dapat disimpulkan plafon performa pada sisi arsitektur telah tercapai; peningkatan generalisasi berikutnya memerlukan perluasan keragaman subjek pada data latih.
+
+\subsection{Analisis Akurasi per Kondisi Metadata}
+
+\indent Untuk melengkapi analisis per kelas dan per subjek, dilakukan penghitungan akurasi data uji yang dipilah berdasarkan kondisi metadata pengambilan data. Karena metadata pada data uji terbatas pada satu kombinasi kondisi lingkungan per subjek (seluruh data uji direkam pada pencahayaan normal, tangan kanan, dan kecepatan normal), pemilahan yang informatif hanya dapat dilakukan pada dimensi subjek dan jarak. Hasil pemilahan ditunjukkan pada Tabel \ref{tab:akurasi-per-kondisi-metadata}.
+
+\begin{table}[H]
+    \centering
+    \caption{Akurasi Data Uji Subject-Wise Berdasarkan Subjek dan Jarak}
+    \label{tab:akurasi-per-kondisi-metadata}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        \textbf{Subjek} & \textbf{Jarak} & \textbf{Benar} & \textbf{Total} & \textbf{Akurasi (\%)} \\ \hline
+        Subjek D & 1,0 m & 44 & 50 & 88,0 \\ \hline
+        Subjek E & 2,5 m & 30 & 50 & 60,0 \\ \hline
+        \textbf{Keseluruhan} & -- & \textbf{74} & \textbf{100} & \textbf{74,0} \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Tabel \ref{tab:akurasi-per-kondisi-metadata} memperlihatkan perbedaan akurasi yang besar antar subjek uji. Namun, hasil ini perlu dibaca dengan hati-hati karena subjek dan jarak pada data uji terkonfondi (terikat sempurna): seluruh sekuens Subjek D direkam pada jarak 1,0 m, sedangkan seluruh sekuens Subjek E direkam pada jarak 2,5 m. Dengan demikian, perbedaan akurasi 88\% versus 60\% tidak dapat dipisahkan penyebabnya apakah bersumber dari perbedaan gaya gerakan antar individu atau dari perbedaan jarak pengambilan data. Kedua faktor ini sama-sama masuk akal: data latih didominasi sekuens berjarak dekat (1,0--2,0 m) sehingga representasi jarak 2,5 m lebih jarang dipelajari model, dan pada saat yang sama gaya gerakan Subjek E memang berada di luar distribusi data latih. Pemisahan pengaruh kedua faktor ini memerlukan data uji dengan kombinasi subjek dan jarak yang bervariasi, yang menjadi salah satu rencana pengembangan dataset pada penelitian ini.
+
+\indent Dari sisi kondisi lingkungan, seluruh data uji hanya mencakup pencahayaan normal, tangan kanan, dan kecepatan normal. Artinya, kemampuan model pada kondisi redup, terang, tangan kiri, serta kecepatan cepat dan lambat belum dapat diukur dari data uji \emph{offline} dan hanya dapat dievaluasi melalui pengujian langsung pada Raspberry Pi, yang disajikan pada subbab pengujian variasi kondisi. Keterbatasan cakupan kondisi data uji ini juga dicatat sebagai bagian dari rencana perluasan dataset.
+
+\subsection{Hasil Konversi dan Kuantisasi Model}
+
+\indent Model yang telah dilatih disimpan ke dalam beberapa format, yaitu \texttt{.keras} dan \texttt{.tflite}. Format TensorFlow Lite disiapkan agar model dapat digunakan pada Raspberry Pi dengan proses inferensi yang lebih ringan. Selain itu, \emph{label encoder}, \emph{scaler}, dan daftar label kelas juga disimpan agar proses prediksi dapat menggunakan konfigurasi yang sama seperti pada tahap pelatihan. Perbandingan ukuran berkas kedua format ditunjukkan pada Tabel \ref{tab:perbandingan-konversi-model}.
+
+\begin{table}[H]
+    \centering
+    \caption{Perbandingan Ukuran Berkas Model Sebelum dan Sesudah Konversi}
+    \label{tab:perbandingan-konversi-model}
+    \begin{tabular}{|c|c|}
+        \hline
+        \textbf{Format} & \textbf{Ukuran Berkas} \\ \hline
+        \texttt{.keras} & $\pm$491 KB (503.081 \emph{bytes}) \\ \hline
+        \texttt{.tflite} & $\pm$313 KB (321.132 \emph{bytes}) \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Untuk memastikan proses konversi tidak mengubah perilaku model, dilakukan validasi dengan membandingkan keluaran model \texttt{.keras} dan \texttt{.tflite} terhadap seluruh sampel data uji. Hasil validasi menunjukkan selisih maksimum keluaran probabilitas kedua format hanya sebesar 2,98$\times$10$^{-7}$, dan seluruh 100 sampel data uji menghasilkan prediksi kelas yang identik dengan akurasi 74\% pada kedua format. Dengan demikian, konversi ke format TensorFlow Lite tidak menurunkan akurasi model, sementara ukuran berkas model menjadi lebih kecil sehingga lebih ringan untuk dimuat pada Raspberry Pi.
+
+\section{Hasil Implementasi Perangkat Keras}
+
+\indent Perangkat yang digunakan pada penelitian ini terdiri dari Raspberry Pi sebagai pusat pemrosesan, kamera sebagai masukan visual, serta modul inframerah sebagai komponen keluaran untuk kontrol televisi. Konfigurasi perangkat ini mendukung proses akuisisi data gestur tangan, pemrosesan fitur, serta integrasi dengan sistem kontrol televisi.
+
+\subsection{Realisasi Perangkat Pengenalan Gestur}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{gambar/RASPIPUTIH.png}
+    \caption{Perangkat Pengenalan Gestur Tangan}
+    \label{fig:perangkat-implementasi-awal}
+\end{figure}
+
+\indent Gambar \ref{fig:perangkat-implementasi-awal} menunjukkan susunan perangkat yang digunakan, yaitu Raspberry Pi yang terhubung dengan kamera dan modul inframerah. Raspberry Pi menjalankan seluruh proses komputasi, mulai dari pengambilan frame dari kamera, deteksi landmark tangan menggunakan \emph{MediaPipe Hands}, hingga proses klasifikasi gestur menggunakan model LSTM.
+
+\subsection{Implementasi Sistem pada Televisi}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{gambar/ImplementasiAlat.jpg}
+    \caption{Implementasi Sistem pada Televisi}
+    \label{fig:implementasi-pada-televisi}
+\end{figure}
+
+\indent Gambar \ref{fig:implementasi-pada-televisi} menunjukkan bahwa sistem diintegrasikan dengan televisi sebagai perangkat keluaran. Posisi kamera yang diletakkan di atas televisi memungkinkan sistem menangkap gerakan tangan pengguna secara langsung. Sementara itu, Raspberry Pi berfungsi sebagai perangkat utama yang menjalankan proses deteksi landmark, ekstraksi fitur, dan inferensi model.
+
+\section{Hasil Implementasi Perangkat Lunak}
+
+\subsection{Pipeline Deteksi Gestur Real-Time}
+
+\indent Perangkat lunak utama sistem diimplementasikan pada Raspberry Pi dan berjalan secara \emph{real-time} sejak penangkapan frame hingga penentuan label gestur. Proses penangkapan frame dilakukan menggunakan kamera dengan resolusi 320$\times$240 piksel pada 30 FPS. Setiap frame yang ditangkap kemudian dicerminkan secara horizontal (\emph{flip}) agar arah gerakan tangan yang ditampilkan sesuai dengan persepsi pengguna, sehingga gestur \emph{swipe\_right} dan \emph{rotate\_right} sesuai dengan arah gerakan tangan pengguna yang sebenarnya.
+
+\indent Pada setiap frame, deteksi tangan dilakukan menggunakan \emph{MediaPipe Hands} dengan konfigurasi deteksi satu tangan, tingkat kompleksitas model 0 (\emph{lite model}) agar ringan dijalankan pada Raspberry Pi, serta ambang batas keyakinan deteksi dan pelacakan sebesar 0.5. Hasil deteksi landmark kemudian digambar kembali pada frame sebagai umpan balik visual bagi pengguna. Apabila tangan tidak terdeteksi, seluruh \emph{buffer} sekuens dan prediksi direset sehingga klasifikasi baru hanya dimulai setelah tangan kembali terdeteksi secara konsisten. Konfigurasi parameter utama perangkat lunak dirangkum pada Tabel \ref{tab:konfigurasi-perangkat-lunak}.
+
+\begin{table}[H]
+    \centering
+    \caption{Konfigurasi Parameter Perangkat Lunak Deteksi Gestur}
+    \label{tab:konfigurasi-perangkat-lunak}
+    \begin{tabular}{|c|c|>{\raggedright\arraybackslash}p{6cm}|}
+        \hline
+        \textbf{Parameter} & \textbf{Nilai} & \textbf{Keterangan} \\ \hline
+        Resolusi frame & 320$\times$240 & Resolusi input kamera yang digunakan. \\ \hline
+        Target FPS kamera & 30 & Batas laju penangkapan frame. \\ \hline
+        Kompleksitas model MediaPipe & 0 & Model \emph{lite} untuk perangkat dengan sumber daya terbatas. \\ \hline
+        Ambang deteksi dan pelacakan & 0.5 & Keyakinan minimum deteksi tangan dan pelacakan landmark. \\ \hline
+        Panjang sekuens & 30 frame & Jumlah frame yang digunakan per prediksi. \\ \hline
+        Ambang keyakinan kelas & 0.70--0.85 & Nilai minimum keyakinan per kelas gestur. \\ \hline
+        Margin top-2 & 0.12 & Selisih minimum keyakinan kelas terhadap kelas kedua. \\ \hline
+        Jendela stabilisasi & 7 frame & Jumlah prediksi terakhir yang divoting. \\ \hline
+        Kecocokan minimum stabil & 4 dari 7 & Syarat label dinyatakan stabil. \\ \hline
+        Jeda antar perintah (\emph{cooldown}) & 0.8 detik & Jeda minimum antar pemicuan perintah kontrol. \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Setelah landmark tangan terdeteksi, dilakukan ekstraksi 31 fitur per frame yang kemudian dimasukkan ke dalam \emph{buffer} sekuens berukuran 30 frame. Prediksi hanya dilakukan apabila \emph{buffer} telah terisi penuh, sehingga setiap inferensi selalu menerima masukan berukuran 30 frame $\times$ 31 fitur, sama seperti bentuk masukan pada saat pelatihan model. Hasil prediksi mentah (\emph{raw}) beserta tingkat keyakinannya, label hasil stabilisasi, jumlah FPS aktual, dan status pengisian \emph{buffer} ditampilkan secara langsung pada antarmuka program sebagai umpan balik visual. Tampilan program saat berjalan ditunjukkan pada Gambar \ref{fig:tampilan-program}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{gambar/tampilan-program-grid.png}
+    \caption{Tampilan Program Deteksi Gestur Real-Time pada Raspberry Pi untuk Keempat Gestur (searah jarum jam dari kiri atas: \textit{swipe\_right}, \textit{swipe\_left}, \textit{rotate\_right}, \textit{rotate\_left})}
+    \label{fig:tampilan-program}
+\end{figure}
+
+\indent Berdasarkan Gambar \ref{fig:tampilan-program}, tampilan program menampilkan overlay landmark tangan yang terdeteksi (titik dan garis penghubung antar landmark), hasil prediksi mentah beserta tingkat keyakinannya (baris \emph{Raw}), label hasil stabilisasi \emph{voting} beserta tingkat keyakinannya (baris \emph{Stable}), nilai FPS aktual yang dicapai sistem, jumlah frame pada \emph{buffer} sekuens, sisa waktu \emph{cooldown} perintah, serta status penguncian perintah (baris \emph{LOCK: <gestur> (tahan=ulangi)}) yang menunjukkan gestur yang sedang terkunci dan dapat diulang dengan menahan gestur. Dengan adanya informasi tersebut, kondisi kerja sistem dapat dipantau secara langsung, baik pada saat pengujian maupun kalibrasi ambang keyakinan. Terlihat pula bahwa tingkat keyakinan berbeda antar gestur: \textit{swipe\_left}, \textit{rotate\_right}, dan \textit{rotate\_left} dikenali dengan keyakinan 99--100\%, sedangkan \textit{swipe\_right} memperoleh keyakinan lebih rendah ($\approx$97,5\%), konsisten dengan hasil evaluasi \emph{offline} yang menempatkan \textit{swipe\_right} sebagai kelas dengan \emph{recall} terendah.
+
+\subsection{Inferensi Model dengan TensorFlow Lite pada Raspberry Pi}
+
+\indent Inferensi model pada Raspberry Pi dilakukan menggunakan format TensorFlow Lite. Model LSTM yang telah dilatih dikonversi menjadi berkas \texttt{gesture\_lstm.tflite} berukuran sekitar 316 KB, jauh lebih kecil dibandingkan format \texttt{.keras} dan \texttt{.h5} yang masing-masing berukuran sekitar 491 KB dan 492 KB. Model tersebut dimuat menggunakan \texttt{tf.lite.Interpreter}, kemudian tensor masukan dan keluaran dialokasikan satu kali di awal program agar proses inferensi berulang tidak memerlukan alokasi memori tambahan.
+
+\indent Sebelum inferensi, sekuens fitur terlebih dahulu dinormalisasi menggunakan \texttt{scaler} yang sama dengan yang digunakan pada saat pelatihan. Sekuens berukuran 30 frame $\times$ 31 fitur kemudian diubah bentuknya menjadi masukan berdimensi $(1, 30, 31)$ sesuai dengan yang diharapkan model. Keluaran model berupa probabilitas untuk setiap kelas gestur, kemudian kelas dengan probabilitas tertinggi diambil sebagai kandidat prediksi.
+
+\indent Hasil prediksi mentah kemudian melewati dua tahap penyaringan sebelum dianggap valid. Pertama, terdapat ambang keyakinan minimum yang berbeda untuk setiap kelas, yaitu 0.70 untuk \emph{no\_gesture}, 0.78 untuk \emph{rotate\_left}, \emph{rotate\_right}, dan \emph{swipe\_right}, serta 0.85 untuk \emph{swipe\_left}. Selain itu, selisih keyakinan terhadap kelas dengan probabilitas kedua tertinggi (\emph{margin top-2}) harus minimal 0.12. Apabila salah satu syarat tidak terpenuhi, prediksi ditandai sebagai \emph{unknown} sehingga tidak memicu perintah apa pun. Kedua, dilakukan stabilisasi prediksi dengan \emph{voting} atas 7 prediksi terakhir, di mana sebuah label baru hanya diterima apabila muncul minimal 4 kali dalam jendela tersebut dan keyakinannya lebih tinggi dari label sebelumnya dengan margin minimum. Mekanisme ini mencegah perintah kontrol televisi terpicu oleh prediksi yang berubah-ubah secara mendadak (\emph{flicker}).
+
+\indent Setelah label dinyatakan stabil, sistem menerapkan jeda waktu (\emph{cooldown}) sebesar 0.8 detik sebelum perintah berikutnya dapat terpicu. Jeda ini memastikan satu gerakan tangan tidak memicu perintah yang sama secara berulang kali secara tidak disengaja. Dengan keseluruhan mekanisme tersebut, hasil inferensi model LSTM dapat diterjemahkan menjadi perintah kontrol televisi yang andal pada kondisi penggunaan \emph{real-time}.
+
+\section{Hasil Pengujian Sistem Terintegrasi}
+
+\indent Pengujian sistem terintegrasi dilakukan untuk mengukur kinerja keseluruhan sistem secara \emph{real-time} pada Raspberry Pi, mulai dari penangkapan frame, deteksi landmark, inferensi model, hingga eksekusi perintah kontrol pada televisi. Pengujian terdiri atas empat bagian, yaitu pengujian akurasi deteksi \emph{real-time}, pengujian kecepatan pemrosesan (\emph{FPS}), pengujian klasifikasi pada variasi kondisi lingkungan, serta pengujian fungsional kontrol televisi secara \emph{end-to-end}.
+
+\subsection{Metodologi dan Lingkungan Pengujian}
+
+\indent Pengujian sistem terintegrasi dilakukan pada ruangan tertutup dengan pencahayaan normal. Pengguna penguji melakukan gestur di depan kamera yang terpasang pada Raspberry Pi, sementara modul \emph{IR transmitter} diarahkan ke televisi target pada jarak pandang langsung (\emph{line-of-sight}) kurang dari lima meter. Setiap sesi pengujian mencakup pengaktifan mode kontrol melalui pose \emph{thumbs-up}, pengerjaan gestur secara berurutan, serta pengamatan respons televisi. Seluruh aktivitas sistem selama pengujian (label gestur stabil, tingkat keyakinan, waktu inferensi, FPS, dan status pengiriman sinyal IR) dicatat otomatis ke dalam berkas log oleh sistem, sehingga angka yang dilaporkan pada subbab berikutnya bersumber dari log tersebut dan bukan dari pengamatan manual.
+
+\indent Pada pengujian integrasi awal, pengguna penguji merupakan orang yang tidak pernah menjadi subjek data latih, sehingga hasil pengujian tersebut sekaligus menggambarkan performa sistem terhadap pengguna baru sesuai semangat protokol \emph{subject-wise}. Dua sesi pengujian awal menghasilkan total 113 pemicuan perintah IR yang seluruhnya terkirim tanpa kegagalan (66 pemicuan pada sesi pertama dan 47 pemicuan pada sesi kedua), mencakup perintah \emph{volume up}, \emph{volume down}, \emph{channel up}, dan \emph{channel down}, dengan tingkat keyakinan prediksi umumnya berada pada rentang 90--100\%. Rincian pengukuran kuantitatif disajikan pada subbab-subbab berikut.
+
+\indent Perangkat yang digunakan pada pengujian sistem terintegrasi dirangkum pada Tabel \ref{tab:spesifikasi-perangkat-uji}. Televisi target adalah \emph{LG Commercial Smart TV} seri UR751C (model 50UR751C0SC, LED 50 inci, resolusi 4K UHD 3840$\times$2160, sistem webOS 23, prosesor $\alpha$5 AI Processor 4K Gen6, konsumsi daya 125 W), yang merupakan televisi komersial untuk kebutuhan bisnis/perkantoran namun berfungsi layaknya Smart TV rumahan. Perintah inframerah dikirimkan menggunakan \emph{remote} bawaan televisi model LG AKB76043507 (remote standar non-Magic, sinyal infrared yang harus diarahkan langsung ke sensor penerima televisi), yang dilengkapi tombol fisik standar beserta empat tombol pintasan aplikasi (Netflix, Prime Video, Disney+, Movies) dan menggunakan dua baterai AAA. Kode inframerah yang direkam berasal dari \emph{remote} ini. Kamera yang digunakan adalah webcam USB yang terhubung ke Raspberry Pi (seperti pada Tabel \ref{tab:spesifikasi-perangkat}), dan penguji adalah salah satu subjek yang juga menjadi kontributor data latih (Subjek A) serta satu pengguna tambahan yang bukan subjek data latih untuk pengujian integrasi awal.
+
+\begin{table}[H]
+    \centering
+    \caption{Spesifikasi Perangkat Pengujian Sistem Terintegrasi}
+    \label{tab:spesifikasi-perangkat-uji}
+    \begin{tabular}{|l|>{\raggedright\arraybackslash}p{11.5cm}|}
+        \hline
+        \textbf{Perangkat} & \textbf{Spesifikasi} \\ \hline
+        Televisi & LG Commercial Smart TV 50UR751C0SC (seri UR751C), LED 50 inci, 4K UHD 3840$\times$2160, webOS 23, $\alpha$5 AI Processor 4K Gen6, 125 W \\ \hline
+        Remote televisi & LG AKB76043507 (remote standar/non-Magic, infrared, 2 baterai AAA, 4 tombol pintasan aplikasi) \\ \hline
+        Kamera & Webcam USB (seperti pada Tabel \ref{tab:spesifikasi-perangkat}) \\ \hline
+        Penguji & Subjek A (subjek data latih) dan satu pengguna bukan subjek data latih \\ \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Pengujian Akurasi Deteksi Real-Time}
+
+\indent Pengujian akurasi deteksi \emph{real-time} bertujuan untuk mengukur kemampuan sistem mengenali setiap gestur saat dijalankan langsung pada Raspberry Pi. Pengujian dilakukan dengan menjalankan program deteksi gestur, kemudian setiap gestur dilakukan sebanyak 15 kali oleh pengguna secara berurutan pada jarak 1,0--1,5 m dari kamera dengan pencahayaan normal. Penguji pada pengujian ini adalah salah satu subjek yang juga menjadi kontributor data latih, sehingga hasil pengujian mencerminkan performa sistem terhadap pengguna yang sudah dikenal model. Sebuah percobaan dinyatakan benar apabila label yang ditampilkan pada indikator \emph{Stable} sesuai dengan gestur yang dikerjakan. Hasil pengujian dirangkum pada Tabel \ref{tab:akurasi-realtime}.
+
+\begin{table}[H]
+    \centering
+    \caption{Hasil Pengujian Akurasi Deteksi Real-Time per Gestur}
+    \label{tab:akurasi-realtime}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Gestur} & \textbf{Jumlah Percobaan} & \textbf{Benar} & \textbf{Akurasi (\%)} \\ \hline
+        \textit{swipe\_right} & 15 & 15 & 100 \\ \hline
+        \textit{swipe\_left} & 15 & 15 & 100 \\ \hline
+        \textit{rotate\_right} & 15 & 15 & 100 \\ \hline
+        \textit{rotate\_left} & 15 & 15 & 100 \\ \hline
+        \textbf{Rata-rata} & \textbf{60} & \textbf{60} & \textbf{100} \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Berdasarkan Tabel \ref{tab:akurasi-realtime}, keempat gestur dikenali dengan akurasi 100\% pada 60 percobaan. Tingkat keyakinan (\emph{confidence}) yang dicatat sistem juga sangat tinggi dan stabil, dengan rata-rata di atas 0,98 untuk seluruh gestur. Hasil ini menunjukkan bahwa pada kondisi pengguna yang sudah dikenal model dan jarak penggunaan yang sesuai dengan rentang data latih, sistem mampu mengenali gestur dengan sangat andal meskipun dijalankan pada perangkat dengan sumber daya terbatas. Perlu ditegaskan bahwa angka ini tidak dapat digeneralisasi ke pengguna baru; performa terhadap pengguna yang tidak dikenal model telah dievaluasi secara terpisah melalui protokol \emph{subject-wise} pada Tabel \ref{tab:metrik-per-kelas-augmid}.
+
+\indent Selama pengujian berlangsung tercatat satu kesalahan klasifikasi sesaat berupa label \textit{rotate\_left} yang muncul selama kurang lebih satu detik pada saat pengguna sedang melakukan gestur \textit{rotate\_right}. Kesalahan ini terjadi pada masa transisi, yaitu ketika tangan pengguna bergerak dari pose \emph{thumbs-up} (aktivasi \emph{enabler}) menuju posisi awal gestur, sehingga bukan merupakan kesalahan pengenalan gestur yang disengaja. Kesalahan sesaat tersebut tidak memicu perintah karena tidak memenuhi syarat stabilisasi \emph{voting} dan \emph{cooldown} yang diterapkan sistem.
+
+\subsection{Pengujian Kecepatan Pemrosesan (FPS)}
+
+\indent Pengujian kecepatan pemrosesan dilakukan dengan mengamati nilai \emph{FPS} yang ditampilkan langsung pada antarmuka program, serta mengukur waktu inferensi model per sekuens pada Raspberry Pi. Pengukuran dilakukan pada dua kondisi, yaitu saat tangan terdeteksi (pipeline penuh: penangkapan frame, deteksi landmark, ekstraksi fitur, dan inferensi model berjalan) dan saat tangan tidak terdeteksi. Selain itu, diukur pula waktu rata-rata eksekusi inferensi model TensorFlow Lite dengan mengulang proses inferensi sebanyak 100 kali. Hasil pengukuran dirangkum pada Tabel \ref{tab:fps-raspi}.
+
+\begin{table}[H]
+    \centering
+    \caption{Hasil Pengukuran Kecepatan Pemrosesan pada Raspberry Pi}
+    \label{tab:fps-raspi}
+    \begin{tabular}{|c|c|}
+        \hline
+        \textbf{Parameter} & \textbf{Nilai} \\ \hline
+        FPS saat tangan terdeteksi (rata-rata) & 16,5 (rentang 15--18) \\ \hline
+        FPS saat tangan tidak terdeteksi & 7--11 (rata-rata $\approx$9) \\ \hline
+        Waktu inferensi per sekuens (rata-rata) & 1,60 ms \\ \hline
+        Latensi pemicuan perintah per sekuens (rata-rata) & 3,3 ms \\ \hline
+    \end{tabular}
+\end{table}
+
+% [DONE] Baris FPS idle sudah terisi (21 Nov): 7--11 FPS, analisis palm detection
+% vs tracking sudah ditambahkan pada paragraf berikutnya.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{gambar/tampilan-fps.png}
+    \caption{Perbandingan FPS Sistem saat Tangan Terdeteksi (kiri, 16 FPS) dan saat Tangan Tidak Terdeteksi (kanan, 7 FPS)}
+    \label{fig:tampilan-fps}
+\end{figure}
+
+\indent Berdasarkan Tabel \ref{tab:fps-raspi}, sistem mencapai kecepatan rata-rata 16,5 FPS (dengan rentang 15--18 FPS) saat tangan terdeteksi, sehingga memenuhi ambang batas \emph{real-time} yang ditargetkan (minimum 15 FPS). Dari hasil pengukuran per tahap, waktu inferensi model LSTM TensorFlow Lite hanya sekitar 1,60 ms per sekuens, sehingga tahap yang paling memakan waktu adalah deteksi landmark menggunakan \emph{MediaPipe Hands}, bukan proses inferensi model.
+
+\indent Temuan menarik terlihat pada kondisi tangan tidak terdeteksi, di mana FPS justru turun ke rentang 7--11 (rata-rata $\approx$9), lebih rendah dibandingkan saat tangan terdeteksi (Gambar \ref{fig:tampilan-fps}). Hal ini dapat dijelaskan dari cara kerja \emph{MediaPipe Hands}: ketika belum ada tangan yang terlacak, pustaka ini menjalankan \emph{palm detection} pada seluruh area frame untuk mencari keberadaan tangan, yang merupakan tahap paling berat secara komputasi. Sebaliknya, setelah tangan ditemukan, \emph{MediaPipe} beralih ke mode \emph{hand landmark tracking} yang hanya memproses wilayah kecil di sekitar tangan, sehingga jauh lebih ringan. Dengan demikian, hambatan performa terbesar sistem berada pada proses pencarian tangan awal oleh \emph{MediaPipe}, bukan pada inferensi model LSTM maupun pengiriman perintah IR.
+
+\indent Untuk mengukur seberapa besar \emph{overhead} yang ditambahkan \emph{pipeline} terhadap kecepatan kamera, dilakukan pengukuran FPS \emph{baseline} dengan membaca \emph{frame} langsung dari kamera tanpa pemrosesan apa pun (resolusi 640$\times$480, sama dengan \emph{pipeline}). Hasilnya, kamera mampu menyuplai \emph{frame} dengan kecepatan rata-rata 30,0 FPS (rentang 25,6--34,0 FPS), sehingga \emph{pipeline} pemrosesan menambahkan \emph{overhead} sekitar 45\% terhadap kecepatan kamera (16,5 FPS aktif dari 30,0 FPS \emph{baseline}). Ini menegaskan bahwa hambatan kecepatan sistem memang berada pada tahap pemrosesan, bukan pada keterbatasan kamera.
+
+\indent Selain kecepatan, beban komputasi sistem selama \emph{pipeline} berjalan diukur dengan mencatat penggunaan CPU, memori, dan suhu perangkat setiap detik selama 15 menit pengujian (894 sampel), termasuk saat sesi pengujian gestur aktif. Hasilnya dirangkum pada Tabel \ref{tab:beban-komputasi}.
+
+\begin{table}[H]
+    \centering
+    \caption{Beban Komputasi Raspberry Pi selama Pengujian (894 Sampel, 15 Menit)}
+    \label{tab:beban-komputasi}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        \textbf{Parameter} & \textbf{Rata-rata} & \textbf{P95} & \textbf{Maksimum} \\ \hline
+        Penggunaan CPU (\%) & 19,5 & 37,0 & 57,6 \\ \hline
+        Penggunaan RAM (MB) & 460,9 & --- & 574,9 \\ \hline
+        Suhu perangkat (\textcelsius) & 43,3 & --- & 53,0 \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Berdasarkan Tabel \ref{tab:beban-komputasi}, selama pengujian sistem hanya menggunakan rata-rata 19,5\% CPU dan 460,9 MB RAM, dengan suhu perangkat rata-rata 43,3\textcelsius{} dan maksimum 53,0\textcelsius. Sepanjang pengujian tidak tercatat peristiwa \emph{thermal throttling} sama sekali (status \emph{throttled} selalu \texttt{0x0}), sehingga sistem berjalan stabil tanpa penurunan kinerja akibat panas. Hasil ini menunjukkan bahwa klaim kelayakan sistem pada perangkat \emph{edge} berdaya komputasi terbatas terbukti: masih tersedia ruang CPU lebih dari 80\% dan memori yang besar untuk proses lain, serta tidak diperlukan pendingin aktif untuk penggunaan berkelanjutan.
+
+\subsection{Pengujian Klasifikasi pada Variasi Kondisi}
+
+\indent Pengujian klasifikasi pada variasi kondisi dilakukan untuk mengetahui ketahanan sistem terhadap perubahan kondisi lingkungan, meliputi variasi pencahayaan (terang, normal, dan gelap) serta variasi jarak tangan terhadap kamera (dekat, sedang, dan jauh). Setiap kondisi diuji dengan melakukan kelima gestur masing-masing sebanyak 5 kali (25 percobaan per kondisi), kemudian dihitung akurasinya. Sebuah percobaan dinyatakan benar apabila label stabil yang ditampilkan sistem sesuai dengan gestur yang dikerjakan. Hasil pengujian dirangkum pada Tabel \ref{tab:akurasi-variasi-kondisi}, dan dokumentasi kondisi lingkungan saat pengujian ditunjukkan pada Gambar \ref{fig:dokumentasi-uji-kondisi}.
+
+\begin{table}[H]
+    \centering
+    \caption{Hasil Pengujian Akurasi pada Variasi Kondisi Lingkungan}
+    \label{tab:akurasi-variasi-kondisi}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Kondisi} & \textbf{Benar} & \textbf{Total Percobaan} & \textbf{Akurasi (\%)} \\ \hline
+        Pencahayaan terang & 22 & 25 & 88 \\ \hline
+        Pencahayaan normal & 25 & 25 & 100 \\ \hline
+        Pencahayaan gelap & 25 & 25 & 100 \\ \hline
+        Jarak dekat ($\pm$0,5 m) & 24 & 25 & 96 \\ \hline
+        Jarak sedang (1,0--1,5 m) & 25 & 25 & 100 \\ \hline
+        Jarak jauh ($\pm$2,5 m) & 25 & 25 & 100 \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{gambar/dokumentasi-uji-kondisi.png}
+    \caption{Dokumentasi Pengujian pada Variasi Kondisi Lingkungan: (a) Pencahayaan Terang, (b) Pencahayaan Normal, (c) Pencahayaan Gelap, (d) Jarak Dekat 0,5 m, dan (e) Jarak Jauh 2,5 m}
+    \label{fig:dokumentasi-uji-kondisi}
+\end{figure}
+
+\indent Berdasarkan Tabel \ref{tab:akurasi-variasi-kondisi}, sistem mencapai akurasi sempurna (100\%) pada empat dari enam kondisi uji, yaitu pencahayaan normal, pencahayaan gelap, jarak sedang, dan jarak jauh. Dua kondisi sisanya tetap memperoleh akurasi tinggi: 96\% pada jarak dekat ($\pm$0,5 m) dan 88\% pada pencahayaan terang. Seluruh kesalahan yang tercatat bersumber dari satu pola yang sama, yaitu gestur \textit{swipe\_right} yang tidak terbaca sehingga jatuh ke kelas \textit{no\_gesture}: tiga kali pada kondisi pencahayaan terang dan satu kali pada jarak dekat. Tidak ditemukan kesalahan antar-gestur (misalnya \textit{swipe\_right} dikenali sebagai \textit{swipe\_left}), sehingga kegagalan yang terjadi bersifat penolakan pasif yang aman, bukan pemicuan perintah yang keliru.
+
+\indent Hasil pada jarak dekat ($\pm$0,5 m, 96\%) tampak bertolak belakang dengan temuan anomali pada Subbab \ref{subsec:sensitivitas-jarak}, namun keduanya dapat dijelaskan: anomali sensitivitas jarak terjadi ketika gestur dilakukan terus-menerus sangat dekat dengan kamera sehingga skala fitur melampaui distribusi data latih, sedangkan pada pengujian variasi kondisi ini gestur tetap dikerjakan dengan tangan yang masih berada dalam cakupan \emph{frame} yang wajar. Pada kondisi pencahayaan terang, sedikitnya penurunan akurasi disebabkan oleh silau pada kulit tangan yang membuat sebagian \emph{frame} kehilangan ketajaman \emph{landmark}, sehingga \emph{buffer} sekuens tidak terisi penuh oleh gerakan \textit{swipe\_right} yang cepat dan model memilih kelas \textit{no\_gesture} sebagai prediksi aman.
+
+\indent Satu temuan tambahan pada jarak jauh ($\pm$2,5 m) adalah bahwa meskipun seluruh gestur dikenali dengan benar, pose \emph{thumbs-up} sebagai \emph{enabler} beberapa kali memerlukan pengulangan sebelum sistem aktif. Hal ini wajar karena pada jarak tersebut tangan tampak kecil di dalam \emph{frame}, sehingga pose statis lebih sulit dikenali dibandingkan gestur dinamis yang memiliki pola pergerakan. Temuan ini tidak menurunkan akurasi klasifikasi gestur, tetapi menunjukkan bahwa pada jarak maksimum rentang operasi, tahap aktivasi sistem menjadi bagian yang paling pertama terdampak. Selain itu, selama pengujian tercatat satu pemicuan tidak disengaja ketika tangan penguji bergerak bebas di luar sesi gestur, yang konsisten dengan hasil pengujian ketahanan \emph{false positive} pada subbab sebelumnya.
+
+\subsection{Analisis Sensitivitas terhadap Jarak Pengguna}
+\label{subsec:sensitivitas-jarak}
+
+\indent Pada tahap awal pengujian \emph{real-time}, ditemukan anomali perilaku sistem: gestur \textit{swipe\_right} yang dilakukan pengguna hampir selalu salah dikenali sebagai \textit{swipe\_left} dengan tingkat keyakinan tinggi (hingga 99\%), bahkan sebagian dikenali sebagai \textit{no\_gesture}, sementara tiga gestur lainnya dikenali dengan benar. Temuan ini tidak konsisten dengan hasil evaluasi \emph{offline} maupun hasil pengujian akurasi \emph{real-time} pada Tabel \ref{tab:akurasi-realtime}, sehingga dilakukan investigasi khusus dengan merekam sekuens fitur mentah (30$\times$31) langsung dari \emph{pipeline} Raspberry Pi untuk dianalisis di luar sistem.
+
+\indent Hasil analisis menunjukkan bahwa akar masalahnya bukan pada arah gerakan maupun kesalahan model, melainkan pada \textbf{skala tangan di dalam frame}. Fitur jarak antara ujung jari dan pergelangan tangan (\texttt{index\_distance}, \texttt{middle\_distance}, dan sejenisnya) pada sekuens yang direkam memiliki nilai rata-rata 2,5--3 kali lebih besar dibandingkan nilai pada data latih, dengan \emph{z-score} mencapai 3--14 (jauh di luar distribusi data latih). Karena koordinat \emph{landmark MediaPipe} dinormalisasi terhadap ukuran frame, pembesaran nilai fitur tersebut menandakan bahwa tangan pengguna tampak jauh lebih besar di dalam frame, yang berarti pengguna berada pada jarak yang jauh lebih dekat ke kamera ($\pm$0,5 m) dibandingkan jarak pengambilan data latih (1,0--2,5 m).
+
+\begin{table}[H]
+    \centering
+    \caption{Perbandingan Skala Fitur Tangan terhadap Jarak Pengguna}
+    \label{tab:skala-fitur-jarak}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{4.5cm}|>{\centering\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{4cm}|}
+        \hline
+        \textbf{Kondisi} & \textbf{Skala Tangan (\texttt{index\_distance})} & \textbf{Kesesuaian dengan Data Latih} \\ \hline
+        Data latih jarak 1,0 m & 0,29 & --- (acuan) \\ \hline
+        Data latih jarak 1,5 m & 0,14 & --- (acuan) \\ \hline
+        Data latih jarak 2,0 m & 0,08 & --- (acuan) \\ \hline
+        Data latih jarak 2,5 m & 0,09 & --- (acuan) \\ \hline
+        Rekaman uji jarak dekat ($\pm$0,5 m) & 0,48 & Di luar distribusi (terlalu dekat) \\ \hline
+        Rekaman uji jarak $\geq$1,0 m & 0,24 & Sesuai distribusi \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Berdasarkan Tabel \ref{tab:skala-fitur-jarak}, ketika pengguna melakukan gestur pada jarak $\pm$0,5 m dari kamera, skala fitur tangan yang dihasilkan (0,48) berada jauh di atas rentang yang pernah dilihat model selama pelatihan (0,08--0,29), sehingga batas keputusan model menjadi tidak valid dan menghasilkan prediksi yang keliru dengan keyakinan tinggi. Sebaliknya, ketika pengguna mundur ke jarak $\geq$1,0 m, skala fitur turun ke 0,24 yang berada tepat di dalam rentang data latih, dan seluruh gestur langsung dikenali dengan benar tanpa pengecualian. Temuan ini sekaligus menjelaskan mengapa gestur \textit{rotate\_right} dan \textit{rotate\_left} tetap dikenali dengan baik pada jarak dekat: kedua gestur tersebut didominasi oleh fitur sudut yang relatif tidak terpengaruh oleh perubahan skala tangan, berbeda dengan gestur \textit{swipe} yang sangat bergantung pada fitur jarak.
+
+\indent Implikasi praktis dari temuan ini adalah bahwa sistem memiliki rentang jarak operasi yang valid, yaitu sekitar 1,0--2,5 m sesuai rentang jarak pada data latih. Penggunaan pada jarak yang lebih dekat dari rentang tersebut berpotensi menghasilkan prediksi yang salah dengan tingkat keyakinan yang tinggi, sehingga mekanisme ambang keyakinan (\emph{confidence threshold}) saja tidak cukup untuk menolaknya. Oleh karena itu, seluruh pengujian \emph{real-time} pada bab ini dilakukan pada jarak $\geq$1,0 m, dan upaya untuk membuat sistem lebih tahan terhadap variasi jarak (misalnya melalui normalisasi fitur yang \emph{scale-invariant} atau penambahan data latih pada jarak dekat) diarahkan sebagai pengembangan lanjutan pada Bab 5.
+
+\subsection{Pengujian Fungsional Kontrol Televisi}
+
+\indent Pengujian fungsional kontrol televisi dilakukan secara \emph{end-to-end} untuk memastikan seluruh rantai sistem bekerja dengan baik, mulai dari gestur tangan, inferensi model, penerjemahan label menjadi perintah, pengiriman sinyal inframerah oleh modul \emph{IR transmitter}, hingga respons televisi. Pemetaan gestur terhadap perintah televisi mengikuti Tabel \ref{tab:pemetaan-gestur-perintah}.
+
+\begin{table}[H]
+    \centering
+    \caption{Pemetaan Gestur terhadap Perintah Kontrol Televisi}
+    \label{tab:pemetaan-gestur-perintah}
+    \begin{tabular}{|c|c|c|}
+        \hline
+        \textbf{Gestur} & \textbf{Perintah} & \textbf{Respons pada TV Uji} \\ \hline
+        \textit{swipe\_right} & Tombol arah kanan & Navigasi fokus antarmuka ke kanan \\ \hline
+        \textit{swipe\_left} & Tombol arah kiri & Navigasi fokus antarmuka ke kiri \\ \hline
+        \textit{rotate\_right} & \emph{Volume up} & Volume naik satu tingkat \\ \hline
+        \textit{rotate\_left} & \emph{Volume down} & Volume turun satu tingkat \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Perlu dicatat bahwa fungsi perintah untuk gestur \textit{swipe\_right} dan \textit{swipe\_left} disesuaikan dengan kemampuan televisi yang digunakan pada pengujian. Karena televisi uji tidak menyediakan layanan kanal (siaran hanya melalui aplikasi \emph{streaming} seperti YouTube), kode inframerah yang dipetakan pada kedua gestur tersebut adalah kode tombol arah kanan dan kiri pada \emph{remote} televisi, yang berfungsi menggerakkan fokus navigasi pada antarmuka aplikasi. Pendekatan ini sekaligus menunjukkan bahwa sistem bersifat agnostik terhadap fungsi tombol: selama fungsi tersebut tersedia pada \emph{remote} televisi, kodenya dapat direkam dan dipetakan ke gestur tanpa mengubah perangkat lunak.
+
+\indent Setiap perintah diuji sebanyak 10 kali oleh pengguna, kemudian dicatat keberhasilan televisi merespons perintah. Selain itu, dicatat waktu pemrosesan internal sistem sejak sekuens gestur lengkap hingga perintah dieksekusi (\emph{trigger latency}) melalui log performa. Hasil pengujian dirangkum pada Tabel \ref{tab:hasil-fungsional-tv}.
+
+\begin{table}[H]
+    \centering
+    \caption{Hasil Pengujian Fungsional Kontrol Televisi}
+    \label{tab:hasil-fungsional-tv}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        \textbf{Gestur} & \textbf{Percobaan} & \textbf{Berhasil} & \textbf{Keberhasilan (\%)} & \textbf{Latensi Proses (ms)} \\ \hline
+        \textit{swipe\_right} & 10 & 9 & 90 & 3,6 \\ \hline
+        \textit{swipe\_left} & 10 & 10 & 100 & 3,2 \\ \hline
+        \textit{rotate\_right} & 10 & 10 & 100 & 3,2 \\ \hline
+        \textit{rotate\_left} & 10 & 10 & 100 & 3,3 \\ \hline
+        \textbf{Rata-rata} & \textbf{40} & \textbf{39} & \textbf{97,5} & \textbf{3,4} \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Berdasarkan Tabel \ref{tab:hasil-fungsional-tv}, dari 40 percobaan terdapat 39 perintah yang berhasil direspons televisi (97,5\%). Satu-satunya kegagalan terjadi pada gestur \textit{swipe\_right}, di mana gestur tidak dikenali sehingga jatuh ke kelas \textit{no\_gesture} dan tidak ada perintah yang terkirim. Kegagalan ini bersifat penolakan pasif yang aman (televisi tidak menerima perintah keliru), dan konsisten dengan temuan pada pengujian variasi kondisi bahwa \textit{swipe\_right} merupakan gestur yang paling rentan tidak terbaca. Perlu ditekankan bahwa tabel ini mengukur keberhasilan perintah hingga direspons televisi, bukan akurasi klasifikasi model seperti pada Tabel \ref{tab:akurasi-variasi-kondisi}. Selain satu kasus tersebut, tidak ditemukan kegagalan pengiriman sinyal inframerah maupun perintah yang terkirim tetapi tidak direspons televisi. Waktu pemrosesan internal (\emph{trigger latency}) sangat kecil, yaitu rata-rata 3,4 ms per perintah dengan persentil ke-95 (P95) sebesar 3,78 ms, yang berarti 95\% perintah dieksekusi dalam waktu kurang dari 3,78 ms; waktu inferensi model per sekuens juga tercatat rendah, yaitu rata-rata 1,55 ms dengan P95 sebesar 1,80 ms. Waktu pengiriman sinyal inframerah sekitar 60 ms per perintah. Dengan demikian, latensi yang dirasakan pengguna sejak akhir gerakan hingga televisi merespons didominasi oleh tahap pengisian \emph{buffer} sekuens (30 frame) dan stabilisasi \emph{voting} (jendela 7 frame), yang pada kecepatan $\pm$16 FPS berkisar pada orde satu hingga dua detik; jeda ini merupakan konsekuensi rancangan yang memang memprioritaskan penekanan pemicuan keliru dibanding kecepatan respons.
+
+\indent Selama pengujian fungsional tercatat dua temuan perilaku yang layak dilaporkan. Pertama, mekanisme \emph{hold-to-repeat} bekerja sesuai rancangan: ketika pengguna menahan tangan pada posisi akhir gestur, perintah yang sama terkirim berulang setiap 0,8 detik (teramati hingga 5--7 perintah berurutan dalam satu penahanan), sehingga pengguna dapat menaikkan volume beberapa tingkat tanpa mengulang gestur. Kedua, pada beberapa percobaan di mana pengguna bermaksud mengirim satu perintah, terkirim 2--3 perintah karena tangan belum diturunkan saat interval \emph{repeat} tercapai. Selain itu, tercatat dua kali pemicuan gestur \textit{swipe\_right} yang tidak diniatkan pada sesi pengujian \textit{swipe\_left}, yang disebabkan oleh gerakan transisi tangan pengguna ke arah kanan ketika mode kontrol masih aktif. Kedua temuan tersebut menunjukkan bahwa interval \emph{repeat} 0,8 detik masih tergolong singkat untuk sebagian pengguna, sehingga penyesuaian interval atau penambahan jeda \emph{grace} sebelum pengulangan pertama menjadi salah satu arah penyempurnaan pada Bab 5.
+
+\subsection{Pengujian False Positive (Ketahanan terhadap Gerakan Bebas)}
+
+\indent Pengujian ini bertujuan mengukur ketahanan sistem terhadap pemicuan perintah yang tidak disengaja (\emph{false positive}) ketika pengguna bergerak bebas di depan kamera tanpa bermaksud memberikan perintah. Pengujian dilakukan selama 15 menit, di mana pengguna melakukan aktivitas sehari-hari di depan kamera (mengetik, memegang telepon genggam, membaca, mengubah posisi, dan melakukan gerakan tangan acak) tanpa secara sengaja melakukan gestur yang didefinisikan maupun pose \emph{thumbs-up}. Setiap pemicuan perintah tercatat otomatis pada log sistem.
+
+\indent Hasil pengujian menunjukkan sistem mencatat 11 pemicuan selama 15 menit. Sebanyak 8 pemicuan (73\%) diklasifikasikan sebagai \emph{no\_gesture} dan tidak mengirimkan perintah apa pun, sehingga tergolong benar. Namun, terdapat 3 pemicuan (27\%) yang salah diklasifikasikan sebagai \emph{swipe\_right} dan mengirimkan perintah \emph{channel up} (dengan tingkat keyakinan 0,92--0,94), yang tergolong \emph{false positive}. Dengan demikian, selama 15 menit aktivitas bebas terjadi sekitar satu pemicuan palsu setiap lima menit.
+
+\indent Analisis lebih lanjut terhadap rangkaian kejadian mengungkapkan bahwa akar permasalahan bukan terletak pada klasifikasi gestur itu sendiri, melainkan pada mekanisme penguncian perintah. Pada saat pengguna memegang telepon genggam di depan kamera, pola tangan beserta objek yang digenggam terbaca menyerupai pose \emph{thumbs-up}, sehingga mode kontrol (\emph{enabler}) teraktivasi secara tidak sengaja. Selama mode kontrol aktif, gerakan tangan spontan yang bergeser ke kanan terklasifikasi sebagai \emph{swipe\_right} dengan keyakinan tinggi dan memicu perintah. Temuan ini menunjukkan bahwa deteksi pose \emph{enabler} masih permisif terhadap tangan yang menggenggam objek, dan menjadi arah perbaikan utama untuk mengurangi \emph{false positive} pada pengembangan selanjutnya (misalnya dengan memperketat verifikasi pose \emph{thumbs-up}, menambah syarat kelanjutan pose, atau memilih pose \emph{enabler} yang lebih khas).
+
+\indent Meskipun demikian, hasil ini tetap menunjukkan bahwa mayoritas gerakan bebas (73\%) berhasil ditolak oleh sistem, dan mekanisme penguncian perintah secara umum telah mengurangi pemicuan tidak disengaja dibandingkan sistem tanpa penguncian sama sekali.
+
+\section{Ringkasan Hasil Penelitian}
+
+% ================== [DRAF -- tinjau ulang setelah semua angka final] ==================
+% Ringkasan ini disusun dari hasil yang SUDAH terisi nyata di bab ini
+
+\indent Hasil pengujian dan evaluasi pada penelitian ini dirangkum pada Tabel \ref{tab:rangkuman-hasil-pengujian}, yang menggabungkan metrik utama dari evaluasi model maupun pengujian sistem secara \emph{end-to-end}.
+
+\begin{table}[H]
+    \centering
+    \caption{Rangkuman Hasil Pengujian Sistem}
+    \label{tab:rangkuman-hasil-pengujian}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{5cm}|>{\raggedright\arraybackslash}p{5.5cm}|}
+        \hline
+        \textbf{Aspek} & \textbf{Hasil} \\ \hline
+        Akurasi uji \emph{subject-wise} & 74,0\% (100 sekuens, 2 subjek asing) \\ \hline
+        Akurasi \emph{random split} (pembanding) & 94,67\% (menggelembung karena kebocoran antar-subjek) \\ \hline
+        Waktu inferensi model per sekuens & rata-rata 1,55 ms; P95 1,80 ms \\ \hline
+        FPS \emph{pipeline} (tangan terdeteksi) & 16,5 FPS \\ \hline
+        FPS \emph{pipeline} (tanpa tangan) & 7--11 FPS \\ \hline
+        FPS kamera \emph{baseline} (tanpa \emph{pipeline}) & 30,0 FPS \\ \hline
+        Beban komputasi (CPU / RAM / suhu) & 19,5\% / 460,9 MB / 43,3\textcelsius{} (rata-rata, tanpa \emph{throttling}) \\ \hline
+        Akurasi gestur \emph{real-time} (pengguna dikenal) & 100\% (60 percobaan) \\ \hline
+        Keberhasilan fungsional kontrol televisi & 97,5\% (39/40 percobaan) \\ \hline
+        Latensi proses (\emph{trigger latency}) & rata-rata 3,4 ms; P95 3,78 ms \\ \hline
+        Ketahanan \emph{false positive} & 73\% gerakan bebas berhasil ditolak (15 menit) \\ \hline
+        Rentang jarak operasi valid & 1,0--2,5 meter \\ \hline
+    \end{tabular}
+\end{table}
+% (akurasi offline, FPS, akurasi real-time, fungsional TV, sensitivitas jarak).
+% Tinjau ulang setelah tabel variasi kondisi (DUMMY) diganti data nyata.
+% ==================================================================================
+\indent Penelitian ini menghasilkan sistem kontrol televisi \emph{contactless} berbasis pengenalan gestur tangan yang berjalan secara \emph{real-time} pada Raspberry Pi. Model LSTM dua lapisan (38.213 parameter) yang dilatih dengan augmentasi dan regularisasi moderat mencapai akurasi uji \emph{subject-wise} sebesar 74\% terhadap subjek yang tidak dikenal---angka yang jauh lebih rendah dari akurasi \emph{random split} (94,67\%), yang menegaskan pentingnya protokol evaluasi antar-subjek. Pada sisi sistem, pipeline MediaPipe--LSTM--TensorFlow Lite berjalan pada 16,5 FPS dengan waktu inferensi hanya 1,60 ms per sekuens, sehingga hambatan performa terletak pada deteksi \emph{landmark}, bukan pada model klasifikasi. Pada pengguna yang dikenal dan jarak penggunaan yang valid (1,0--2,5 m), sistem mengenali keempat gestur kontrol dengan akurasi 100\% (60 percobaan), dan 39 dari 40 percobaan fungsional \emph{end-to-end} berhasil direspons televisi (97,5\%) dengan latensi proses 3,4 ms. Pengujian ketahanan \emph{false positive} menunjukkan 73\% gerakan bebas berhasil ditolak sistem, dengan penyebab utama kegagalan terlacak pada aktivasi \emph{enabler} yang tidak disengaja---yang kemudian ditangani melalui perancangan ulang mekanisme penguncian perintah. Investigasi sensitivitas jarak mengungkapkan bahwa sistem memiliki rentang jarak operasi yang valid sesuai distribusi data latih, dan penyimpangan skala fitur akibat penggunaan pada jarak terlalu dekat ($\pm$0,5 m) menyebabkan kegagalan klasifikasi dengan keyakinan tinggi. Secara keseluruhan, tujuan penelitian tercapai: sistem mampu mengenali gestur tangan secara \emph{real-time} pada perangkat berdaya komputasi terbatas dan menerjemahkannya menjadi perintah kontrol televisi yang bekerja dengan andal, dengan keterbatasan utama pada generalisasi antar-subjek dan rentang jarak operasi yang telah teridentifikasi beserta arah perbaikannya.

@@ -1,0 +1,24 @@
+flowchart TD
+    START([MULAI]) --> IDLE
+
+    IDLE["MODE IDLE<br/>tidak memicu perintah"]
+    AKTIF["MODE AKTIF<br/>siap menerima gestur"]
+    LOCKED["MODE LOCKED<br/>perintah terkunci aktif"]
+
+    IDLE -- "thumbs-up tahan ≥ 1 detik" --> AKTIF
+    IDLE -- "selain itu<br/>tidak memicu apa pun" --> IDLE
+
+    AKTIF -- "gestur terdeteksi stabil<br/>(4 dari 7 voting,<br/>threshold per kelas,<br/>margin top-2)" --> LOCKED
+    AKTIF -- "gestur belum stabil<br/>atau tangan masih terdeteksi" --> AKTIF
+    AKTIF -- "tangan hilang &gt; 1,5 detik" --> IDLE
+
+    LOCKED -- "kirim perintah berulang<br/>tiap 0,8 detik<br/>(hold-to-repeat)<br/>selama gestur dipertahankan" --> LOCKED
+    LOCKED -- "thumbs-up lagi<br/>membuka kunci" --> AKTIF
+    LOCKED -- "tangan hilang &gt; 1,5 detik" --> IDLE
+
+    classDef state fill:#ffffff,stroke:#000000,stroke-width:2px,color:#000000,rx:12,ry:12;
+    classDef start fill:#ffffff,stroke:#000000,stroke-width:2px,color:#000000;
+    class IDLE state;
+    class AKTIF state;
+    class LOCKED state;
+    class START start;

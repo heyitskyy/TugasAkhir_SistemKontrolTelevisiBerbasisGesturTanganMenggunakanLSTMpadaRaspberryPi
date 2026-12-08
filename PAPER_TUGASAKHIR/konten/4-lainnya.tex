@@ -1,0 +1,334 @@
+\chapter{HASIL DAN PEMBAHASAN}
+
+\section{Hasil Pelatihan dan Evaluasi Model}
+
+\indent Pelatihan model pada penelitian ini menggunakan dataset gestur tangan yang dikumpulkan secara mandiri menggunakan Raspberry Pi yang terhubung dengan kamera sebagai perangkat input utama. Pengumpulan data dilakukan dengan merekam gerakan tangan berdasarkan beberapa kelas gestur yang telah ditentukan, yaitu \emph{no\_gesture}, \emph{rotate\_left}, \emph{rotate\_right}, \emph{swipe\_left}, dan \emph{swipe\_right}. Data hasil perekaman diproses menggunakan \emph{MediaPipe Hands} untuk mendeteksi titik-titik landmark tangan pada setiap frame, kemudian diolah menjadi 31 fitur per frame yang digunakan sebagai masukan model Long Short-Term Memory (LSTM). Model dilatih dengan arsitektur dua lapisan LSTM, dua lapisan \emph{dropout}, satu lapisan \emph{dense}, dan satu lapisan keluaran \emph{softmax} dengan total 38.213 parameter yang dapat dilatih.
+
+\subsection{Hasil Pembentukan Dataset}
+
+\indent Data mentah yang diperoleh terdiri dari 276 sekuens gestur. Setiap kelas memiliki jumlah sekuens yang berbeda sesuai dengan hasil pengambilan data. Rincian jumlah data mentah pada setiap kelas ditunjukkan pada Tabel \ref{tab:data-mentah-setiap-kelas}.
+
+\begin{table}[H]
+    \centering
+    \caption{Jumlah Data Mentah Setiap Kelas}
+    \label{tab:data-mentah-setiap-kelas}
+    \begin{tabular}{|c|c|>{\raggedright\arraybackslash}p{7cm}|}
+        \hline
+        \textbf{Kelas} & \textbf{Jumlah Sekuens} & \textbf{Deskripsi} \\ \hline
+        \textit{no\_gesture} & 76 & Tangan diam, tidak ada tangan, atau gerakan acak. \\ \hline
+        \textit{rotate\_left} & 51 & Gerakan tangan memutar berlawanan arah jarum jam. \\ \hline
+        \textit{rotate\_right} & 50 & Gerakan tangan memutar searah jarum jam. \\ \hline
+        \textit{swipe\_left} & 50 & Gerakan tangan bergeser ke kiri. \\ \hline
+        \textit{swipe\_right} & 49 & Gerakan tangan bergeser ke kanan. \\ \hline
+        \textbf{Total} & \textbf{276} & Data mentah sebelum pemisahan data. \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Pada setiap frame, \emph{MediaPipe Hands} mendeteksi 21 titik landmark tangan yang masing-masing memiliki koordinat x, y, dan z. Tidak seluruh nilai koordinat landmark digunakan secara langsung sebagai input model. Fitur yang digunakan sebagai masukan model LSTM berjumlah 31 fitur per frame, yang terdiri dari posisi \emph{wrist}, posisi relatif lima ujung jari terhadap \emph{wrist}, jarak, sudut antarbagian tangan, serta fitur orientasi tangan.
+
+\indent Data yang diperoleh kemudian disusun menjadi dataset berbentuk sekuens. Setiap sampel dataset terdiri dari 30 frame berurutan, sehingga pola perubahan gerakan tangan dari waktu ke waktu dapat direpresentasikan dengan baik. Pembentukan data sekuens ini diperlukan karena gestur yang digunakan pada penelitian ini merupakan gestur dinamis yang bergantung pada perubahan posisi tangan antar-frame. Setiap sampel data memiliki struktur berukuran 30 frame dengan 31 fitur pada setiap frame.
+
+\indent Dataset yang terbentuk kemudian dibagi menjadi data latih dan data uji. Setelah tahap pra-pemrosesan, diperoleh 220 sekuens sebagai data latih dan 56 sekuens sebagai data uji. Rincian pembagian dataset ditunjukkan pada Tabel \ref{tab:pembagian-dataset-setelah-pra-pemrosesan}.
+
+\begin{table}[H]
+    \centering
+    \caption{Pembagian Dataset Setelah Pra-pemrosesan}
+    \label{tab:pembagian-dataset-setelah-pra-pemrosesan}
+    \begin{tabular}{|c|c|c|}
+        \hline
+        \textbf{Split} & \textbf{Jumlah Sekuens} & \textbf{Bentuk Data} \\ \hline
+        \textit{Latih} & 220 & (220, 30, 31) \\ \hline
+        \textit{Uji} & 56 & (56, 30, 31) \\ \hline
+        \textbf{Total} & \textbf{276} & -- \\ \hline
+    \end{tabular}
+\end{table}
+
+% [TODO] Jika dataset final ditambah (variasi pencahayaan/jarak/pengguna),
+% perbarui angka pada kedua tabel di atas agar sesuai data terakhir.
+
+\subsection{Analisis Metrik Evaluasi Model}
+
+\indent Pelatihan model dilakukan menggunakan \emph{optimizer} Adam dan fungsi \emph{loss categorical cross-entropy}. Untuk menjaga performa model, proses pelatihan menerapkan \emph{early stopping} serta penyimpanan model terbaik berdasarkan akurasi validasi. Hasil pelatihan model diamati melalui perubahan nilai \emph{loss} dan akurasi pada data latih serta data validasi selama proses pelatihan berlangsung.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{gambar/loss_plot.png}
+    \caption{Grafik Loss Selama Proses Pelatihan}
+    \label{fig:loss-plot}
+\end{figure}
+
+\indent Berdasarkan Gambar \ref{fig:loss-plot}, nilai \emph{train loss} dan \emph{validation loss} mengalami penurunan secara signifikan pada beberapa \emph{epoch} awal. Setelah itu, nilai \emph{loss} cenderung stabil pada nilai yang rendah, meskipun terdapat sedikit fluktuasi pada beberapa \emph{epoch} tertentu. Kondisi ini menunjukkan bahwa model mampu mempelajari pola dari data sekuens gestur tangan yang digunakan.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{gambar/accuracy_plot.png}
+    \caption{Grafik Akurasi Selama Proses Pelatihan}
+    \label{fig:accuracy-plot}
+\end{figure}
+
+\indent Berdasarkan Gambar \ref{fig:accuracy-plot}, akurasi data latih dan data validasi mengalami peningkatan pada awal proses pelatihan hingga mendekati nilai maksimum. Grafik akurasi menunjukkan bahwa model memiliki kemampuan yang baik dalam mengenali pola gestur pada dataset yang digunakan.
+
+\indent Evaluasi model dilakukan menggunakan data uji yang terpisah dari data latih untuk mengetahui kemampuan model dalam mengenali setiap kelas gestur. Model memperoleh nilai \emph{test loss} sebesar 0.00012740270176436752 dan \emph{test accuracy} sebesar 1.0 atau 100\%. Hasil tersebut menunjukkan bahwa seluruh sampel pada data uji berhasil diklasifikasikan dengan benar. Nilai akurasi yang sangat tinggi ini perlu dianalisis lebih lanjut karena berpotensi mengarah pada kondisi \emph{overfitting}, terutama apabila data yang digunakan belum memiliki variasi kondisi yang cukup beragam. Analisis lebih lanjut mengenai kemampuan generalisasi model disajikan pada subbab pengujian variasi kondisi.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{gambar/confusion_matrix.png}
+    \caption{Confusion Matrix Hasil Evaluasi Model}
+    \label{fig:confusion-matrix}
+\end{figure}
+
+\indent Berdasarkan Gambar \ref{fig:confusion-matrix}, hasil pada \emph{confusion matrix} menunjukkan bahwa tidak terdapat kesalahan klasifikasi antar kelas. Seluruh hasil prediksi berada pada diagonal utama matriks, yang menandakan bahwa model mampu membedakan setiap kelas gestur dengan baik pada data uji yang tersedia. Kelas \emph{no\_gesture} memiliki 16 sampel yang terklasifikasi dengan benar, sedangkan kelas \emph{rotate\_left}, \emph{rotate\_right}, \emph{swipe\_left}, dan \emph{swipe\_right} masing-masing memiliki 10 sampel yang juga terklasifikasi dengan benar.
+
+\indent Evaluasi lebih lanjut dilakukan menggunakan \emph{classification report}. Nilai \emph{precision}, \emph{recall}, dan \emph{F1-score} pada seluruh kelas mencapai 1.00. Data uji yang digunakan berjumlah 56 sampel, terdiri dari 16 sampel kelas \emph{no\_gesture}, serta masing-masing 10 sampel untuk kelas \emph{rotate\_left}, \emph{rotate\_right}, \emph{swipe\_left}, dan \emph{swipe\_right}. Pada pengujian ini, seluruh sampel berhasil diklasifikasikan sesuai dengan kelas sebenarnya.
+
+\subsection{Perbandingan Metrik per Variasi Kondisi Dataset}
+
+% [TODO] Subbab baru, padanan "Siang vs Siang+Malam" milik kakak tingkat.
+% Isi yang perlu disiapkan:
+% 1. Bagi dataset menjadi beberapa kondisi, misal: pencahayaan terang,
+%    pencahayaan redup, jarak dekat, jarak jauh, atau kombinasi keduanya.
+% 2. Latih/evaluasi model pada masing-masing kondisi (atau latih gabungan
+%    lalu evaluasi per kondisi).
+% 3. Buat tabel perbandingan: kondisi vs accuracy/precision/recall/F1.
+% 4. Analisis mengapa performa berbeda antar kondisi (pembahasan).
+
+\indent [TODO: Isi bagian ini dengan tabel perbandingan metrik evaluasi model untuk setiap variasi kondisi pengambilan data, beserta analisis perbedaannya.]
+
+\subsection{Hasil Konversi dan Kuantisasi Model}
+
+\indent Model yang telah dilatih disimpan ke dalam beberapa format, yaitu \texttt{.keras}, \texttt{.h5}, dan \texttt{.tflite}. Format TensorFlow Lite disiapkan agar model dapat digunakan pada Raspberry Pi dengan proses inferensi yang lebih ringan. Selain itu, \emph{label encoder}, \emph{scaler}, dan daftar label kelas juga disimpan agar proses prediksi dapat menggunakan konfigurasi yang sama seperti pada tahap pelatihan.
+
+% [TODO] Tambahkan tabel perbandingan ukuran file dan waktu inferensi
+% antara model .keras dan .tflite, misalnya:
+%
+% \begin{table}[H]
+%     \centering
+%     \caption{Perbandingan Ukuran dan Performa Model Sebelum dan Sesudah Konversi}
+%     \label{tab:perbandingan-konversi-model}
+%     \begin{tabular}{|c|c|c|c|}
+%         \hline
+%         \textbf{Format} & \textbf{Ukuran File} & \textbf{Akurasi} & \textbf{Waktu Inferensi} \\ \hline
+%         .keras & ... & ... & ... \\ \hline
+%         .tflite & ... & ... & ... \\ \hline
+%     \end{tabular}
+% \end{table}
+
+\indent [TODO: Tambahkan hasil pengukuran ukuran file, akurasi sebelum/sesudah kuantisasi, dan waktu inferensi model pada Raspberry Pi, beserta analisis dampak kuantisasi terhadap performa model.]
+
+\section{Hasil Implementasi Perangkat Keras}
+
+\indent Perangkat yang digunakan pada penelitian ini terdiri dari Raspberry Pi sebagai pusat pemrosesan, kamera sebagai masukan visual, serta modul inframerah sebagai komponen keluaran untuk kontrol televisi. Konfigurasi perangkat ini mendukung proses akuisisi data gestur tangan, pemrosesan fitur, serta integrasi dengan sistem kontrol televisi.
+
+\subsection{Realisasi Perangkat Pengenalan Gestur}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{gambar/Alat.jpg}
+    \caption{Perangkat Pengenalan Gestur Tangan}
+    \label{fig:perangkat-implementasi-awal}
+\end{figure}
+
+\indent Gambar \ref{fig:perangkat-implementasi-awal} menunjukkan susunan perangkat yang digunakan, yaitu Raspberry Pi yang terhubung dengan kamera dan modul inframerah. Raspberry Pi menjalankan seluruh proses komputasi, mulai dari pengambilan frame dari kamera, deteksi landmark tangan menggunakan \emph{MediaPipe Hands}, hingga proses klasifikasi gestur menggunakan model LSTM.
+
+\subsection{Implementasi Sistem pada Televisi}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{gambar/ImplementasiAlat.jpg}
+    \caption{Implementasi Sistem pada Televisi}
+    \label{fig:implementasi-pada-televisi}
+\end{figure}
+
+\indent Gambar \ref{fig:implementasi-pada-televisi} menunjukkan bahwa sistem diintegrasikan dengan televisi sebagai perangkat keluaran. Posisi kamera yang diletakkan di atas televisi memungkinkan sistem menangkap gerakan tangan pengguna secara langsung. Sementara itu, Raspberry Pi berfungsi sebagai perangkat utama yang menjalankan proses deteksi landmark, ekstraksi fitur, dan inferensi model.
+
+\section{Hasil Implementasi Perangkat Lunak}
+
+\subsection{Pipeline Deteksi Gestur Real-Time}
+
+\indent Perangkat lunak utama sistem diimplementasikan pada Raspberry Pi dan berjalan secara \emph{real-time} sejak penangkapan frame hingga penentuan label gestur. Proses penangkapan frame dilakukan menggunakan kamera dengan resolusi 320$\times$240 piksel pada 30 FPS. Setiap frame yang ditangkap kemudian dicerminkan secara horizontal (\emph{flip}) agar arah gerakan tangan yang ditampilkan sesuai dengan persepsi pengguna, sehingga gestur \emph{swipe\_right} dan \emph{rotate\_right} sesuai dengan arah gerakan tangan pengguna yang sebenarnya.
+
+\indent Pada setiap frame, deteksi tangan dilakukan menggunakan \emph{MediaPipe Hands} dengan konfigurasi deteksi satu tangan, tingkat kompleksitas model 0 (\emph{lite model}) agar ringan dijalankan pada Raspberry Pi, serta ambang batas keyakinan deteksi dan pelacakan sebesar 0.5. Hasil deteksi landmark kemudian digambar kembali pada frame sebagai umpan balik visual bagi pengguna. Apabila tangan tidak terdeteksi, seluruh \emph{buffer} sekuens dan prediksi direset sehingga klasifikasi baru hanya dimulai setelah tangan kembali terdeteksi secara konsisten. Konfigurasi parameter utama perangkat lunak dirangkum pada Tabel \ref{tab:konfigurasi-perangkat-lunak}.
+
+\begin{table}[H]
+    \centering
+    \caption{Konfigurasi Parameter Perangkat Lunak Deteksi Gestur}
+    \label{tab:konfigurasi-perangkat-lunak}
+    \begin{tabular}{|c|c|>{\raggedright\arraybackslash}p{6cm}|}
+        \hline
+        \textbf{Parameter} & \textbf{Nilai} & \textbf{Keterangan} \\ \hline
+        Resolusi frame & 320$\times$240 & Resolusi input kamera yang digunakan. \\ \hline
+        Target FPS kamera & 30 & Batas laju penangkapan frame. \\ \hline
+        Kompleksitas model MediaPipe & 0 & Model \emph{lite} untuk perangkat dengan sumber daya terbatas. \\ \hline
+        Ambang deteksi dan pelacakan & 0.5 & Keyakinan minimum deteksi tangan dan pelacakan landmark. \\ \hline
+        Panjang sekuens & 30 frame & Jumlah frame yang digunakan per prediksi. \\ \hline
+        Ambang keyakinan kelas & 0.70--0.85 & Nilai minimum keyakinan per kelas gestur. \\ \hline
+        Margin top-2 & 0.12 & Selisih minimum keyakinan kelas terhadap kelas kedua. \\ \hline
+        Jendela stabilisasi & 7 frame & Jumlah prediksi terakhir yang divoting. \\ \hline
+        Kecocokan minimum stabil & 4 dari 7 & Syarat label dinyatakan stabil. \\ \hline
+        Jeda antar perintah (\emph{cooldown}) & 0.8 detik & Jeda minimum antar pemicuan perintah kontrol. \\ \hline
+    \end{tabular}
+\end{table}
+
+\indent Setelah landmark tangan terdeteksi, dilakukan ekstraksi 31 fitur per frame yang kemudian dimasukkan ke dalam \emph{buffer} sekuens berukuran 30 frame. Prediksi hanya dilakukan apabila \emph{buffer} telah terisi penuh, sehingga setiap inferensi selalu menerima masukan berukuran 30 frame $\times$ 31 fitur, sama seperti bentuk masukan pada saat pelatihan model. Hasil prediksi mentah (\emph{raw}) beserta tingkat keyakinannya, label hasil stabilisasi, jumlah FPS aktual, dan status pengisian \emph{buffer} ditampilkan secara langsung pada antarmuka program sebagai umpan balik visual. Tampilan program saat berjalan ditunjukkan pada Gambar \ref{fig:tampilan-program}.
+
+% [TODO] Ganti gambar di atas dengan tangkapan layar program kamu sendiri
+% (frame dengan overlay landmark tangan + teks Raw/Stable/FPS/Buffer),
+% lalu hapus komentar ini. Simpan gambar ke folder gambar/ dengan nama
+% TampilanProgram.png. Sementara ini memakai foto perangkat sebagai
+% placeholder agar dokumen tetap dapat dikompilasi.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{gambar/ImplementasiAlat.jpg}
+    \caption{Tampilan Program Deteksi Gestur Real-Time pada Raspberry Pi}
+    \label{fig:tampilan-program}
+\end{figure}
+
+% [TODO] Gambar di atas sementara memakai foto perangkat sebagai placeholder.
+% Ganti dengan tangkapan layar program kamu sendiri (frame dengan overlay
+% landmark tangan + teks Raw/Stable/FPS/Buffer): simpan sebagai
+% gambar/TampilanProgram.png, ubah path pada \includegraphics di atas,
+% lalu hapus komentar ini.
+
+\indent Berdasarkan Gambar \ref{fig:tampilan-program}, tampilan program menampilkan overlay landmark tangan yang terdeteksi, hasil prediksi mentah beserta tingkat keyakinannya, label stabil beserta tingkat keyakinannya, nilai FPS aktual yang dicapai sistem, jumlah frame pada \emph{buffer} sekuens, serta sisa waktu \emph{cooldown} perintah. Dengan adanya informasi tersebut, kondisi kerja sistem dapat dipantau secara langsung, baik pada saat pengujian maupun kalibrasi ambang keyakinan.
+
+\subsection{Inferensi Model dengan TensorFlow Lite pada Raspberry Pi}
+
+\indent Inferensi model pada Raspberry Pi dilakukan menggunakan format TensorFlow Lite. Model LSTM yang telah dilatih dikonversi menjadi berkas \texttt{gesture\_lstm.tflite} berukuran sekitar 316 KB, jauh lebih kecil dibandingkan format \texttt{.keras} dan \texttt{.h5} yang masing-masing berukuran sekitar 491 KB dan 492 KB. Model tersebut dimuat menggunakan \texttt{tf.lite.Interpreter}, kemudian tensor masukan dan keluaran dialokasikan satu kali di awal program agar proses inferensi berulang tidak memerlukan alokasi memori tambahan.
+
+\indent Sebelum inferensi, sekuens fitur terlebih dahulu dinormalisasi menggunakan \texttt{scaler} yang sama dengan yang digunakan pada saat pelatihan. Sekuens berukuran 30 frame $\times$ 31 fitur kemudian diubah bentuknya menjadi masukan berdimensi $(1, 30, 31)$ sesuai dengan yang diharapkan model. Keluaran model berupa probabilitas untuk setiap kelas gestur, kemudian kelas dengan probabilitas tertinggi diambil sebagai kandidat prediksi.
+
+\indent Hasil prediksi mentah kemudian melewati dua tahap penyaringan sebelum dianggap valid. Pertama, terdapat ambang keyakinan minimum yang berbeda untuk setiap kelas, yaitu 0.70 untuk \emph{no\_gesture}, 0.78 untuk \emph{rotate\_left}, \emph{rotate\_right}, dan \emph{swipe\_right}, serta 0.85 untuk \emph{swipe\_left}. Selain itu, selisih keyakinan terhadap kelas dengan probabilitas kedua tertinggi (\emph{margin top-2}) harus minimal 0.12. Apabila salah satu syarat tidak terpenuhi, prediksi ditandai sebagai \emph{unknown} sehingga tidak memicu perintah apa pun. Kedua, dilakukan stabilisasi prediksi dengan \emph{voting} atas 7 prediksi terakhir, di mana sebuah label baru hanya diterima apabila muncul minimal 4 kali dalam jendela tersebut dan keyakinannya lebih tinggi dari label sebelumnya dengan margin minimum. Mekanisme ini mencegah perintah kontrol televisi terpicu oleh prediksi yang berubah-ubah secara mendadak (\emph{flicker}).
+
+\indent Setelah label dinyatakan stabil, sistem menerapkan jeda waktu (\emph{cooldown}) sebesar 0.8 detik sebelum perintah berikutnya dapat terpicu. Jeda ini memastikan satu gerakan tangan tidak memicu perintah yang sama secara berulang kali secara tidak disengaja. Dengan keseluruhan mekanisme tersebut, hasil inferensi model LSTM dapat diterjemahkan menjadi perintah kontrol televisi yang andal pada kondisi penggunaan \emph{real-time}.
+
+\section{Hasil Pengujian Sistem Terintegrasi}
+
+\indent Pengujian sistem terintegrasi dilakukan untuk mengukur kinerja keseluruhan sistem secara \emph{real-time} pada Raspberry Pi, mulai dari penangkapan frame, deteksi landmark, inferensi model, hingga eksekusi perintah kontrol pada televisi. Pengujian terdiri atas empat bagian, yaitu pengujian akurasi deteksi \emph{real-time}, pengujian kecepatan pemrosesan (\emph{FPS}), pengujian klasifikasi pada variasi kondisi lingkungan, serta pengujian fungsional kontrol televisi secara \emph{end-to-end}.
+
+\subsection{Pengujian Akurasi Deteksi Real-Time}
+
+\indent Pengujian akurasi deteksi \emph{real-time} bertujuan untuk mengukur kemampuan sistem mengenali setiap gestur saat dijalankan langsung pada Raspberry Pi. Pengujian dilakukan dengan menjalankan program deteksi gestur, kemudian setiap gestur dilakukan sebanyak 15 kali oleh pengguna secara berurutan. Sebuah percobaan dinyatakan benar apabila label yang ditampilkan pada indikator \emph{Stable} sesuai dengan gestur yang dikerjakan. Hasil pengujian dirangkum pada Tabel \ref{tab:akurasi-realtime}.
+
+\begin{table}[H]
+    \centering
+    \caption{Hasil Pengujian Akurasi Deteksi Real-Time per Gestur}
+    \label{tab:akurasi-realtime}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Gestur} & \textbf{Jumlah Percobaan} & \textbf{Benar} & \textbf{Akurasi (\%)} \\ \hline
+        \textit{no\_gesture} & 15 & ... & ... \\ \hline
+        \textit{rotate\_left} & 15 & ... & ... \\ \hline
+        \textit{rotate\_right} & 15 & ... & ... \\ \hline
+        \textit{swipe\_left} & 15 & ... & ... \\ \hline
+        \textit{swipe\_right} & 15 & ... & ... \\ \hline
+        \textbf{Rata-rata} & \textbf{75} & \textbf{...} & \textbf{...} \\ \hline
+    \end{tabular}
+\end{table}
+
+% [TODO] Ganti seluruh tanda ... dengan hasil pengujianmu, lalu sesuaikan
+% paragraf analisis di bawah dengan gestur yang paling sering salah.
+
+\indent Berdasarkan Tabel \ref{tab:akurasi-realtime}, akurasi deteksi \emph{real-time} tertinggi diperoleh pada gestur \emph{[TODO: gestur terbaik]} dengan akurasi \emph{[TODO: nilai]}\%, sedangkan akurasi terendah diperoleh pada gestur \emph{[TODO: gestur terburuk]} dengan akurasi \emph{[TODO: nilai]}\%. Kesalahan deteksi yang terjadi sebagian besar berupa \emph{[TODO: pola kesalahan, mis. swipe\_left tertukar menjadi rotate\_left]}. Hal ini diduga disebabkan oleh kemiripan pola gerakan antara kedua gestur tersebut, sehingga pada gerakan yang terlalu cepat atau terlalu lambat, fitur yang terekstraksi menjadi kurang khas. Secara umum, akurasi deteksi \emph{real-time} rata-rata sebesar \emph{[TODO: nilai]}\% menunjukkan bahwa model mampu mengenali gestur dengan baik meskipun dijalankan pada perangkat dengan sumber daya terbatas.
+
+\subsection{Pengujian Kecepatan Pemrosesan (FPS)}
+
+\indent Pengujian kecepatan pemrosesan dilakukan dengan mengamati nilai \emph{FPS} yang ditampilkan langsung pada antarmuka program, serta mengukur waktu inferensi model per sekuens pada Raspberry Pi. Pengukuran dilakukan pada dua kondisi, yaitu saat tangan terdeteksi (pipeline penuh: penangkapan frame, deteksi landmark, ekstraksi fitur, dan inferensi model berjalan) dan saat tangan tidak terdeteksi. Selain itu, diukur pula waktu rata-rata eksekusi inferensi model TensorFlow Lite dengan mengulang proses inferensi sebanyak 100 kali. Hasil pengukuran dirangkum pada Tabel \ref{tab:fps-raspi}.
+
+\begin{table}[H]
+    \centering
+    \caption{Hasil Pengukuran Kecepatan Pemrosesan pada Raspberry Pi}
+    \label{tab:fps-raspi}
+    \begin{tabular}{|c|c|}
+        \hline
+        \textbf{Parameter} & \textbf{Nilai} \\ \hline
+        FPS saat tangan terdeteksi & ... \\ \hline
+        FPS saat tangan tidak terdeteksi & ... \\ \hline
+        Waktu inferensi per sekuens (rata-rata 100x) & ... ms \\ \hline
+    \end{tabular}
+\end{table}
+
+% [TODO] Isi tabel di atas dari hasil pengukuran di Raspi, lalu sesuaikan
+% paragraf analisis (bottleneck mana yang paling membebani: MediaPipe atau
+% inferensi model).
+
+\indent Berdasarkan Tabel \ref{tab:fps-raspi}, sistem mencapai kecepatan \emph{[TODO: nilai]} FPS saat tangan terdeteksi. Nilai ini lebih rendah dibandingkan laju penangkapan frame kamera sebesar 30 FPS karena proses deteksi landmark menggunakan \emph{MediaPipe Hands} dan inferensi model LSTM membutuhkan waktu komputasi tambahan pada setiap frame. Dari hasil pengukuran per tahap, tahap yang paling memakan waktu adalah \emph{[TODO: tahap, umumnya deteksi landmark MediaPipe]}. Meskipun demikian, kecepatan yang dicapai masih berada di atas ambang batas layak untuk aplikasi \emph{real-time} sebesar 15 FPS, sehingga sistem dianggap mampu melakukan deteksi gestur secara \emph{real-time} dengan lancar.
+
+\subsection{Pengujian Klasifikasi pada Variasi Kondisi}
+
+\indent Pengujian klasifikasi pada variasi kondisi dilakukan untuk mengetahui ketahanan sistem terhadap perubahan kondisi lingkungan, meliputi variasi pencahayaan (terang, normal, dan redup) serta variasi jarak tangan terhadap kamera (dekat, sedang, dan jauh). Setiap kombinasi kondisi diuji dengan melakukan seluruh gestur sebanyak 5 kali per gestur, kemudian dihitung akurasinya. Hasil pengujian dirangkum pada Tabel \ref{tab:akurasi-variasi-kondisi}.
+
+\begin{table}[H]
+    \centering
+    \caption{Hasil Pengujian Akurasi pada Variasi Kondisi Lingkungan}
+    \label{tab:akurasi-variasi-kondisi}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        \textbf{Kondisi} & \textbf{Benar} & \textbf{Total Percobaan} & \textbf{Akurasi (\%)} \\ \hline
+        Pencahayaan terang & ... & 25 & ... \\ \hline
+        Pencahayaan normal & ... & 25 & ... \\ \hline
+        Pencahayaan redup & ... & 25 & ... \\ \hline
+        Jarak dekat ($\pm$... cm) & ... & 25 & ... \\ \hline
+        Jarak sedang ($\pm$... cm) & ... & 25 & ... \\ \hline
+        Jarak jauh ($\pm$... cm) & ... & 25 & ... \\ \hline
+    \end{tabular}
+\end{table}
+
+% [TODO] Isi tabel di atas (angka 25 = 5 gestur x 5 percobaan; sesuaikan
+% jika jumlah percobaan berbeda), lalu sesuaikan paragraf analisis.
+
+\indent Berdasarkan Tabel \ref{tab:akurasi-variasi-kondisi}, akurasi tertinggi diperoleh pada kondisi \emph{[TODO: kondisi terbaik]}, sedangkan akurasi terendah diperoleh pada kondisi \emph{[TODO: kondisi terburuk]}. Pada kondisi \emph{[TODO: kondisi terburuk]}, penurunan akurasi terjadi karena \emph{[TODO: penyebab, mis. landmark tangan gagal terdeteksi secara konsisten sehingga buffer sering ter-reset, atau fitur posisi relatif menjadi kurang khas pada jarak tertentu]}. Hasil ini menunjukkan bahwa kondisi pencahayaan dan jarak tangan terhadap kamera memengaruhi keandalan deteksi landmark, yang pada akhirnya memengaruhi akurasi klasifikasi gestur.
+
+\subsection{Pengujian Fungsional Kontrol Televisi}
+
+\indent Pengujian fungsional kontrol televisi dilakukan secara \emph{end-to-end} untuk memastikan seluruh rantai sistem bekerja dengan baik, mulai dari gestur tangan, inferensi model, penerjemahan label menjadi perintah, pengiriman sinyal inframerah oleh modul \emph{IR transmitter}, hingga respons televisi. Pemetaan gestur terhadap perintah televisi mengikuti Tabel \ref{tab:pemetaan-gestur-perintah}.
+
+\begin{table}[H]
+    \centering
+    \caption{Pemetaan Gestur terhadap Perintah Kontrol Televisi}
+    \label{tab:pemetaan-gestur-perintah}
+    \begin{tabular}{|c|c|}
+        \hline
+        \textbf{Gestur} & \textbf{Perintah} \\ \hline
+        \textit{swipe\_right} & \emph{Channel up} \\ \hline
+        \textit{swipe\_left} & \emph{Channel down} \\ \hline
+        \textit{rotate\_right} & \emph{Volume up} \\ \hline
+        \textit{rotate\_left} & \emph{Volume down} \\ \hline
+    \end{tabular}
+\end{table}
+
+% [TODO] Sesuaikan pemetaan di atas dengan implementasi IR-mu jika berbeda.
+
+\indent Setiap perintah diuji sebanyak 10 kali, kemudian dicatat keberhasilan televisi merespons perintah. Selain tingkat keberhasilan, diukur pula latensi sistem, yaitu selang waktu sejak gestur selesai dikerjakan hingga televisi memberikan respons. Hasil pengujian dirangkum pada Tabel \ref{tab:hasil-fungsional-tv}.
+
+\begin{table}[H]
+    \centering
+    \caption{Hasil Pengujian Fungsional Kontrol Televisi}
+    \label{tab:hasil-fungsional-tv}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        \textbf{Gestur} & \textbf{Percobaan} & \textbf{Berhasil} & \textbf{Keberhasilan (\%)} & \textbf{Latensi Rata-rata (s)} \\ \hline
+        \textit{swipe\_right} & 10 & ... & ... & ... \\ \hline
+        \textit{swipe\_left} & 10 & ... & ... & ... \\ \hline
+        \textit{rotate\_right} & 10 & ... & ... & ... \\ \hline
+        \textit{rotate\_left} & 10 & ... & ... & ... \\ \hline
+        \textbf{Rata-rata} & \textbf{40} & \textbf{...} & \textbf{...} & \textbf{...} \\ \hline
+    \end{tabular}
+\end{table}
+
+% [TODO] Isi tabel di atas dengan hasil pengujian end-to-end, lalu
+% sesuaikan paragraf analisis di bawah.
+
+\indent Berdasarkan Tabel \ref{tab:hasil-fungsional-tv}, tingkat keberhasilan kontrol televisi secara keseluruhan mencapai \emph{[TODO: nilai]}\% dengan latensi rata-rata sebesar \emph{[TODO: nilai]} detik. Kegagalan yang terjadi disebabkan oleh \emph{[TODO: penyebab, mis. posisi modul IR yang kurang mengarah ke televisi, gestur yang tidak terdeteksi karena melewati ambang keyakinan, atau gestur terlalu cepat]}. Latensi yang diukur mencakup waktu pengisian \emph{buffer} sekuens, proses stabilisasi prediksi melalui mekanisme \emph{voting}, serta jeda \emph{cooldown} sebesar 0.8 detik. Hasil ini menunjukkan bahwa sistem kontrol televisi berbasis gestur tangan yang dibangun telah berfungsi sesuai rancangan.
+
+\section{Ringkasan Hasil Penelitian}
+
+\indent [TODO: Rangkum seluruh hasil pada bab ini secara singkat: performa model akhir, performa sistem real-time pada Raspberry Pi, dan tingkat keberhasilan kontrol televisi. Tutup dengan jawaban atas tujuan penelitian pada Bab 1.]
+
+% Catatan konsistensi dengan bab lain (hapus sebelum sidang):
+% 1. Bab 3 menyebut 63 fitur (x,y,z langsung) dan split 70/15/15,
+%    sedangkan implementasi menggunakan 31 fitur dan split latih/uji
+%    220/56. Samakan penjelasannya.
+% 2. Pastikan jumlah gestur dan pemetaan perintah TV (channel/volume)
+%    di Bab 3 konsisten dengan hasil pengujian di Bab 4.
+% 3. Ganti seluruh placeholder [TODO] dengan hasil final sebelum sidang.

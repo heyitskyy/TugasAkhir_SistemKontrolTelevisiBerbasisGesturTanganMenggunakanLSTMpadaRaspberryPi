@@ -1,0 +1,2376 @@
+TUGAS AKHIR - EC234801
+
+
+
+
+SISTEM SMART HYBRID CLASSROOM DENGAN
+PELACAKAN PRESENTER DAN INTERAKSI GESTUR
+BERBASIS MEDIAPIPE LSTM PADA RASPBERRY PI
+
+
+
+ATHARIQ QUR’ANI FAJRI
+NRP 5024231031
+
+
+
+
+Dosen Pembimbing
+Dr. Eko Mulyanto Yuniarno, S.T., M.T.
+NIP 19680601199512 1 009
+Dr. Diah Puspito Wulandari, S.T., M.Sc.
+NIP 19801219200501 2 001
+
+
+
+
+Program Studi Teknik Komputer
+Departemen Teknik Komputer
+Fakultas Teknologi Elektro dan Informatika Cerdas
+Institut Teknologi Sepuluh Nopember
+Surabaya
+2026
+TUGAS AKHIR - EC234801
+
+
+
+SISTEM SMART HYBRID CLASSROOM DENGAN
+PELACAKAN PRESENTER DAN INTERAKSI GESTUR
+BERBASIS MEDIAPIPE LSTM PADA RASPBERRY PI
+
+
+
+ATHARIQ QUR’ANI FAJRI
+NRP 5024231031
+
+
+
+
+Dosen Pembimbing
+Dr. Eko Mulyanto Yuniarno, S.T., M.T.
+NIP 19680601199512 1 009
+Dr. Diah Puspito Wulandari, S.T., M.Sc.
+NIP 19801219200501 2 001
+
+
+
+Program Studi Teknik Komputer
+Departemen Teknik Komputer
+Fakultas Teknologi Elektro dan Informatika Cerdas
+Institut Teknologi Sepuluh Nopember
+Surabaya
+2026
+FINAL PROJECT - EC234801
+
+
+
+SMART HYBRID CLASSROOM SYSTEM WITH
+PRESENTER TRACKING AND GESTURE INTERACTION
+BASED ON MEDIAPIPE LSTM ON RASPBERRY PI
+
+
+
+ATHARIQ QUR’ANI FAJRI
+NRP 5024231031
+
+
+
+
+Advisor
+Dr. Eko Mulyanto Yuniarno, S.T., M.T.
+NIP 19680601199512 1 009
+Dr. Diah Puspito Wulandari, S.T., M.Sc.
+NIP 19801219200501 2 001
+
+
+
+Undergraduate Study Program of Computer Engineering
+Department of Computer Engineering
+Faculty of Electrical Engineering and Intelligent Informatics Technology
+Sepuluh Nopember Institute of Technology
+Surabaya
+2026
+[Halaman ini sengaja dikosongkan]
+                                   LEMBAR PENGESAHAN
+   Sistem Smart Hybrid Classroom dengan Pelacakan Presenter dan Interaksi Gestur
+                   Berbasis MediaPipe LSTM pada Raspberry Pi
+
+                                          TUGAS AKHIR
+                            Diajukan untuk memenuhi salah satu syarat
+                               memperoleh gelar Sarjana Teknik pada
+                                Program Studi S-1 Teknik Komputer
+                                   Departemen Teknik Komputer
+                         Fakultas Teknologi Elektro dan Informatika Cerdas
+                               Institut Teknologi Sepuluh Nopember
+
+                                   Oleh: ATHARIQ QUR’ANI FAJRI
+                                           NRP. 5024231031
+
+                               Disetujui oleh Tim Penguji Tugas Akhir:
+
+Dr. Eko Mulyanto Yuniarno, S.T., M.T.                                        (Pembimbing I)
+NIP: 19680601199512 1 009
+                                                                             ...................................
+
+
+Dr. Diah Puspito Wulandari, S.T., M.Sc.                                      (Pembimbing II)
+NIP: 19801219200501 2 001
+                                                                             ...................................
+
+
+Dr. Arief Kurniawan, S.T., M.T..                                             (Penguji I)
+NIP: 19740907200212 1 001
+                                                                             ...................................
+
+
+Dr. Andrew Prasetyo, S.Tr.T, M.T..                                           (Penguji II)
+NIP: 1997202611052
+                                                                             ...................................
+
+
+Bambang Widjanarko, S.T., M.T..                                              (Penguji III)
+NIP: -
+                                                                             ...................................
+
+                                          Mengetahui,
+                         Kepala Departemen Teknik Komputer FTEIC - ITS
+
+
+
+                                     Dr. Arief Kurniawan, S.T., M.T..
+                                      NIP. 19740907200212 1 001
+
+                                             SURABAYA
+                                            November, 2026
+                                      APPROVAL SHEET
+Smart Hybrid Classroom System with Presenter Tracking and Gesture Interaction Based
+                      on MediaPipe LSTM on Raspberry Pi
+
+                                          FINAL PROJECT
+                              Submitted to fulfill one of the requirements
+                           for obtaining a degree Bachelor of Engineering at
+                       Undergraduate Study Program of Computer Engineering
+                                 Department of Computer Engineering
+               Faculty of Electrical Engineering and Intelligent Informatics Technology
+                              Sepuluh Nopember Institute of Technology
+
+                                   By: ATHARIQ QUR’ANI FAJRI
+                                          NRP. 5024231031
+
+                             Approved by Final Project Examiner Team:
+
+Dr. Eko Mulyanto Yuniarno, S.T., M.T.                                           (Advisor I)
+NIP: 19680601199512 1 009
+                                                                                ...................................
+
+
+Dr. Diah Puspito Wulandari, S.T., M.Sc.                                         (Co-Advisor II)
+NIP: 19801219200501 2 001
+                                                                                ...................................
+
+
+Dr. Arief Kurniawan, S.T., M.T..                                                (Examiner I)
+NIP: 19740907200212 1 001
+                                                                                ...................................
+
+
+Dr. Andrew Prasetyo, S.Tr.T, M.T..                                              (Examiner II)
+NIP: 1997202611052
+                                                                                ...................................
+
+
+Bambang Widjanarko, S.T., M.T..                                                 (Examiner III)
+NIP: -
+                                                                                ...................................
+
+                                        Acknowledged,
+                      Head of Computer Engineering Department FTEIC - ITS
+
+
+
+                                     Dr. Arief Kurniawan, S.T., M.T..
+                                      NIP. 19740907200212 1 001
+
+                                             SURABAYA
+                                            November, 2026
+[Halaman ini sengaja dikosongkan]
+                          PERNYATAAN ORISINALITAS
+
+
+Yang bertanda tangan dibawah ini:
+
+ Nama Mahasiswa / NRP        : ATHARIQ QUR’ANI FAJRI / 5024231031
+ Departemen                  : Teknik Komputer
+ Dosen Pembimbing / NIP      : Dr. Eko Mulyanto Yuniarno, S.T., M.T. / 19680601199512 1
+                               009
+
+     Dengan ini menyatakan bahwa Tugas Akhir dengan judul ”Sistem Smart Hybrid Classroom
+dengan Pelacakan Presenter dan Interaksi Gestur Berbasis MediaPipe LSTM pada Raspberry
+Pi” adalah hasil karya sendiri, bersifat orisinal, dan ditulis dengan mengikuti kaidah penulisan
+ilmiah.
+     Bilamana di kemudian hari ditemukan ketidaksesuaian dengan pernyataan ini, maka saya
+bersedia menerima sanksi sesuai dengan ketentuan yang berlaku di Institut Teknologi Sepuluh
+Nopember.
+
+
+
+
+                                                                 Surabaya, November 2026
+
+ Mengetahui
+ Dosen Pembimbing                                                Mahasiswa
+
+
+
+
+ Dr. Eko Mulyanto Yuniarno, S.T., M.T.                           ATHARIQ QUR’ANI FAJRI
+ NIP. 19680601199512 1 009                                       NRP. 5024231031
+                          STATEMENT OF ORIGINALITY
+
+
+The undersigned below:
+
+ Name of student / NRP      : ATHARIQ QUR’ANI FAJRI / 5024231031
+ Department                 : Computer Engineering
+ Advisor / NIP              : Dr. Eko Mulyanto Yuniarno, S.T., M.T. / 19680601199512 1 009
+
+     Hereby declared that the Final Project with the title of ”Smart Hybrid Classroom System
+with Presenter Tracking and Gesture Interaction Based on MediaPipe LSTM on Raspberry Pi” is
+the result of my own work, is original, and is written by following the rules of scientific writing.
+     If in future there is a discrepancy with this statement, then I am willing to accept sanctions
+in accordance with provisions that apply at Sepuluh Nopember Institute of Technology.
+
+
+
+
+                                                                   Surabaya, November 2026
+
+ Acknowledged
+ Advisor                                                           Student
+
+
+
+
+ Dr. Eko Mulyanto Yuniarno, S.T., M.T.                             ATHARIQ QUR’ANI FAJRI
+ NIP. 19680601199512 1 009                                         NRP. 5024231031
+                                        ABSTRAK
+
+
+
+
+    SISTEM SMART HYBRID CLASSROOM DENGAN
+  PELACAKAN PRESENTER DAN INTERAKSI GESTUR
+   BERBASIS MEDIAPIPE LSTM PADA RASPBERRY PI
+
+Nama Mahasiswa / NRP : ATHARIQ QUR’ANI FAJRI / 5024231031
+Departemen           : Teknik Komputer FTEIC - ITS
+Dosen Pembimbing     : 1. Dr. Eko Mulyanto Yuniarno, S.T., M.T.
+                       2. Dr. Diah Puspito Wulandari, S.T., M.Sc.
+
+       Penelitian ini mengembangkan sistem Smart Hybrid Classroom berbasis MediaPipe dan
+Long Short-Term Memory (LSTM) pada Raspberry Pi 4 untuk mengendalikan presentasi meng-
+gunakan gestur tangan dan melacak posisi presenter. MediaPipe mengekstraksi 21 landmark
+tangan, kemudian model LSTM mengklasifikasikan sekuens gestur ke dalam kelas next, prev, dan
+still. Model dikonversi ke format TensorFlow Lite dan dijalankan pada Raspberry Pi, sedangkan
+perintah pengendalian slide dikirim ke aplikasi presentasi melalui TCP. Dari 1.075 sampel awal,
+1.048 sampel valid digunakan dalam pelatihan dan evaluasi. Model memperoleh akurasi 97,44%
+dan macro-F1 0,975, dengan waktu inferensi rata-rata 2,14 ms per frame dan laju sistem rata-rata
+14 FPS. Pengujian kontrol slide mencapai tingkat keberhasilan 95,0% dari 60 percobaan dengan
+latensi rata-rata 0,41–0,45 detik. Pada pengujian sistem terpadu, 46 dari 50 perintah berhasil
+dijalankan (92,0%), dengan latensi rata-rata 0,71 detik dan persentil ke-95 sebesar 1,04 detik.
+Dalam rentang desain sistem, tingkat keberhasilan mencapai 96,7% pada jarak 1 meter dan
+86,7% pada jarak 2 meter. Pelacakan presenter menggunakan deteksi wajah dan pengendali
+PD menggerakkan kamera pan-tilt dengan simpangan rata-rata 17,4 piksel, waktu stabilisasi
+0,36 detik, serta 94,2% frame berada dalam zona deadband. Hasil ini menunjukkan bahwa
+sistem pengendalian presentasi dan pelacakan presenter berbasis gestur dapat dijalankan secara
+terintegrasi dan real-time pada Raspberry Pi.
+     Kata Kunci: Smart Hybrid Classroom, MediaPipe, LSTM, pengenalan gestur, deteksi
+presenter, Raspberry Pi.
+
+
+
+
+                                                                                              i
+[Halaman ini sengaja dikosongkan]
+                                       ABSTRACT
+
+
+
+
+   SMART HYBRID CLASSROOM SYSTEM WITH
+PRESENTER TRACKING AND GESTURE INTERACTION
+  BASED ON MEDIAPIPE LSTM ON RASPBERRY PI
+
+Name / Student ID    :   ATHARIQ QUR’ANI FAJRI / 5024231031
+Department           :   Computer Engineering FTEIC - ITS
+Advisors             :   1. Dr. Eko Mulyanto Yuniarno, S.T., M.T.
+                         2. Dr. Diah Puspito Wulandari, S.T., M.Sc.
+
+      This study develops a MediaPipe- and Long Short-Term Memory (LSTM)-based Smart
+Hybrid Classroom system on Raspberry Pi 4 for gesture-based presentation control and pre-
+senter tracking. MediaPipe extracts 21 hand landmarks, and an LSTM model classifies gesture
+sequences into three classes: next, prev, and still. The model is converted to TensorFlow Lite
+and deployed on the Raspberry Pi, while slide-control commands are sent to the presentation
+application over TCP. Of the 1,075 initial samples, 1,048 valid samples were used for training
+and evaluation. The model achieved 97.44% accuracy and a macro-F1 score of 0.975, with an
+average inference time of 2.14 ms per frame and an overall system rate of 14 FPS. Slide-control
+testing achieved a 95.0% success rate over 60 trials with an average latency of 0.41–0.45
+seconds. In the integrated system test, 46 of 50 commands were executed successfully (92.0%),
+with an average latency of 0.71 seconds and a 95th-percentile latency of 1.04 seconds. Within
+the system design range, the success rate reached 96.7% at a distance of 1 meter and 86.7% at 2
+meters. Presenter tracking using face detection and a PD controller drives the pan-tilt camera
+with an average deviation of 17.4 pixels, a stabilization time of 0.36 seconds, and 94.2% of
+frames within the deadband. These results demonstrate that gesture-based presentation control
+and presenter tracking can run in an integrated, real-time manner on Raspberry Pi.
+    Keywords: Smart Hybrid Classroom, MediaPipe, LSTM, Gesture Recognition, Presenter
+Detection, Raspberry Pi.
+
+
+
+
+                                                                                            iii
+                                KATA PENGANTAR
+     Puji syukur ke hadirat Tuhan Yang Maha Esa atas segala rahmat dan karunia-Nya, sehingga
+penulis dapat menyelesaikan Tugas Akhir yang berjudul “Sistem Smart Hybrid Classroom
+dengan Pelacakan Presenter dan Interaksi Gestur Berbasis MediaPipe LSTM pada Raspberry
+Pi”.
+     Tugas Akhir ini merupakan buah dari perjalanan panjang serta penuh semangat, keraguan,
+dan tekad yang terus diperbaharui. Ada malam-malam yang terasa berat, ada hasil yang jauh
+dari harapan. Namun di setiap titik itu, selalu ada tangan yang mengulur bantuan dan hati yang
+menguatkan. Maka dengan segenap ketulusan, penulis mengucapkan terima kasih kepada:
+     1. Kedua orang tua dan seluruh keluarga tercinta, yang doa dan kasih sayangnya senantiasa
+        menyertai setiap langkah. Kalian adalah alasan untuk terus berjuang, kekuatan di tengah
+        kesulitan, dan bagian terindah dari setiap pencapaian.
+     2. Bapak Dr. Eko Mulyanto Yuniarno, S.T., M.T., selaku dosen pembimbing pertama, yang
+        dengan sabar membimbing, dan membukakan wawasan penulis bahkan ketika penulis
+        sendiri belum melihat jalan yang harus ditempuh.
+     3. Ibu Dr. Diah Puspito Wulandari, S.T., M.Sc., selaku dosen pembimbing kedua, yang selalu
+        memberikan perspektif baru dan dorongan untuk tidak berhenti di titik yang nyaman.
+     4. Bapak Dr. Arief Kurniawan, S.T., M.T. selaku Kepala Departemen sekaligus dosen penguji,
+        Bapak Dr. Andrew Prasetyo, S.Tr.T, M.T., dan Bapak Bambang Widjanarko, S.T., M.T.,
+        selaku dosen penguji, atas kritik dan masukan yang mempertajam karya ini.
+     5. Seluruh dosen dan tenaga kependidikan Departemen Teknik Komputer FTEIC ITS, yang
+        telah membentuk penulis bukan hanya sebagai teknisi, tetapi sebagai pemikir.
+     6. Keluarga besar Laboratorium MIOT dan HIMATEKKOM ITS, atas ruang belajar, diskusi,
+        dan kebersamaan yang mewarnai hari-hari pengerjaan Tugas Akhir ini.
+     7. The Jawirz dan Harapan Bangsa, sahabat-sahabat yang hadir bukan sekadar sebagai teman,
+        tetapi sebagai keluarga. Terima kasih atas tawa, kegilaan, dan hangatnya kebersamaan
+        yang selalu ada di saat dibutuhkan.
+     8. Teman-teman seperjuangan Teknik Komputer ITS angkatan 2023, yang berbagi tawa, dan
+        semangat di saat semuanya terasa mustahil. Kalian adalah saksi perjalanan ini.
+     9. Semua pihak yang namanya tidak dapat disebutkan satu per satu, atas bantuan, doa, dan
+        kebaikan kecil yang ternyata berdampak besar.
+     Penulis menyadari bahwa karya ini masih jauh dari sempurna. Namun justru di situlah
+letak keindahannya sebuah karya yang lahir dari proses nyata, bukan dari sempurnanya seorang
+manusia. Dengan segala kerendahan hati, penulis menyambut setiap kritik dan saran yang
+membangun.
+      Semoga Tugas Akhir ini tidak berhenti sebagai tumpukan halaman, tetapi menjadi benih ke-
+cil yang suatu hari tumbuh menjadi sesuatu yang benar-benar bermanfaat bagi ilmu pengetahuan,
+bagi pendidikan, dan bagi masyarakat.
+
+                                                                  Surabaya, November 2026
+
+
+
+
+                                                                ATHARIQ QUR’ANI FAJRI
+
+
+iv
+[Halaman ini sengaja dikosongkan]
+                                        DAFTAR ISI
+
+
+ABSTRAK                                                                                            i
+
+ABSTRACT                                                                                          iii
+
+KATA PENGANTAR                                                                                    iv
+
+DAFTAR ISI                                                                                        vi
+
+DAFTAR GAMBAR                                                                                     ix
+
+DAFTAR TABEL                                                                                       x
+
+1    PENDAHULUAN                                                                                   1
+     1.1   Latar Belakang . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      1
+     1.2   Rumusan Masalah . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       2
+     1.3   Tujuan . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    2
+     1.4   Batasan Masalah . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       2
+     1.5   Manfaat . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     3
+
+2 TINJAUAN PUSTAKA                                                                                 5
+     2.1   Smart Hybrid Classroom . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        5
+     2.2   Human-Computer Interaction (HCI) Berbasis Gestur . . . . . . . . . . . . . .            5
+     2.3   MediaPipe Framework . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .         6
+     2.4   Representasi dan Pra-pemrosesan Data Gestur . . . . . . . . . . . . . . . . . .         7
+     2.5   Recurrent Neural Network dan Long Short-Term Memory (LSTM) . . . . . . .                7
+     2.6   Evaluasi Pengenalan Gestur . . . . . . . . . . . . . . . . . . . . . . . . . . . .      8
+     2.7   Raspberry Pi dan Edge Computing . . . . . . . . . . . . . . . . . . . . . . . .         9
+     2.8   Komunikasi Nirkabel dan Kendali Slide . . . . . . . . . . . . . . . . . . . . .         9
+           2.8.1   TCP sebagai Protokol Komunikasi . . . . . . . . . . . . . . . . . . . .        10
+           2.8.2   Socket dan Pembingkaian Pesan . . . . . . . . . . . . . . . . . . . . .        10
+     2.9   Sistem Pelacakan Presenter . . . . . . . . . . . . . . . . . . . . . . . . . . . .     10
+     2.10 Mekanisme Pan-Tilt dan Kendali Servo . . . . . . . . . . . . . . . . . . . . .          11
+     2.11 State of the Art . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    12
+
+vi
+3   METODOLOGI                                                                                  14
+    3.1   Alur Penelitian . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   14
+    3.2   Perancangan Perangkat Keras (Hardware Design) . . . . . . . . . . . . . . . .         15
+          3.2.1   Spesifikasi dan Alur Perangkat Utama . . . . . . . . . . . . . . . . . .      15
+          3.2.2   Perancangan Sistem Kamera Pan-Tilt . . . . . . . . . . . . . . . . . .        15
+    3.3   Perancangan Perangkat Lunak (Software Design) . . . . . . . . . . . . . . . .         15
+          3.3.1   Modul Ekstraksi Fitur Spasial (MediaPipe) . . . . . . . . . . . . . . .       16
+          3.3.2   Modul Pengenalan Gestur Dinamis (LSTM) . . . . . . . . . . . . . . .          16
+          3.3.3   Modul Pelacakan Presenter (Auto-Tracking) . . . . . . . . . . . . . .         16
+    3.4   Pengumpulan dan Pra-pemrosesan Data . . . . . . . . . . . . . . . . . . . . .         16
+          3.4.1   Pengumpulan Data . . . . . . . . . . . . . . . . . . . . . . . . . . . .      16
+          3.4.2   Pra-pemrosesan Data . . . . . . . . . . . . . . . . . . . . . . . . . . .     17
+    3.5   Implementasi dan Integrasi Sistem . . . . . . . . . . . . . . . . . . . . . . . .     17
+          3.5.1   Integrasi Kontrol Presentasi Nirkontak . . . . . . . . . . . . . . . . . .    17
+          3.5.2   Integrasi Pelacakan Kamera . . . . . . . . . . . . . . . . . . . . . . .      18
+    3.6   Skenario Pengujian dan Evaluasi . . . . . . . . . . . . . . . . . . . . . . . . .     18
+          3.6.1   Pengujian Model Machine Learning . . . . . . . . . . . . . . . . . . .        18
+          3.6.2   Pengujian Performa Sistem Terpadu . . . . . . . . . . . . . . . . . . .       18
+
+4   HASIL DAN PEMBAHASAN                                                                        19
+    4.1   Hasil Pengolahan Dataset . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    19
+          4.1.1   Akuisisi Dataset Gestur Tangan . . . . . . . . . . . . . . . . . . . . .      19
+          4.1.2   Pra-pemrosesan dan Feature Engineering . . . . . . . . . . . . . . . .        22
+          4.1.3   Distribusi dan Pembagian Dataset (Train, Validation, Test) . . . . . . .      24
+    4.2   Implementasi Sistem . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     26
+          4.2.1   Implementasi Perangkat Keras dan Mekanisme Pan-Tilt . . . . . . . .           27
+          4.2.2   Implementasi Ekstraksi Fitur Menggunakan MediaPipe . . . . . . . . .          29
+          4.2.3   Implementasi Model LSTM . . . . . . . . . . . . . . . . . . . . . . .         29
+          4.2.4   Implementasi Presenter Tracking dan Kendali Servo . . . . . . . . . .         30
+          4.2.5   Implementasi Komunikasi Nirkabel dan Kontrol Slide . . . . . . . . .          31
+    4.3   Hasil Pelatihan dan Evaluasi Model Gestur . . . . . . . . . . . . . . . . . . .       32
+          4.3.1   Hasil Pelatihan dan Validasi (Akurasi dan Loss) . . . . . . . . . . . . .     33
+          4.3.2   Hasil Pengujian dan Confusion Matrix . . . . . . . . . . . . . . . . . .      33
+          4.3.3   Analisis Kesalahan Klasifikasi Model . . . . . . . . . . . . . . . . . .      34
+    4.4   Evaluasi Performa Komputasi pada Raspberry Pi . . . . . . . . . . . . . . . .         35
+
+                                                                                                vii
+             4.4.1   Konversi Model ke TensorFlow Lite (TFLite) . . . . . . . . . . . . . .          35
+             4.4.2   Pengujian Kecepatan Inferensi dan Frame Rate (FPS) . . . . . . . . . .          36
+             4.4.3   Pengujian Beban Komputasi (Penggunaan CPU, RAM, dan Suhu) . . .                 36
+       4.5   Pengujian Modul Kontrol Slide Presentasi . . . . . . . . . . . . . . . . . . . .        37
+             4.5.1   Verifikasi Alur Eksekusi Gestur hingga Perintah Slide (Next/Previous) .         37
+             4.5.2   Pengujian Tingkat Keberhasilan dan Latensi Kontrol Slide . . . . . . .          37
+       4.6   Pengujian Modul Presenter Tracking dan Kamera Pan-Tilt . . . . . . . . . . .            38
+             4.6.1   Hasil Deteksi Bounding Box dan Centroid Presenter . . . . . . . . . .           38
+             4.6.2   Respons Motor Servo Pan-Tilt terhadap Pergerakan Presenter . . . . .            39
+             4.6.3   Analisis Kestabilan Mekanisme Auto-Tracking . . . . . . . . . . . . .           40
+       4.7   Pengujian Sistem Terintegrasi pada Skenario Kelas Hybrid . . . . . . . . . . .          40
+             4.7.1   Skenario Pengujian Terpadu (End-to-End) . . . . . . . . . . . . . . . .         40
+             4.7.2   Pengujian Variasi Jarak Presenter . . . . . . . . . . . . . . . . . . . .       41
+             4.7.3   Pengujian Variasi Sudut/Posisi Presenter . . . . . . . . . . . . . . . . .      41
+             4.7.4   Analisis Latensi dan Tingkat Keberhasilan Sistem Terpadu . . . . . . .          42
+       4.8   Pembahasan Komprehensif . . . . . . . . . . . . . . . . . . . . . . . . . . . .         42
+             4.8.1   Evaluasi Keseluruhan Kinerja Sistem pada Lingkungan Edge (Raspberry
+                     Pi) . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   42
+             4.8.2   Perbandingan Kinerja dengan Penelitian Terdahulu (State of the Art) . .         42
+             4.8.3   Analisis Kondisi Penggunaan dan Peluang Pengembangan . . . . . . .              42
+             4.8.4   Rangkuman Hasil Pengujian . . . . . . . . . . . . . . . . . . . . . . .         43
+
+5      PENUTUP                                                                                       44
+       5.1   Kesimpulan . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .      44
+       5.2   Saran . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     45
+
+DAFTAR PUSTAKA                                                                                       47
+
+BIOGRAFI PENULIS                                                                                     50
+
+
+
+
+viii
+                            DAFTAR GAMBAR
+
+
+2.1   Ilustrasi 21 titik hand landmarks pada MediaPipe Hands [18] . . . . . . . . . .        7
+2.2   Perbandingan RNN dan LSTM (sumber: [21]) . . . . . . . . . . . . . . . . . .           8
+2.3   Perangkat Raspberry Pi Model 4B [22] . . . . . . . . . . . . . . . . . . . . . .       9
+2.4   Strategi kontrol kamera PT [27] . . . . . . . . . . . . . . . . . . . . . . . . .     11
+
+3.1   Diagram Alir Penelitian . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   14
+3.2   Diagram Blok Sistem Perangkat Keras . . . . . . . . . . . . . . . . . . . . . .       15
+3.3   Diagram Blok Arsitektur Perangkat Lunak . . . . . . . . . . . . . . . . . . . .       16
+3.4   Arsitektur Implementasi Sistem Smart Hybrid Classroom . . . . . . . . . . . .         17
+
+4.1   Urutan Temporal Landmark Tangan pada Tiga Kelas Gestur . . . . . . . . . .            20
+4.2   Dokumentasi Pengambilan Data pada Berbagai Subjek, Jarak, Pencahayaan,
+      Sudut, dan Sisi Tangan . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    21
+4.3   Alur Pra-pemrosesan dan Feature Engineering . . . . . . . . . . . . . . . . . .       22
+4.4   Ringkasan Hasil Pra-pemrosesan, Pembagian Data, dan Augmentasi . . . . . .            23
+4.5   Distribusi Kelas pada Data Latih, Validasi, dan Uji . . . . . . . . . . . . . . .     25
+4.6   Arsitektur Sistem Kontrol Presentasi Berbasis Gestur Tangan . . . . . . . . . .       27
+4.7   Realisasi Perangkat Keras Sistem Kontrol Presentasi dari Berbagai Sudut . . .         28
+4.8   Alur Keputusan Gestur pada Runtime . . . . . . . . . . . . . . . . . . . . . .        30
+4.9   Tampilan Klien Desktop Sistem Kontrol Presentasi . . . . . . . . . . . . . . .        32
+4.10 Kurva Akurasi dan Loss pada Data Latih dan Validasi selama 28 Epoch . . . .            33
+4.11 Confusion Matrix Model LSTM pada Data Uji . . . . . . . . . . . . . . . . .            34
+4.12 Bukti Pengujian Performa Komputasi pada Raspberry Pi 4 . . . . . . . . . . .           37
+4.13 Hasil Deteksi Wajah Presenter dengan Bounding Box dan Centroid . . . . . . .           39
+4.14 Dokumentasi Pengujian Sistem Terpadu pada Skenario Kelas Hybrid . . . . . .            40
+
+
+
+
+                                                                                            ix
+                                   DAFTAR TABEL
+
+
+    2.1   Perbandingan penelitian terdahulu pada sistem gestur dan pelacakan presenter .        12
+
+    4.1   Definisi Kelas Gestur dan Pemetaan Aksi . . . . . . . . . . . . . . . . . . . .       19
+    4.2   Parameter Akuisisi Data . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     19
+    4.3   Jumlah Sampel Mentah per Kelas . . . . . . . . . . . . . . . . . . . . . . . .        20
+    4.4   Variasi Kondisi Akuisisi Data . . . . . . . . . . . . . . . . . . . . . . . . . . .   21
+    4.5   Komposisi Fitur pada Setiap Frame . . . . . . . . . . . . . . . . . . . . . . . .     24
+    4.6   Parameter Augmentasi Data Latih . . . . . . . . . . . . . . . . . . . . . . . .       24
+    4.7   Transformasi Dimensi dan Jumlah Data . . . . . . . . . . . . . . . . . . . . .        24
+    4.8   Distribusi Sampel per Kelas pada Setiap Subset Sebelum Augmentasi . . . . .           25
+    4.9   Jumlah Data Latih Sebelum dan Sesudah Augmentasi . . . . . . . . . . . . . .          25
+    4.10 Distribusi Kondisi Pengambilan pada Setiap Subset . . . . . . . . . . . . . . .        26
+    4.11 Spesifikasi Perangkat Keras . . . . . . . . . . . . . . . . . . . . . . . . . . . .    27
+    4.12 Parameter Operasional Mekanisme Pan–Tilt . . . . . . . . . . . . . . . . . . .         28
+    4.13 Arsitektur Model LSTM . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        29
+    4.14 Parameter Keputusan Gestur saat Runtime . . . . . . . . . . . . . . . . . . . .        30
+    4.15 Parameter Kendali Presenter dan Servo Pan–Tilt . . . . . . . . . . . . . . . . .       31
+    4.16 Konfigurasi Pelatihan Model LSTM . . . . . . . . . . . . . . . . . . . . . . .         32
+    4.17 Hasil Evaluasi Model pada Data Uji . . . . . . . . . . . . . . . . . . . . . . .       33
+    4.18 Confusion Matrix Data Uji (Baris: Kelas Sebenarnya; Kolom: Prediksi) . . . .           34
+    4.19 Metrik per Kelas pada Data Uji . . . . . . . . . . . . . . . . . . . . . . . . . .     34
+    4.20 Hasil konversi model ke TFLite . . . . . . . . . . . . . . . . . . . . . . . . .       35
+    4.21 Performa inferensi real-time di Raspberry Pi 4 . . . . . . . . . . . . . . . . . .     36
+    4.22 Beban komputasi Raspberry Pi 4 saat pipeline real-time . . . . . . . . . . . . .       36
+    4.23 Hasil Pengujian Kontrol Slide . . . . . . . . . . . . . . . . . . . . . . . . . .      38
+    4.24 Hasil Deteksi Presenter . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    38
+    4.25 Respons Servo terhadap Perubahan Posisi Presenter . . . . . . . . . . . . . . .        39
+    4.26 Hasil Pengukuran Kestabilan Auto-Tracking . . . . . . . . . . . . . . . . . . .        40
+    4.27 Hasil Pengujian Sistem pada Variasi Jarak Presenter . . . . . . . . . . . . . . .      41
+    4.28 Hasil Pengujian Sistem pada Variasi Posisi Presenter . . . . . . . . . . . . . .       41
+    4.29 Rangkuman Hasil Pengujian Sistem . . . . . . . . . . . . . . . . . . . . . . .         43
+
+x
+                                          BAB I
+                                 PENDAHULUAN
+
+1.1 Latar Belakang
+     Transformasi digital pasca-pandemi telah mendorong institusi pendidikan untuk terus
+mengadopsi model pembelajaran hybrid (hybrid learning), di mana aktivitas belajar mengajar
+dilakukan secara tatap muka dan daring secara bersamaan. Salah satu tantangan utama dalam hy-
+brid classroom adalah terbatasnya keterlibatan mahasiswa daring karena sudut pandang kamera
+yang statis. Penggunaan sistem kamera pelacak otomatis (auto-tracking camera) terbukti efektif
+dalam memecahkan masalah ini. Kamera dapat secara otomatis mengikuti wajah dan perger-
+akan pengajar (presenter), sehingga menciptakan transisi visual yang mulus dan membebaskan
+pengajar dari posisi yang kaku tanpa memerlukan operator tambahan [1].
+      Selain masalah visualisasi dinamis, fleksibilitas pengajar dalam menyampaikan materi juga
+menjadi aspek penting. Pada umumnya, pengajar menggunakan perangkat presenter clicker
+fisik untuk mengontrol slide presentasi. Namun, hal ini membatasi kebebasan gerakan tangan
+pengajar. Sebagai solusi, teknologi Hand Gesture-Based Human-Computer Interaction (HCI)
+menawarkan metode interaksi nirkontak (touchless) yang intuitif. Sistem pengenalan gestur
+tangan kini menjadi alternatif yang relevan untuk presentasi di ruang kelas modern karena tidak
+membutuhkan perangkat tambahan yang harus dipegang oleh pengajar [2].
+      Untuk membangun sistem pengenalan gestur yang handal namun ringan, diperlukan kom-
+binasi arsitektur jaringan saraf (neural network) yang efisien. Kerangka kerja MediaPipe dari
+Google telah menjadi standar utama dalam mengekstraksi titik koordinat (landmarks) anatomi
+manusia secara real-time karena keseimbangan performa dan efisiensi komputasinya [3]. Meski
+demikian, MediaPipe secara bawaan hanya menangkap fitur spasial statis. Untuk mengenali ges-
+tur dinamis (seperti gerakan menyapu tangan untuk next/previous slide), diperlukan pemrosesan
+urutan waktu (time-series). Arsitektur Long Short-Term Memory (LSTM) sangat unggul dalam
+mengklasifikasikan pola sekuensial dari pergerakan landmark tangan tersebut, memberikan
+tingkat akurasi yang tinggi dengan error minimal [4].
+     Penelitian terbaru membuktikan bahwa integrasi MediaPipe sebagai ekstraktor fitur spasial
+dan arsitektur berbasis LSTM sebagai ekstraktor fitur temporal mampu menghasilkan akurasi
+hingga di atas 96% dengan beban komputasi yang rendah, sehingga cocok untuk diimple-
+mentasikan pada perangkat edge computing [5]. Meskipun teknologi pengenalan gestur dan
+pelacakan telah berkembang, sebagian besar sistem saat ini belum terintegrasi secara menyeluruh
+dan cenderung memiliki beban komputasi yang tinggi. Selain itu, banyak penelitian masih
+berfokus pada satu aspek saja, yaitu pengenalan gestur atau pelacakan objek, sehingga belum
+menghasilkan solusi terpadu untuk kebutuhan smart hybrid classroom. Hal ini berdampak pada
+menurunnya kualitas interaksi pembelajaran, khususnya bagi mahasiswa yang mengikuti secara
+daring.
+     Berdasarkan celah tersebut, penelitian ini mengusulkan pengembangan sistem Smart Hybrid
+Classroom berbasis MediaPipe–LSTM pada Raspberry Pi yang mengintegrasikan pelacakan
+presenter dan interaksi gestur. Sistem ini dirancang untuk mendeteksi gestur tangan sebagai
+
+                                                                                             1
+kontrol navigasi, melacak pergerakan pengajar, serta mengarahkan kamera secara otomatis agar
+pengajar tetap berada di tengah bingkai. Solusi ini diharapkan mampu menciptakan pengalaman
+kelas hybrid yang lebih cerdas, interaktif, dan efisien tanpa memerlukan perangkat keras yang
+mahal.
+
+1.2 Rumusan Masalah
+     Berdasarkan latar belakang di atas, rumusan masalah yang dapat dirumuskan sebagai
+berikut:
+    1. Bagaimana merancang dan mengimplementasikan sistem Smart Hybrid Classroom yang
+       dapat mendeteksi gesture tangan (next/prev slide) secara real-time menggunakan kerangka
+       kerja MediaPipe dan model LSTM pada Raspberry Pi?
+    2. Bagaimana mengintegrasikan hasil deteksi gesture untuk mengontrol slide presentasi
+       (misalnya PowerPoint atau aplikasi presentasi lain) secara kontak-less?
+    3. Bagaimana mengembangkan modul pelacakan presenter berbasis MediaPipe sehingga
+       kamera pan-tilt servo dapat mengikuti posisi dan pergerakan presenter secara otomatis?
+    4. Bagaimana mengevaluasi kinerja sistem dalam hal akurasi deteksi gesture, respons sistem
+       terhadap perintah, serta kestabilan pelacakan presenter dan kamera pan-tilt pada skenario
+       kelas hybrid?
+
+1.3 Tujuan
+     Berdasarkan rumusan masalah yang telah ditetapkan, tujuan dari penelitian ini adalah:
+    1. Merancang dan mengimplementasikan sistem Smart Hybrid Classroom berbasis
+       MediaPipe–LSTM pada Raspberry Pi untuk deteksi gesture tangan (next/prev slide) dalam
+       lingkungan kelas hybrid.
+    2. Mengintegrasikan modul pengenalan gesture dengan aplikasi presentasi sehingga presenter
+       dapat mengontrol slide tanpa menyentuh perangkat input fisik.
+    3. Mengembangkan modul pelacakan presenter menggunakan MediaPipe dan menghubungkan-
+       nya dengan mekanisme kamera pan-tilt servo untuk mengikuti gerakan presenter secara
+       otomatis.
+    4. Mengevaluasi kinerja sistem melalui pengujian akurasi, latensi, dan kestabilan dalam
+       skenario simulasi kelas hybrid.
+
+1.4 Batasan Masalah
+     Batasan masalah yang ditetapkan agar penelitian tetap fokus dan terkelola adalah sebagai
+berikut:
+    1. Penelitian hanya mengenali gesture tangan terbatas untuk perintah “next slide” dan “previ-
+       ous slide”, serta tidak mengembangkan untuk semua kemungkinan gerakan tangan.
+    2. Sistem menggunakan satu perangkat Raspberry Pi (misalnya Raspberry Pi 4B) dan satu
+       kamera standar (USB webcam) sebagai sumber video utama.
+    3. Pelacakan presenter hanya menggunakan bounding box atau pose manusia berbasis Medi-
+       aPipe, tanpa integrasi sensor eksternal selain kamera.
+    4. Kamera pan-tilt servo dikendalikan secara sederhana menggunakan PWM pada dua ser-
+       vomekanisme (pan dan tilt), tanpa menggunakan kamera PTZ profesional bawaan industri.
+    5. Pengujian dilakukan pada kondisi pencahayaan ruang kelas yang relatif stabil, sehingga
+
+2
+    pengaruh cahaya sangat rendah atau ekstrem tidak menjadi fokus utama penelitian.
+
+1.5 Manfaat
+   Hasil penelitian ini diharapkan memberikan manfaat sebagai berikut:
+  1. Menambah wawasan dan pengetahuan di bidang Human-Computer Interaction (HCI) serta
+     pengembangan smart classroom yang memanfaatkan gesture dan pelacakan objek.
+  2. Memberikan referensi untuk penelitian selanjutnya, terutama yang membahas pengenalan
+     gesture dengan MediaPipe dan LSTM di perangkat dengan resource terbatas seperti
+     Raspberry Pi.
+  3. Membantu meningkatkan interaktivitas dan kenyamanan saat mengajar di kelas hybrid,
+     misalnya dengan kontrol slide tanpa sentuhan dan kamera yang bisa otomatis mengikuti
+     pergerakan presenter.
+  4. Menawarkan solusi smart classroom yang lebih terjangkau, sehingga bisa diterapkan di
+     berbagai institusi pendidikan.
+
+
+
+
+                                                                                       3
+[Halaman ini sengaja dikosongkan]
+                                          BAB II
+                              TINJAUAN PUSTAKA
+
+2.1 Smart Hybrid Classroom
+      Transformasi digital pasca pandemi COVID-19 telah mendorong perubahan signifikan
+dalam sistem pendidikan melalui adopsi pembelajaran hybrid, yaitu model yang menggabungkan
+kegiatan tatap muka dan pembelajaran daring secara simultan sehingga memberikan fleksibilitas
+serta meningkatkan efektivitas proses belajar mengajar dengan dukungan teknologi digital
+[6]. Meskipun demikian, implementasi smart hybrid classroom masih menghadapi berbagai
+tantangan, terutama dalam aspek interaktivitas, seperti keterbatasan sudut pandang kamera
+statis yang tidak mampu menangkap aktivitas pengajar secara optimal serta ketergantungan
+pada perangkat fisik seperti presenter clicker yang dapat menghambat mobilitas dan interaksi
+alami selama pembelajaran. Selain itu, perbedaan pengalaman antara peserta luring dan daring
+juga menjadi kendala, sehingga diperlukan sistem smart classroom yang mampu meningkatkan
+interaktivitas secara otomatis dan adaptif [7].
+     Literatur mutakhir memandang smart classroom sebagai ekosistem yang mengintegrasikan
+perangkat, jaringan, dan layanan pembelajaran, bukan sekadar ruang yang dilengkapi perangkat
+digital. Meta-analisis terhadap 48 studi empiris melaporkan bahwa dampak smart classroom
+terhadap hasil belajar dipengaruhi oleh tahap pembelajaran, jenis pengetahuan, durasi pengajaran,
+skala kelas, dan kondisi perangkat; penyalahgunaan teknologi dan perangkat juga perlu dihindari
+[8]. Kajian lain menyoroti perubahan ekosistem pembelajaran serta peluang dan tantangan
+penggunaan AI di kelas [9], [10].
+     Penelitian ini membatasi fokus pada dukungan operasional bagi pengajar, yaitu navigasi
+slide tanpa sentuhan dan pengaturan arah kamera. Sistem ini tidak mengukur keterlibatan
+maupun capaian belajar mahasiswa. Pembedaan tersebut penting karena pengukuran keterlibatan
+peserta didik merupakan ranah penelitian tersendiri dengan definisi, data, dan metode evaluasi
+yang berbeda [11].
+
+2.2 Human-Computer Interaction (HCI) Berbasis Gestur
+     Human-Computer Interaction (HCI) berbasis gestur merupakan metode interaksi yang me-
+manfaatkan gerakan tangan sebagai input tanpa perangkat konvensional. Pada smart hybrid class-
+room, pendekatan ini memungkinkan pengajar mengontrol presentasi secara touchless, seperti
+berpindah slide tanpa mouse atau clicker. Kamera berfungsi sebagai sensor yang menangkap
+gerakan tangan secara real-time, kemudian sistem mengekstraksi fitur untuk diterjemahkan
+menjadi perintah. Penggunaan hand landmarks dari MediaPipe membuat proses lebih terstruktur
+dan efisien dibanding citra mentah [12].
+      Sistem pengenalan gestur bekerja dengan memetakan gerakan tangan menjadi aksi tertentu
+melalui beberapa tahapan, yaitu pengambilan video, pelacakan tangan, ekstraksi fitur, dan
+klasifikasi gestur. Untuk gestur dinamis seperti swipe, model Long Short-Term Memory (LSTM)
+digunakan karena mampu memahami pola temporal dari urutan gerakan. Hal ini membuat
+
+
+                                                                                               5
+sistem lebih akurat dan robust terhadap variasi kecepatan gerakan tangan [12], [13]. Kombinasi
+MediaPipe dan LSTM mendukung interaksi yang natural dan responsif, terutama pada perangkat
+edge seperti Raspberry Pi.
+     Gestur dapat dibedakan menjadi gestur statis, yang dikenali dari satu postur tangan, dan
+gestur dinamis, yang maknanya ditentukan oleh perubahan pose atau posisi selama beberapa
+frame. Pendekatan berbasis kamera tidak memerlukan sensor yang dikenakan, tetapi kinerjanya
+dapat dipengaruhi oleh oklusi, perubahan pencahayaan, latar, dan kecepatan gerakan. Oleh
+sebab itu, sistem perlu memilih kelas perintah yang mudah dibedakan, menyediakan kelas
+bukan-perintah, dan menguji variasi kondisi penggunaan sebelum dipakai sebagai antarmuka
+kendali [14]–[17].
+
+2.3 MediaPipe Framework
+      MediaPipe merupakan framework dari Google yang dirancang untuk pemrosesan multi-
+modal (misalnya video) secara efisien dan real-time melalui konsep pipeline/graph, di mana
+proses dibangun sebagai graph berisi node komputasi (calculator) yang saling terhubung se-
+hingga tahapan seperti input kamera, deteksi tangan, pelacakan, hingga keluaran koordinat dapat
+berjalan terstruktur dan mendukung streaming. Pada ekstraksi koordinat anatomi, MediaPipe
+menyediakan solusi siap pakai seperti MediaPipe Hands yang melakukan hand landmarks de-
+tection dengan menghasilkan 21 titik koordinat tangan (wrist dan ruas-ruas jari: thumb, index,
+middle, ring, pinky) sebagai representasi spasial yang ringkas namun informatif untuk fitur
+pendeteksian/pengenalan gestur, dengan output koordinat x dan y yang ternormalisasi terhadap
+ukuran gambar serta z sebagai kedalaman relatif sehingga dapat langsung digunakan sebagai
+fitur spasial untuk pemodelan gestur (misalnya diklasifikasikan lebih lanjut menggunakan LSTM
+pada tahap berikutnya) [18].
+      Representasi landmark mengurangi kebutuhan model klasifikasi untuk memproses seluruh
+piksel citra, tetapi tidak menghilangkan ketergantungan pada mutu deteksi tangan. Koordinat
+dapat menjadi tidak stabil ketika tangan tertutup objek, keluar dari bidang pandang, atau bergerak
+terlalu cepat. Selain itu, satu frame hanya menggambarkan pose pada satu waktu sehingga belum
+cukup untuk menyimpulkan arah gerakan. Karena itu, fitur dari beberapa frame perlu disusun
+sebagai sekuens untuk klasifikasi gestur dinamis [15], [16].
+
+
+
+
+6
+          Gambar 2.1: Ilustrasi 21 titik hand landmarks pada MediaPipe Hands [18]
+
+
+2.4 Representasi dan Pra-pemrosesan Data Gestur
+      Pada pengenalan gestur dinamis, video dipandang sebagai urutan fitur spasial. Jika ekstraksi
+fitur menghasilkan vektor xt untuk setiap frame ke-t, satu sampel gestur dapat dituliskan sebagai
+matriks sekuens berikut:                       T 
+                                               x1 
+                                                 T 
+                                                   x2 
+                                      X =  ..  ∈ RT ×D ,                           (2.1)
+                                                   . 
+                                                     T 
+                                                      xT
+di mana T adalah jumlah frame dan D adalah jumlah fitur pada setiap frame. Representasi ini
+mempertahankan urutan waktu, sehingga model dapat membedakan dua gestur yang memiliki
+pose serupa tetapi lintasan gerak berbeda [15], [16].
+     Pra-pemrosesan dilakukan untuk mengurangi variasi yang tidak berkaitan dengan kelas
+gestur, seperti pergeseran posisi tangan dan perbedaan ukuran tangan di dalam citra. Koordinat
+dapat dibuat relatif terhadap titik acuan tangan dan diskalakan sebelum disusun sebagai sekuens.
+Informasi tambahan seperti sisi tangan dapat dipertahankan sebagai fitur tersendiri apabila
+transformasi koordinat menghilangkan perbedaan tersebut. Pilihan transformasi perlu menjaga
+arah serta urutan gerak yang menjadi pembeda kelas [3], [12], [13].
+
+2.5 Recurrent Neural Network dan Long Short-Term Memory (LSTM)
+     Gestur dinamis tidak dapat direpresentasikan oleh satu gambar karena bergantung pada
+perubahan gerakan dari waktu ke waktu. Oleh karena itu, data diproses sebagai sekuens (time-
+series), seperti urutan koordinat landmark tangan. RNN digunakan untuk data berurutan, namun
+memiliki kelemahan vanishing gradient. LSTM mengatasi hal ini dengan mekanisme gate
+sehingga lebih stabil dalam mempelajari pola temporal dan memberikan performa yang lebih
+baik [19].
+
+                                                                                                7
+      Dalam sistem berbasis hand landmarks, LSTM mempelajari pola pergerakan titik tangan
+antar frame. Integrasi MediaPipe-LSTM membuat sistem lebih efisien karena menggunakan fitur
+terstruktur (landmark) dan lebih robust dalam membedakan gestur seperti swipe kiri dan kanan.
+Pendekatan ini terbukti efektif dan mendukung implementasi real-time [19], [20].
+     LSTM menyimpan informasi sekuensial melalui cell state dan tiga gerbang ( forget, input,
+dan output). Pada waktu t, gerbang forget menentukan informasi lama yang dipertahankan,
+gerbang input mengatur informasi baru yang ditambahkan, dan gerbang output menentukan
+informasi yang diteruskan sebagai keluaran tersembunyi. Secara ringkas, mekanisme tersebut
+dapat dituliskan sebagai berikut:
+                                                 
+                     ft = σ W f [ht−1 , xt ] + b f ,    it = σ(Wi [ht−1 , xt ] + bi ) ,
+                    ect = tanh(Wc [ht−1 , xt ] + bc ) , ct = ft ⊙ ct−1 + it ⊙ e ct ,    (2.2)
+                     ot = σ(Wo [ht−1 , xt ] + bo ) ,    ht = ot ⊙ tanh(ct ).
+
+Pada persamaan tersebut, xt adalah fitur masukan pada waktu t, ht adalah keluaran tersembunyi,
+ct adalah memori sel, W dan b masing-masing menyatakan bobot dan bias, sedangkan ⊙ adalah
+perkalian elemen demi elemen. Untuk klasifikasi gestur, representasi sekuensial tersebut digu-
+nakan untuk memperkirakan kelas gerakan berdasarkan urutan fitur, bukan hanya pose tangan
+pada satu frame [12]–[14], [16].
+
+
+
+
+                 Gambar 2.2: Perbandingan RNN dan LSTM (sumber: [21])
+
+
+
+2.6 Evaluasi Pengenalan Gestur
+     Akurasi menyatakan proporsi prediksi yang sesuai dengan label sebenarnya, sedangkan
+confusion matrix merinci prediksi benar dan salah pada setiap pasangan kelas. Untuk kelas ke-i,
+presisi mengukur proporsi prediksi kelas i yang benar, sementara recall mengukur proporsi data
+kelas i yang berhasil dikenali. Kedua metrik ini membantu menilai risiko perintah navigasi yang
+terlewat maupun terpicu secara keliru.
+                           P
+                             i C ii                    Cii                    Cii
+            Accuracy = P P            , Precisioni = P         ,  Recalli = P        ,     (2.3)
+                           i   j Ci j                   j C ji                j Ci j
+
+
+8
+di mana Ci j adalah jumlah sampel berlabel aktual i yang diprediksi sebagai kelas j. Selain
+kualitas klasifikasi, waktu respons dari pengambilan frame hingga keluarnya perintah perlu
+diukur untuk memastikan sistem dapat digunakan secara interaktif. Evaluasi pada data uji harus
+dilakukan terpisah dari proses pelatihan dan pemilihan model agar hasilnya menggambarkan
+kinerja generalisasi [4], [13], [16].
+
+2.7 Raspberry Pi dan Edge Computing
+    Raspberry Pi merupakan single-board computer yang digunakan sebagai perangkat edge
+computing, yaitu memproses data langsung di dekat sumber (kamera) tanpa bergantung pada
+cloud. Pada penelitian ini, Raspberry Pi berperan dalam akuisisi video, ekstraksi fitur, dan
+menjalankan model machine learning ringan secara mandiri, sehingga sistem tetap berjalan
+meskipun koneksi tidak stabil.
+     Pemilihannya didasarkan pada ukuran ringkas, konsumsi daya rendah, biaya terjangkau,
+serta dukungan ekosistem yang luas. Dengan pendekatan ini, sistem dapat bekerja real-time
+dengan latensi rendah dan menjaga privasi karena data diproses secara lokal [22].
+     Pemrosesan di sisi perangkat (edge computing) dapat mengurangi kebutuhan mengirim
+video mentah ke layanan cloud dan ketergantungan sistem pada koneksi internet. Namun, hal itu
+tidak otomatis menjamin latensi lebih rendah: beban komputasi, kapasitas memori, resolusi video,
+dan efisiensi model tetap perlu diuji pada perangkat sasaran. Rancangan smart classroom berbasis
+komputasi awan–edge memperlihatkan bahwa pembagian beban antara perangkat dan layanan
+jaringan merupakan keputusan arsitektural penting [23]; tinjauan edge AI juga mengidentifikasi
+batas sumber daya dan kebutuhan optimasi sebagai tantangan penerapan model AI di perangkat
+edge [24].
+
+
+
+
+                     Gambar 2.3: Perangkat Raspberry Pi Model 4B [22]
+
+
+2.8 Komunikasi Nirkabel dan Kendali Slide
+     Setelah model mengklasifikasikan gestur, keluaran kelas diterjemahkan menjadi perintah
+diskret, misalnya NEXT atau PREV, lalu dikirimkan ke perangkat yang menjalankan aplikasi
+presentasi. Pemisahan antara perangkat pemroses visi dan perangkat presentasi memungkinkan
+kamera dan model ditempatkan dekat sumber video, sementara navigasi slide tetap dijalankan
+
+                                                                                              9
+pada komputer presenter. Penelitian kendali slide berbasis gestur menunjukkan penerapan alur
+pengenalan gestur hingga aksi navigasi pada aplikasi presentasi [2].
+    Pada sistem dengan pemrosesan visi dan aplikasi presentasi yang berjalan pada perangkat
+berbeda, komunikasi jaringan perlu membawa data hasil pengolahan ke perangkat penerima.
+Dalam penelitian ini, data yang dikirim mencakup video dan hasil klasifikasi gestur. Karena TCP
+menyajikan data sebagai aliran byte yang berurutan, aplikasi perlu menentukan pembingkaian
+pesan agar penerima dapat mengetahui batas dan jenis setiap data.
+
+2.8.1 TCP sebagai Protokol Komunikasi
+     Transmission Control Protocol (TCP) merupakan protokol transport berorientasi koneksi
+yang menyediakan pengiriman data secara andal dan berurutan. TCP mengelola pengiriman
+ulang ketika segmen data hilang, tetapi tidak mempertahankan batas pesan aplikasi: data yang
+dikirim dalam satu operasi dapat diterima melalui beberapa kali pembacaan, atau beberapa data
+dapat terbaca bersamaan. Oleh karena itu, aplikasi yang menggunakan TCP perlu menyediakan
+mekanisme pembingkaian pesan, misalnya dengan menyertakan informasi panjang payload pada
+header [25].
+
+2.8.2 Socket dan Pembingkaian Pesan
+     Socket menjadi antarmuka yang digunakan aplikasi untuk mengirim dan menerima data
+melalui jaringan. Pada Python, modul socket menyediakan akses ke komunikasi jaringan
+menggunakan TCP maupun protokol lain [26]. Dalam rancangan sistem ini, Raspberry Pi
+berperan sebagai sender dan laptop sebagai receiver pada jaringan lokal. Header pesan memuat
+tipe data dan ukuran payload sehingga penerima dapat membedakan data video dari hasil
+klasifikasi gestur berformat JSON dan membaca setiap payload secara utuh.
+     Setelah diterima, data video ditampilkan menggunakan OpenCV, sedangkan pesan JSON
+diperiksa berdasarkan nomor urut kejadian (seq) sebelum gestur next atau prev diterjemahkan
+menjadi aksi navigasi slide. Jika koneksi terputus, mekanisme penyambungan ulang dapat
+digunakan untuk membangun kembali komunikasi antara kedua perangkat.
+
+2.9 Sistem Pelacakan Presenter
+      Sistem pelacakan presenter (presenter/lecturer tracking) adalah mekanisme yang mende-
+teksi posisi pengajar dan menjaga kamera tetap fokus pada presenter saat bergerak di kelas. Pada
+hybrid classroom, fitur ini penting agar peserta daring selalu mendapatkan tampilan presenter
+yang stabil dan tidak sering keluar frame, sekaligus mengurangi kebutuhan operator kamera
+manual [27].
+     Metode tracking umumnya memakai face tracking (melacak wajah) atau body tracking/pose
+(melacak titik tubuh seperti kepala/torso agar lebih robust saat wajah tidak selalu terlihat). Hasil
+deteksi menghasilkan koordinat target (x, y) pada frame, lalu sistem memberi koreksi ke kamera;
+pada implementasi fisik, koreksi ini dapat menggerakkan servo pan–tilt (pan kiri-kanan dan tilt
+atas-bawah) supaya presenter tetap berada di tengah tampilan [27].
+     Pada konteks dukungan pembelajaran, kamera PTZ juga digunakan bersama deteksi berbasis
+deep learning untuk mengenali dan melacak peserta yang mengangkat tangan. Skenario tersebut
+berbeda dari pelacakan presenter, tetapi memperlihatkan penerapan kamera bergerak untuk
+mendukung kegiatan kelas [28].
+
+
+10
+     Secara konseptual, pengendali kamera membandingkan titik tengah citra (xc , yc ) dengan titik
+target presenter (x p , y p ). Selisih e x = x p − xc dan ey = y p −yc menjadi masukan untuk menentukan
+arah koreksi sumbu pan dan tilt. Zona toleransi di sekitar titik tengah dapat digunakan agar
+kamera tidak terus bergerak akibat perubahan deteksi yang kecil. Pada implementasi nyata, batas
+sudut servo, laju gerak, keterlambatan deteksi, dan kestabilan koordinat perlu dipertimbangkan
+supaya kamera tidak berosilasi atau kehilangan target.
+
+
+
+
+                            Gambar 2.4: Strategi kontrol kamera PT [27]
+
+
+
+2.10 Mekanisme Pan-Tilt dan Kendali Servo
+      Mekanisme pan–tilt mengatur arah kamera pada dua sumbu: pan untuk gerak horizontal
+dan tilt untuk gerak vertikal. Posisi target dari modul pelacakan dibandingkan dengan titik tengah
+citra (xc , yc ). Selisih e x = x p − xc dan ey = y p − yc , dengan (x p , y p ) sebagai koordinat presenter,
+digunakan untuk menentukan arah koreksi kedua sumbu.
+      Servo umumnya dikendalikan menggunakan sinyal Pulse Width Modulation (PWM). Lebar
+pulsa kendali menentukan posisi sudut yang dituju, sedangkan frekuensi pembaruan dan batas
+mekanis servo membatasi kecepatan serta rentang geraknya. Zona toleransi di sekitar titik tengah
+citra dapat mencegah gerakan kecil akibat fluktuasi deteksi memicu perubahan posisi terus-
+menerus. Pada sistem tertutup, kestabilan bergantung pada ketepatan deteksi, jeda pemrosesan,
+dan besar koreksi yang diberikan kepada aktuator [27], [28].
+
+2.11 State of the Art
+
+                                                                                                         11
+     Tabel 2.1 merangkum perbandingan penelitian terdahulu yang paling relevan dengan topik
+tugas akhir ini.
+
+     Tabel 2.1: Perbandingan penelitian terdahulu pada sistem gestur dan pelacakan presenter
+Judul                         Penulis & Tahun Metode               Akurasi    Keterbatasan
+Gesture-Based Control of      M. Vidya, S.      MediaPipe +        > 93%      Tanpa kontrol
+Presentation Slides using     Vineela, A. S.    OpenCV                        kamera servo
+OpenCV [2]                    Reddy, dan P.
+                              Sathish (2023)
+Auto-Tracking Camera Sys- D. I. Sutanto,        FaceBoxes +       Real-time   Belum diuji pada
+tem for Remote Learning     H. Ham, Verine,     CNN + Servo                   kondisi kompleks
+Using Face Detection and    dan M. V. Salim
+Hand Gesture Recognition    (2021)
+Based on Convolutional Neu-
+ral Network [1]
+Vision-based Gesture-         A. P. R., A. R. N., MediaPipe +      80–85%     Akurasi rendah,
+Controlled Servo Motor        A. V., D. S., G. R. PWM Servo                   sensitif cahaya
+Positioning on Raspberry      Malik, dan J. K.
+Pi using MediaPipe and        R. (2026)
+OpenCV [29]
+MP-GestLSTM: Real-time        T. S. Varshini    MediaPipe +        > 96%      Belum ada inte-
+Gesture Detection using       dan P. Rukmani    LSTM                          grasi tracking
+MediaPipe and LSTM [4]        (2025)
+
+
+
+
+12
+[Halaman ini sengaja dikosongkan]
+                                          BAB III
+                                   METODOLOGI
+
+3.1 Alur Penelitian
+      Penelitian ini dilakukan melalui beberapa tahapan sistematis untuk memastikan seluruh
+tujuan penelitian dapat tercapai. Secara garis besar, alur tahapan penyelesaian masalah diilus-
+trasikan melalui diagram alir (flowchart) pada Gambar 3.1.
+
+
+
+
+                              Gambar 3.1: Diagram Alir Penelitian
+
+
+    Berdasarkan Gambar 3.1, tahapan-tahapan yang dilakukan dalam penelitian ini adalah
+sebagai berikut:
+     1. Studi Literatur: Mengkaji jurnal dan referensi ilmiah terkait smart hybrid classroom,
+        ekstraksi fitur spasial dengan MediaPipe, pemrosesan data sekuensial dengan Long Short-
+        Term Memory (LSTM), serta penggunaan Raspberry Pi.
+     2. Pengumpulan Data: Melakukan perekaman dataset gestur tangan dinamis (seperti ger-
+        akan next/previous slide) berupa data time-series untuk kebutuhan pelatihan model LSTM.
+     3. Perancangan Sistem: Merancang perangkat keras (Raspberry Pi dan mekanisme servo
+        pan-tilt) serta perangkat lunak (arsitektur MediaPipe-LSTM untuk pengenalan gestur dan
+        algoritma pelacakan presenter).
+     4. Implementasi Sistem: Menanamkan (deployment) model yang telah dilatih ke dalam
+        Raspberry Pi, serta mengintegrasikan fungsi kontrol presentasi nirkontak dan penggerak
+        aktuator kamera.
+     5. Pengujian dan Evaluasi: Menguji tingkat akurasi deteksi gestur, waktu respons (latensi)
+        sistem, serta keandalan pelacakan kamera pada simulasi lingkungan kelas hybrid.
+     6. Kesimpulan dan Pembuatan Laporan: Menganalisis hasil evaluasi untuk memastikan
+        sistem menjawab rumusan masalah yang ditetapkan, dilanjutkan dengan penyusunan
+        laporan akhir.
+
+3.2 Perancangan Perangkat Keras (Hardware Design)
+
+14
+    Perancangan perangkat keras bertujuan membangun infrastruktur fisik untuk sistem pela-
+cakan otomatis dan pengenalan gestur. Arsitektur perangkat keras secara keseluruhan ditunjukkan
+pada diagram blok di Gambar 3.2.
+
+
+
+
+                     Gambar 3.2: Diagram Blok Sistem Perangkat Keras
+
+
+3.2.1 Spesifikasi dan Alur Perangkat Utama
+     Alur kerja perangkat keras terbagi menjadi tiga blok utama, yaitu:
+   1. Blok Input: Webcam USB Logitech C310 menangkap video (hingga 1280 × 720 piksel,
+      25 fps, format MJPG) dan mengirimkannya ke Raspberry Pi melalui USB.
+   2. Blok Pemrosesan: Raspberry Pi 4 Model B dengan RAM 8 GB memproses video web-
+      cam. MediaPipe Hands menghasilkan fitur landmark tangan, MediaPipe Face Detection
+      memperoleh posisi wajah presenter, dan model LSTM hasil konversi TensorFlow Lite
+      mengklasifikasikan sekuens gestur. Koordinat wajah digunakan oleh pengendali PD untuk
+      mengatur servo pan–tilt.
+   3. Blok Output: Raspberry Pi mengirim video dan hasil klasifikasi gestur ke laptop melalui
+      soket TCP pada jaringan lokal. Laptop menampilkan video menggunakan OpenCV dan
+      menerjemahkan gestur next/prev menjadi tombol panah melalui PyAutoGUI. Koneksi
+      dilengkapi mekanisme penyambungan ulang otomatis. Secara terpisah, modul PCA9685
+      yang terhubung via I2 C (SDA/SCL) mengendalikan servo pan–tilt berdasarkan keluaran
+      pengendali PD, sedangkan tampilan laptop dapat diteruskan ke proyektor melalui HDMI.
+
+3.2.2 Perancangan Sistem Kamera Pan-Tilt
+     Dudukan kamera digerakkan oleh dua servo metal gear pada sumbu pan (horizontal) dan tilt
+(vertikal). Sinyal PWM untuk kedua servo dihasilkan oleh modul PCA9685, yaitu pengendali
+PWM 16 kanal berbasis I2 C yang terhubung ke Raspberry Pi melalui jalur SDA dan SCL.
+Frekuensi PWM diatur 50 Hz sesuai kebutuhan servo standar. Rentang sudut operasionalnya
+0–180◦ untuk pan dan 10–170◦ untuk tilt; batas laju kendali masing-masing 55◦ /s dan 45◦ /s.
+    Untuk pelacakan presenter, jarak operasi ditetapkan kurang dari dua meter sesuai konfigurasi
+Face Detection model 0. Posisi kamera diatur agar wajah presenter dan tangan tetap terlihat
+dalam bingkai selama gestur dilakukan.
+
+3.3 Perancangan Perangkat Lunak (Software Design)
+    Perancangan perangkat lunak mencakup arsitektur program untuk mengolah frame video
+menjadi keputusan sistem. Alur pemrosesan perangkat lunak secara keseluruhan diilustrasikan
+melalui diagram blok pada Gambar 3.3.
+
+                                                                                             15
+                    Gambar 3.3: Diagram Blok Arsitektur Perangkat Lunak
+
+
+     Berdasarkan diagram tersebut, arsitektur perangkat lunak dibagi menjadi tiga modul pem-
+rosesan utama:
+
+3.3.1 Modul Ekstraksi Fitur Spasial (MediaPipe)
+      Untuk pengenalan gestur, MediaPipe Hands dijalankan pada mode video dengan maksimum
+satu tangan, kompleksitas model 0, resolusi masukan 640 × 360 piksel, ambang deteksi 0,7, dan
+ambang pelacakan 0,5. Citra dibalik horizontal seperti tampilan cermin; keluaran mencakup
+21 landmark, koordinat (x, y, z), dan handedness. Secara paralel, wajah presenter dideteksi
+dengan MediaPipe Face Detection model 0 pada resolusi inferensi 320 × 240 piksel dan ambang
+keyakinan 0,60.
+
+3.3.2 Modul Pengenalan Gestur Dinamis (LSTM)
+      Masukan model adalah jendela sekuens 30 frame dengan 67 fitur per frame, yaitu bentuk
+(30, 67). Arsitektur terdiri atas dua lapisan LSTM (64 dan 32 unit), Dense 32 unit, dan keluaran
+tiga kelas: next, prev, serta still. Model diekspor ke TensorFlow Lite agar inferensi dapat
+dijalankan pada Raspberry Pi menggunakan runtime yang kompatibel dengan TFLite.
+
+3.3.3 Modul Pelacakan Presenter (Auto-Tracking)
+      Pelacakan presenter menggunakan MediaPipe Face Detection untuk memperoleh bounding
+box wajah, bukan deteksi pose tubuh. Titik pusat kotak dibandingkan dengan pusat citra 640 ×
+480 piksel, lalu dihaluskan dengan filter One Euro ( fc = 1,3 Hz, β = 0,10, dc = 1,0 Hz) dan rata-
+rata bergerak lima titik. Filter direset jika wajah tidak terdeteksi lebih dari 10 frame. Pengendali
+PD memakai K p /Kd = 0,018/0,0045 untuk pan dan 0,016/0,0040 untuk tilt; deadband 40 piksel,
+zona mati 22 piksel, dan penghalusan sudut 0,10 membatasi koreksi kecil. Laju gerak dibatasi
+hingga 55◦ /s pada pan dan 45◦ /s pada tilt.
+
+3.4 Pengumpulan dan Pra-pemrosesan Data
+    Tahap ini bertujuan untuk menyiapkan dataset yang valid dan terstandarisasi sebelum
+digunakan dalam pelatihan model machine learning.
+
+3.4.1 Pengumpulan Data
+     Data gestur direkam dengan perangkat lunak akuisisi menggunakan webcam, lalu Medi-
+aPipe Hands mengekstraksi 21 landmark pada setiap frame. Sampel disusun menjadi sekuens 30
+frame dengan tiga koordinat (x, y, z) per landmark, sehingga data mentah berbentuk (30, 63) dan
+
+16
+disimpan sebagai berkas .npy bertipe float32. Kelas yang direkam adalah next, prev, dan still.
+
+3.4.2 Pra-pemrosesan Data
+      Pra-pemrosesan menyaring berkas yang tidak berbentuk (30, 63) atau mengandung nilai
+tidak valid. Frame tanpa tangan diimputasi dari frame valid terdekat; tanda koordinat x tangan
+kiri dibalik, landmark dipusatkan pada wrist, lalu diskalakan terhadap jarak wrist–landmark 9.
+Fitur handedness dan lintasan wrist ditambahkan sehingga masukan berbentuk (30, 67). Dataset
+dibagi secara berstrata dengan rasio 70:15:15 dan seed 42 sebelum augmentasi; hanya data latih
+yang diperluas dengan jitter Gaussian dan penskalaan acak.
+
+3.5 Implementasi dan Integrasi Sistem
+     Tahap ini merupakan proses penggabungan seluruh modul perangkat keras dan perangkat lu-
+nak agar sistem dapat beroperasi secara utuh dan real-time di lingkungan ruang kelas. Gambaran
+menyeluruh mengenai arsitektur implementasi sistem ditunjukkan pada Gambar 3.4.
+
+
+
+
+            Gambar 3.4: Arsitektur Implementasi Sistem Smart Hybrid Classroom
+
+
+     Berdasarkan Gambar 3.4, sistem terdiri atas dua sisi utama yang saling terhubung melalui
+jaringan lokal. Sisi Raspberry Pi berperan sebagai unit pemrosesan utama yang menjalankan
+pipeline deteksi gestur berbasis MediaPipe–LSTM sekaligus mengendalikan mekanisme servo
+pan-tilt untuk pelacakan presenter. Sisi laptop berfungsi sebagai receiver yang menerima data
+video dan hasil klasifikasi gestur, kemudian menerjemahkannya menjadi perintah navigasi slide
+secara nirkontak.
+
+3.5.1 Integrasi Kontrol Presentasi Nirkontak
+     Komunikasi nirkabel menggunakan protokol TCP melalui library socket pada Python dan
+jaringan lokal. Raspberry Pi bertindak sebagai sender, sedangkan laptop sebagai receiver. Data
+yang dikirim terdiri atas video dan hasil klasifikasi gestur dalam format JSON. Setiap pesan
+dilengkapi header yang memuat tipe dan ukuran data sehingga penerima dapat membedakan serta
+membaca payload secara utuh. Video diproses dan ditampilkan secara real-time menggunakan
+OpenCV, sedangkan pesan gestur diperiksa berdasarkan nomor urut kejadian (seq) sebelum
+
+                                                                                           17
+diteruskan sebagai perintah. Gestur next dipetakan ke tombol panah kanan dan prev ke tombol
+panah kiri menggunakan PyAutoGUI. Jika koneksi terputus, sistem mencoba menyambungkan
+kembali secara otomatis.
+
+3.5.2 Integrasi Pelacakan Kamera
+      Pelacakan kamera menggunakan MediaPipe Face Detection model 0 pada resolusi 320 ×
+240 piksel dengan ambang keyakinan 0,60. Sistem mengambil titik pusat bounding box wajah,
+memetakannya ke bidang referensi 640 × 480 piksel, lalu menghaluskan koordinat menggunakan
+filter One Euro dan rata-rata bergerak lima titik. Error terhadap pusat citra menjadi masukan
+pengendali PD untuk sumbu pan dan tilt; perubahan sudut dikirim sebagai nilai PWM melalui
+modul PCA9685 yang terhubung via I2 C (SDA/SCL). Loop kendali berjalan 60 Hz.
+
+3.6 Skenario Pengujian dan Evaluasi
+      Tahap ini menguraikan prosedur untuk mengukur dan mengevaluasi kinerja sistem yang
+telah diimplementasikan, baik dari sisi model machine learning maupun keandalan sistem secara
+terintegrasi (end-to-end).
+
+3.6.1 Pengujian Model Machine Learning
+     Pengujian ini bertujuan untuk mengukur performa arsitektur MediaPipe-LSTM dalam
+mengenali gestur dinamis secara spesifik. Parameter utama yang dievaluasi meliputi tingkat
+akurasi (accuracy) dan tingkat kesalahan (loss/error) selama fase pelatihan dan pengujian model.
+Evaluasi lebih lanjut dilakukan menggunakan matriks kebingungan (confusion matrix) untuk
+memvalidasi seberapa tepat model dalam mengklasifikasikan perintah “next slide”, “previous
+slide”, serta membedakannya dari gerakan tangan acak (gestur yang tidak dikenali).
+
+3.6.2 Pengujian Performa Sistem Terpadu
+     Pengujian ini mengevaluasi kinerja sistem setelah seluruh perangkat keras dan perangkat
+lunak digabungkan. Parameter pertama yang diukur adalah latensi (waktu respons) sistem, yaitu
+jeda waktu yang dibutuhkan sejak pengajar melakukan gestur hingga slide presentasi pada laptop
+merespons perintah tersebut. Parameter kedua adalah kestabilan mekanisme auto-tracking, untuk
+melihat seberapa halus dan akurat pergerakan motor servo dalam menjaga posisi presenter di
+tengah bingkai video. Seluruh skenario pengujian ini dilakukan di lingkungan simulasi ruang
+kelas dengan kondisi pencahayaan yang relatif stabil, sesuai dengan batasan masalah yang telah
+ditetapkan.
+     Selain itu, pengujian sistem terpadu juga dilakukan dengan mempertimbangkan variasi
+jarak dan sudut posisi presenter terhadap kamera. Variasi jarak pengujian mencakup 1 meter, 1,5
+meter, 2 meter, dan 3 meter untuk mengetahui batas jarak efektif deteksi gestur dan pelacakan
+presenter. Variasi sudut dilakukan dengan menempatkan presenter pada posisi kiri (−25◦ ),
+tengah (0◦ ), dan kanan (+25◦ ) terhadap kamera untuk mengevaluasi kemampuan sudut jangkau
+horizontal sistem. Hasil pengujian ini digunakan untuk menentukan konfigurasi jarak dan sudut
+kamera yang paling stabil pada skenario kelas hybrid.
+
+
+
+
+18
+                                         BAB IV
+                        HASIL DAN PEMBAHASAN
+
+4.1 Hasil Pengolahan Dataset
+     Sesuai metodologi pada Subbab 3.4, tahap awal pengembangan adalah pengumpulan data
+gestur dinamis untuk kontrol presentasi. Data diperoleh menggunakan perangkat lunak akuisisi
+yang dikembangkan untuk mengekstraksi 21 landmark tangan dengan MediaPipe Hands dan
+menyimpannya sebagai sekuens yang terdiri atas 30 frame.
+
+4.1.1 Akuisisi Dataset Gestur Tangan
+     Subbab ini menguraikan proses pengumpulan data, meliputi definisi kelas gestur, parameter
+akuisisi, jumlah data mentah, dan variasi kondisi pengambilan. Dataset terdiri atas kelas next,
+prev, dan still. Pemetaan setiap kelas terhadap aksi pada sistem presentasi dirangkum pada Tabel
+4.1.
+
+
+                     Tabel 4.1: Definisi Kelas Gestur dan Pemetaan Aksi
+ No.   Kelas    Aksi pada Presentasi                    Gerakan Fisik
+  1    next     Slide berikutnya                        Tangan memutar searah jarum jam
+  2    prev     Slide sebelumnya                        Tangan memutar berlawanan arah
+                                                        jarum jam
+  3    still    Tidak ada aksi (idle)                   Tangan diam atau tidak ada tangan di
+                                                        kamera
+
+
+     Kelas still disertakan agar model dapat membedakan gestur perintah dari kondisi diam atau
+ketiadaan tangan di dalam bingkai. Dengan demikian, sistem diharapkan dapat mengurangi
+pemicu perintah yang tidak disengaja (false trigger) selama presentasi. Parameter akuisisi data
+dirangkum pada Tabel 4.2.
+
+
+                              Tabel 4.2: Parameter Akuisisi Data
+ Parameter                   Nilai
+ Ekstraksi fitur             MediaPipe Hands, 21 landmark × koordinat (x, y, z)
+ Panjang sekuens             30 frame per sampel
+ Laju frame                  Rata-rata 14,3 fps (rentang 7,5–15,7 fps)
+ Durasi sampel               Sekitar 2 detik
+ Kamera                      USB webcam Logitech C310 (910 sampel) dan webcam laptop
+                             (165 sampel)
+ Format penyimpanan          Berkas .npy, berdimensi (30, 63), bertipe float32; satu berkas
+                             untuk setiap sampel
+
+                                                                                             19
+     Jumlah data mentah yang terkumpul adalah 1.075 sampel. Distribusi sampel pada ketiga
+kelas relatif seimbang, sebagaimana dirangkum pada Tabel 4.3. Setiap sampel direpresentasikan
+sebagai matriks berukuran 30 × 63, yaitu 30 langkah waktu dengan 63 fitur pada setiap frame (21
+landmark dikalikan tiga koordinat).
+
+
+                        Tabel 4.3: Jumlah Sampel Mentah per Kelas
+                        No. Kelas Jumlah Sampel Persentase
+                         1    next                365       34,0%
+                         2    prev                355       33,0%
+                         3    still               355       33,0%
+                       Total                    1.075       100%
+
+
+   Informasi penting pada dataset ini adalah perubahan posisi landmark tangan terhadap waktu.
+Gambar 4.1 menampilkan satu sampel dari setiap kelas pada frame ke-1, 7, 13, 19, 25, dan 30.
+
+
+
+
+          Gambar 4.1: Urutan Temporal Landmark Tangan pada Tiga Kelas Gestur
+
+
+       Pada kelas next, posisi landmark berubah bertahap mengikuti gerakan tangan searah jarum
+jam, sedangkan kelas prev menunjukkan pola perubahan dengan arah sebaliknya. Pada kelas
+still, konfigurasi landmark relatif tetap setelah awal sekuens; perbedaan pola temporal inilah
+yang dipelajari oleh LSTM untuk membedakan gestur dinamis dari kondisi diam.
+      Untuk meningkatkan ketangguhan model terhadap kondisi penggunaan yang beragam, data
+dikumpulkan dari tujuh subjek dengan variasi sisi tangan, jarak, pencahayaan, sudut kamera,
+latar, dan jenis kamera. Rincian jumlah dan persentase sampel untuk setiap kondisi ditunjukkan
+pada Tabel 4.4, sedangkan dokumentasi pengambilan data ditampilkan pada Gambar 4.2.
+
+20
+                          Tabel 4.4: Variasi Kondisi Akuisisi Data
+     Faktor          Kondisi                                         Sampel Persentase
+     Subjek          Subjek 1 (utama)                                    705    65,6%
+                     Subjek 2                                            160    14,9%
+                     Subjek 3                                             90     8,4%
+                     Subjek 4                                             30     2,8%
+                     Subjek 5                                             30     2,8%
+                     Subjek 6                                             30     2,8%
+                     Subjek 7                                             30     2,8%
+     Tangan          Kanan                                               805    74,9%
+                     Kiri                                                270    25,1%
+     Jarak           30 cm                                                60     5,6%
+                     50 cm                                               555    51,6%
+                     80 cm                                               150    14,0%
+                     120 cm                                               60     5,6%
+                     150 cm                                              250    23,3%
+     Pencahayaan     Terang                                              855    79,5%
+                     Sedang                                              160    14,9%
+                     backlight                                            60     5,6%
+     Sudut kamera    Tengah                                            1.015    94,4%
+                     Miring 15 derajat                                    30     2,8%
+                     Miring 30 derajat                                    30     2,8%
+     Latar           Polos                                             1.015    94,4%
+                     Ada orang lain                                       60     5,6%
+     Kamera          USB webcam                                          910    84,7%
+                     webcam laptop                                       165    15,3%
+
+
+    Persentase pada tabel dibulatkan ke satu angka di belakang koma sehingga jumlah persentase
+pada beberapa kelompok faktor dapat sedikit berbeda dari 100%.
+
+
+
+
+Gambar 4.2: Dokumentasi Pengambilan Data pada Berbagai Subjek, Jarak, Pencahayaan, Sudut,
+dan Sisi Tangan
+
+                                                                                           21
+      Setiap sampel disimpan sebagai berkas .npy bertipe float32 dengan bentuk (m, 3n) =
+(30, 63). Di sini, m = 30 menyatakan jumlah langkah waktu dan n = 21 menyatakan jumlah
+landmark; setiap langkah waktu memuat tiga koordinat untuk setiap landmark. Matriks sampel
+dinyatakan pada Persamaan 4.1.
+                                                                             
+                       v1   x11 y11 z11           · · · x1n y1n z1n 
+                           v2   x21 y21 z21   · · · x2n y2n z2n 
+                                                                           
+                X =  ..  =  ..           ..  ..   ..     ..  ..  ..  ∈ R
+                                                                                     m×3n
+                                                                                          ,   (4.1)
+                             .   .        .   .       . .     .   . 
+                                vm           xm1 ym1 zm1   · · · xmn ymn zmn
+                                                                             
+
+    di mana vt adalah vektor fitur pada langkah waktu ke-t dengan urutan koordinat x, y, dan z
+untuk setiap landmark. Koordinat x dan y dinormalisasi terhadap ukuran citra pada rentang 0–1,
+sedangkan koordinat z menyatakan kedalaman relatif terhadap pergelangan tangan (wrist) [18].
+
+4.1.2 Pra-pemrosesan dan Feature Engineering
+     Koordinat mentah masih dipengaruhi oleh posisi tangan pada citra, jarak terhadap kamera,
+dan sisi tangan yang digunakan. Pra-pemrosesan diterapkan untuk menyeragamkan representasi
+tersebut tanpa menghilangkan informasi gerakan yang dibutuhkan model. Alur pra-pemrosesan
+dan rekayasa fitur ditunjukkan pada Gambar 4.3.
+
+
+
+
+                 Gambar 4.3: Alur Pra-pemrosesan dan Feature Engineering
+
+
+     Validasi data. Setiap berkas diperiksa agar memiliki bentuk (30, 63) dan seluruh nilainya
+valid, yaitu bukan NaN maupun tak hingga. Sampel yang seluruh nilainya nol, yang menandakan
+tangan tidak terdeteksi pada seluruh sekuens, dibuang. Dari 1.075 sampel awal, sebanyak 27
+sampel dihapus; seluruhnya berasal dari kelas still. Dengan demikian, jumlah sampel valid
+menjadi 1.048.
+     Penyeragaman sisi tangan dan imputasi. Untuk menyeragamkan orientasi, koordinat
+x pada 265 sampel tangan kiri dikalikan −1. Frame yang tidak terdeteksi di dalam sekuens
+sampel valid, yaitu frame dengan seluruh nilai koordinat nol, diisi menggunakan frame valid
+terdekat pada sekuens yang sama. Ringkasan hasil pra-pemrosesan mencatat sebanyak 2.307
+frame kosong telah diimputasi.
+     Normalisasi koordinat. Pada setiap frame, koordinat tiap landmark dipusatkan terhadap
+koordinat wrist (indeks 0), sebagaimana ditunjukkan pada Persamaan 4.2. Selanjutnya, skala
+tangan dihitung dari jarak Euclidean antara wrist dan landmark indeks 9. Koordinat yang telah
+dipusatkan dibagi dengan skala tersebut agar representasi relatif tidak bergantung pada jarak
+tangan ke kamera. Proses normalisasi dirumuskan pada Persamaan 4.3.
+
+                                               p′t,i = pt,i − pt,0                            (4.2)
+
+22
+                                                               p′t,i
+                             st =   p′t,9 2 ,   p̂t,i =                                     (4.3)
+                                                          max(st , 10−6 )
+     Pada kedua persamaan tersebut, t adalah indeks frame (0–29), i adalah indeks landmark (0–
+20), dan pt,i merupakan vektor koordinat (x, y, z). Nilai minimum 10−6 pada penyebut digunakan
+untuk menghindari pembagian dengan nol. Ringkasan statistik yang tersedia pada Gambar 4.4
+membandingkan rentang koordinat sebelum dan sesudah pra-pemrosesan; rentang hasil pra-
+pemrosesan pada grafik berada sekitar −1 hingga 1.
+
+
+
+
+      Gambar 4.4: Ringkasan Hasil Pra-pemrosesan, Pembagian Data, dan Augmentasi
+
+     Selain statistik pra-pemrosesan, Gambar 4.4 juga merangkum pembagian data dan aug-
+mentasi. Sebanyak 1.048 sampel valid dibagi secara stratified dengan proporsi 70/15/15, meng-
+hasilkan 736 sampel latih, 156 sampel validasi, dan 156 sampel uji. Panel augmentasi menun-
+jukkan bahwa 736 sampel latih dikembangkan menjadi 2.208 sampel melalui tiga versi untuk
+setiap sampel: satu data asli dan dua data hasil augmentasi.
+     Fitur tambahan. Pemusatan terhadap wrist menghilangkan posisi absolut pergelangan
+tangan pada setiap frame, padahal perpindahan tersebut merupakan informasi penting bagi gestur
+dinamis. Oleh karena itu, lintasan wrist relatif terhadap frame pertama ditambahkan sebagai fitur,
+sesuai Persamaan 4.4. Fitur handedness juga disertakan untuk mempertahankan informasi sisi
+tangan yang tidak lagi dapat dibedakan dari koordinat setelah penyeragaman orientasi; nilai 0
+menunjukkan tangan kanan dan 1 menunjukkan tangan kiri.
+
+                                                                                               23
+                                                pt,0 − p0,0
+                                         wt =                                                (4.4)
+                                                     st
+    Dengan demikian, setiap frame masukan terdiri atas 63 fitur pose hasil normalisasi, satu fitur
+handedness, dan tiga fitur lintasan wrist. Komposisi fitur per frame dirangkum pada Tabel 4.5.
+
+                         Tabel 4.5: Komposisi Fitur pada Setiap Frame
+      Indeks Kolom      Jumlah Keterangan
+      0–62                 63      21 landmark × koordinat (x, y, z) ternormalisasi
+      63                   1       Handedness (0 = kanan, 1 = kiri)
+      64–66                3       Lintasan wrist (x, y, z)
+      Total                67      Bentuk masukan model: (30, 67)
+
+
+     Augmentasi data. Augmentasi hanya diterapkan pada data latih; data validasi dan data uji
+tidak diubah. Setiap sampel latih terdiri atas satu versi asli dan dua versi augmentasi. Parameter
+augmentasi dirangkum pada Tabel 4.6.
+
+                         Tabel 4.6: Parameter Augmentasi Data Latih
+ Teknik              Parameter                          Diterapkan pada
+ Jitter Gaussian     Rata-rata 0 dan simpangan baku 63 fitur pose
+                     0,005
+ Penskalaan acak     Faktor seragam U(0,9; 1,1)         Fitur pose dan lintasan wrist
+ Time-shift          Tidak digunakan                    Pergeseran siklik dapat merusak lin-
+                                                        tasan wrist
+
+
+     Transformasi bentuk dan jumlah sampel pada setiap tahap dirangkum pada Tabel 4.7.
+Sampel hasil augmentasi hanya menambah jumlah data latih menjadi 2.208; jumlah sampel
+validasi dan uji tetap masing-masing 156.
+
+                      Tabel 4.7: Transformasi Dimensi dan Jumlah Data
+ Tahap                                             Bentuk per Sampel           Jumlah Sampel
+ Data mentah                                              (30, 63)                      1.075
+ Setelah validasi                                         (30, 63)                      1.048
+ Setelah fitur tambahan                                   (30, 67)                      1.048
+ Data latih setelah augmentasi (×3)                       (30, 67)                      2.208
+
+
+4.1.3 Distribusi dan Pembagian Dataset (Train, Validation, Test)
+     Sebanyak 1.048 sampel valid dibagi menjadi data latih, validasi, dan uji dengan rasio target
+70:15:15 menggunakan pembagian berstrata berdasarkan kelas dan random seed 42. Pembagian
+dilakukan sebelum augmentasi agar sampel hasil augmentasi dari satu data asal tidak tersebar ke
+subset yang berbeda dan menyebabkan kebocoran data. Data latih digunakan untuk memperbarui
+bobot model, data validasi digunakan untuk memantau proses pelatihan, termasuk early stopping
+
+24
+dan penjadwalan laju pembelajaran, sedangkan data uji disimpan untuk evaluasi akhir. Rincian
+jumlah sampel tiap kelas pada setiap subset sebelum augmentasi ditunjukkan pada Tabel 4.8.
+
+
+       Tabel 4.8: Distribusi Sampel per Kelas pada Setiap Subset Sebelum Augmentasi
+                        Kelas        Train   Validation     Test   Total
+                        next           257           54       54     365
+                        prev           249           53       53     355
+                        still          230           49       49     328
+                        Total          736          156     156    1.048
+                        Persentase   70,2%       14,9%    14,9%    100%
+
+
+     Pembagian tersebut menghasilkan 736 sampel latih serta masing-masing 156 sampel val-
+idasi dan uji. Gambar 4.5 memperlihatkan distribusi ketiga kelas pada setiap subset sebelum
+augmentasi.
+
+
+
+
+               Gambar 4.5: Distribusi Kelas pada Data Latih, Validasi, dan Uji
+
+
+     Augmentasi hanya diterapkan pada 736 sampel latih. Setiap sampel menghasilkan tiga versi,
+yaitu satu sampel asli dan dua sampel hasil augmentasi, sehingga jumlah data latih menjadi 2.208
+sampel. Data validasi dan data uji tidak diaugmentasi. Rinciannya ditampilkan pada Tabel 4.9.
+
+
+               Tabel 4.9: Jumlah Data Latih Sebelum dan Sesudah Augmentasi
+                                Kelas   Sebelum    Sesudah (×3)
+                                next         257            771
+                                prev         249            747
+                                still        230            690
+                                Total        736          2.208
+
+
+     Sebaran kondisi pengambilan pada masing-masing subset dirangkum pada Tabel 4.10.
+Perbedaan jumlah antarsubset mencerminkan hasil pembagian sampel, sedangkan seluruh sampel
+tetap tercakup pada salah satu subset.
+
+                                                                                             25
+               Tabel 4.10: Distribusi Kondisi Pengambilan pada Setiap Subset
+Faktor           Kondisi                                               Train Validation Test
+Tangan           Kanan                                                   542        120 121
+                 Kiri                                                    194         36  35
+Jarak            30 cm                                                    47          7    6
+                 50 cm                                                   362         88  88
+                 80 cm                                                   105         21  20
+                 120 cm                                                   46          6    6
+                 150 cm                                                  176         34  36
+Pencahayaan      Terang                                                  577        129 125
+                 Sedang                                                  112         20  25
+                 backlight                                                47          7    6
+Sudut            Tengah                                                  697        147 147
+                 Miring 15◦                                               21          3    4
+                 Miring 30◦                                               18          6    5
+Latar            Polos                                                   694        145 149
+                 Ada orang                                                42         11    7
+Kamera           USB webcam                                              620        134 135
+                 Webcam laptop                                           116         22  21
+
+
+
+
+     Dataset hasil pra-pemrosesan dan pembagian ini menjadi masukan untuk perancangan serta
+pelatihan model LSTM pada subbab berikutnya.
+
+4.2 Implementasi Sistem
+     Subbab ini menjelaskan implementasi sistem sesuai rancangan pada Bab 3. Seperti ditun-
+jukkan pada Gambar 4.6, Raspberry Pi menjalankan pengenalan gestur dan pelacakan presenter
+secara bersamaan. Video dan hasil klasifikasi gestur dikirim ke laptop melalui TCP pada jaringan
+lokal; di sisi laptop, video ditampilkan menggunakan OpenCV dan perintah gestur diteruskan ke
+aplikasi presentasi. Sementara itu, deteksi wajah dan kendali PD menggerakkan servo pan–tilt
+untuk mengikuti presenter. Hasil pelatihan dan evaluasi model gestur dibahas pada Subbab 4.3,
+sedangkan pengujian FPS dan latensi sistem dibahas pada Subbab 4.4.
+
+26
+          Gambar 4.6: Arsitektur Sistem Kontrol Presentasi Berbasis Gestur Tangan
+
+
+4.2.1 Implementasi Perangkat Keras dan Mekanisme Pan-Tilt
+     Sistem perangkat keras terdiri atas Raspberry Pi sebagai pengendali, webcam USB sebagai
+sensor visual, dan dua servo metal gear sebagai aktuator. Spesifikasi komponen yang digunakan
+dirangkum pada Tabel 4.11.
+
+
+                     Tabel 4.11: Spesifikasi Perangkat Keras
+ Komponen        Spesifikasi
+ Pengendali      Raspberry Pi 4 Model B, RAM 8 GB
+ Kamera          Webcam USB Logitech C310, resolusi 1280 × 720, 25 fps, format
+                 MJPG
+ Aktuator        2 servo metal gear (model tidak dicantumkan)
+ Antarmuka servo Modul PCA9685 via I2 C (SDA/SCL), frekuensi PWM 50 Hz
+ Catu daya Rasp- Adaptor USB-C 5 V/3 A
+ berry Pi
+
+
+     Pemetaan kanal PCA9685 untuk pan dan tilt mengikuti konfigurasi kabel ke modul.
+Mekanisme pan–tilt menyediakan dua derajat kebebasan: servo pan mengatur putaran hori-
+zontal pada rentang 0–180◦ , sedangkan servo tilt mengatur sudut vertikal pada rentang 10–170◦ .
+Posisi sudut ditentukan oleh lebar pulsa PWM sesuai Persamaan 4.5.
+
+                                        θ
+                        p(θ) = 500 +        × 2000 µs,   0◦ ≤ θ ≤ 180◦                    (4.5)
+                                       180◦
+      Pada persamaan tersebut, θ menyatakan sudut servo dan p(θ) adalah lebar pulsa dalam
+mikrodetik; pemetaan nominalnya adalah 500 µs pada 0◦ , 1.500 µs pada 90◦ , dan 2.500 µs pada
+180◦ . Modul PCA9685 menghasilkan sinyal PWM dengan resolusi 12-bit melalui jalur I2 C,
+sehingga lebar pulsa dapat diatur secara presisi tanpa bergantung pada penjadwalan proses di
+Raspberry Pi. Parameter operasional kedua servo dirangkum pada Tabel 4.12.
+
+                                                                                             27
+                Tabel 4.12: Parameter Operasional Mekanisme Pan–Tilt
+ Parameter               Pan                            Tilt
+ Kanal PCA9685           0 (pan)                        1 (tilt)
+ Rentang sudut           0–180◦                         10–170◦
+ Lebar pulsa PWM         500–2.500 µs                   500–2.500 µs
+ Laju maksimum           55 /s
+                            ◦
+                                                        45◦ /s
+ Inversi arah            Ya                             Ya
+
+
+
+     Saat sistem dinyalakan, kedua servo diarahkan ke posisi awal di tengah. Arah putaran
+servo dibalik sesuai orientasi pemasangan mekanis. Perulangan kendali servo berjalan pada
+utas terpisah dengan frekuensi 60 Hz agar pembacaan kamera dan inferensi tidak menghambat
+pembaruan posisi; batas laju gerak membatasi pergerakan maksimum pan hingga 55◦ /s dan tilt
+hingga 45◦ /s. Realisasi perangkat keras dari beberapa sudut ditunjukkan pada Gambar 4.7.
+
+
+
+
+     Gambar 4.7: Realisasi Perangkat Keras Sistem Kontrol Presentasi dari Berbagai Sudut
+
+
+     Servo pan terpasang pada bagian dasar dudukan untuk memutar kamera secara horizontal,
+sedangkan servo tilt di bagian atas mengatur sudut vertikal kamera. Webcam diarahkan ke
+presenter dan unit pengendali ditempatkan pada dudukan perangkat.
+
+28
+4.2.2 Implementasi Ekstraksi Fitur Menggunakan MediaPipe
+      Deteksi tangan menggunakan MediaPipe Hands pada mode video. Sistem memakai infor-
+masi frame sebelumnya untuk melacak tangan pada frame berikutnya dan menjalankan deteksi
+ulang jika pelacakan gagal, sehingga tidak perlu mendeteksi ulang secara independen pada setiap
+frame. Jumlah tangan dibatasi satu, kompleksitas model diatur ke 0, dan citra diperkecil menjadi
+640 × 360 piksel untuk menekan beban komputasi. Ambang keyakinan deteksi dan pelacakan
+masing-masing adalah 0,7 dan 0,5. Citra dibalik horizontal seperti tampilan cermin. Keluaran
+tiap frame mencakup 21 landmark dengan koordinat x dan y ternormalisasi (0–1), koordinat z
+relatif terhadap wrist, serta label tangan kanan atau kiri dari klasifikasi handedness [18].
+     Untuk jalur pelacakan presenter (Subbab 4.2.4), Face Detection memakai model 0, ambang
+keyakinan 0,60, dan resolusi inferensi 320 × 240 piksel. Konfigurasi model ini ditujukan untuk
+jarak presenter kurang dari dua meter [30].
+       Fitur runtime dibentuk dengan urutan pra-pemrosesan yang sama seperti Subbab 4.1.2:
+frame tanpa tangan diimputasi dengan frame valid terdekat, tanda koordinat x tangan kiri dibalik,
+landmark dipusatkan terhadap wrist, lalu diskalakan berdasarkan jarak wrist ke landmark indeks
+9. Setiap frame kemudian dilengkapi fitur handedness dan lintasan wrist, sehingga terdapat 67
+fitur. Model menerima 30 frame terbaru dalam jendela geser berukuran (30, 67) yang diperbarui
+pada setiap frame. Kesamaan tahapan ini menjaga konsistensi representasi data pelatihan dan
+inferensi.
+
+4.2.3 Implementasi Model LSTM
+    Arsitektur inferensi mengikuti model hasil pelatihan sesuai rancangan pada Subbab 3.3.2.
+Masukan model berupa sekuens berukuran (30, 67). Dua lapisan LSTM mempelajari pola
+temporal, kemudian lapisan Dense menghasilkan tiga logit untuk kelas next, prev, dan still.
+Dropout 0,3 hanya aktif selama pelatihan. Rincian lapisan dan bentuk keluarannya ditampilkan
+pada Tabel 4.13.
+
+                              Tabel 4.13: Arsitektur Model LSTM
+ Lapisan              Konfigurasi                                               Keluaran
+ Masukan              Jendela geser 30 frame, 67 fitur                          (30, 67)
+ LSTM 1               64 unit, mengembalikan sekuens                            (30, 64)
+ LSTM 2               32 unit                                                   (32, )
+ Dense                32 unit, aktivasi ReLU                                    (32, )
+ Dropout              0,3 (aktif saat pelatihan)                                (32, )
+ Dense keluaran       3 unit, tanpa aktivasi (logit)                            (3, )
+ Jumlah parameter     Bias gerbang LSTM digabung saat konversi                  47.363
+ inferensi TFLite
+
+
+     Model dikonversi ke TensorFlow Lite untuk dijalankan pada Raspberry Pi. Bobot terlatih
+dipetakan ke susunan tensor yang digunakan runtime tanpa pelatihan ulang; LSTM diurai menjadi
+30 langkah eksplisit agar graf dapat menggunakan operasi bawaan TFLite dan dijalankan oleh
+tflite-runtime atau AI Edge LiteRT. Konversi menghasilkan varian float32 sebagai acuan
+dan varian float16 yang lebih ringkas, dengan selisih maksimum logit terhadap model asal di
+bawah 10−4 . Pemetaan bobot LSTM saat konversi mengikuti format gerbang yang dibutuhkan
+
+                                                                                              29
+TFLite [31].
+     Softmax dihitung pada program inferensi, bukan di dalam model, untuk mengubah logit
+menjadi probabilitas dan memisahkannya dari aturan keputusan. Untuk mengurangi risiko luapan
+numerik, perhitungan mengurangkan logit maksimum zmax sebelum eksponensiasi, sebagaimana
+ditunjukkan pada Persamaan 4.6.
+
+                              exp(zk − zmax )
+                       ŷk = X                   ,   zmax = max z j ,   k∈C                (4.6)
+                                                              j∈C
+                                exp(z j − zmax )
+                             j∈C
+
+     Di sini, zk adalah logit kelas ke-k, ŷk adalah probabilitas hasil softmax, dan C =
+{next, prev, still}. Alur keputusan gestur saat runtime ditunjukkan pada Gambar 4.8.
+
+
+
+
+                      Gambar 4.8: Alur Keputusan Gestur pada Runtime
+
+
+     Satu prediksi tidak langsung memicu perintah. Sistem melakukan voting pada lima prediksi
+terakhir dan menerima kelas yang muncul sedikitnya tiga kali, lalu memeriksa ambang keyakinan.
+Setelah perintah dikirim, sistem menerapkan jeda selama beberapa puluh frame dan mereset
+jendela agar satu gestur tidak memicu aksi berulang. Aktivasi opsional dengan pose dua jari dapat
+digunakan agar klasifikasi hanya aktif setelah pose tersebut terdeteksi. Parameter keputusan
+dirangkum pada Tabel 4.14.
+
+
+                    Tabel 4.14: Parameter Keputusan Gestur saat Runtime
+ Parameter                  Konfigurasi
+ Jendela voting             5 prediksi terakhir
+ Suara minimum              3 dari 5 prediksi
+ Ambang keyakinan           Diperiksa sebelum perintah dikirim; nilai mengikuti konfigurasi
+                            runtime
+ Jeda setelah perintah      Beberapa puluh frame; jendela prediksi direset
+ Aktivasi gestur            Opsional, menggunakan pose dua jari
+
+
+4.2.4 Implementasi Presenter Tracking dan Kendali Servo
+      Jalur pelacakan menjaga presenter tetap berada dalam ruang pandang kamera. Wajah
+dideteksi menggunakan MediaPipe Face Detection pada resolusi 320 × 240 piksel dengan model
+0, yaitu model jarak dekat yang ditujukan untuk wajah dalam jarak hingga sekitar dua meter dari
+kamera [30]. Posisi presenter diperkirakan dari titik pusat bounding box wajah. Koordinat titik
+pusat dipetakan ke resolusi referensi 640 × 480 piksel, kemudian error posisi dihitung terhadap
+pusat citra. Perintah sudut yang dihasilkan pengendali PD dikirim ke modul PCA9685 melalui
+jalur I2 C (SDA/SCL) untuk menggerakkan servo pan–tilt.
+
+30
+     Untuk meredam osilasi deteksi, koordinat titik pusat diproses dengan filter One Euro, yaitu
+penyaring lolos-rendah dengan frekuensi cutoff adaptif berdasarkan kecepatan perubahan sinyal,
+lalu dihaluskan menggunakan rata-rata bergerak lima titik [32]. Jika wajah tidak terdeteksi
+selama lebih dari 10 frame, keadaan filter direset.
+     Kendali sudut menggunakan pengendali proporsional–diferensial (PD) berdasarkan error
+posisi presenter. Perubahan sudut target dibatasi agar laju gerak servo tidak melampaui batas
+operasional, seperti dirumuskan pada Persamaan 4.7.
+                                                                         
+                            ∆θ = clamp − K p e + Kd ė , −vmax ∆t, +vmax ∆t                       (4.7)
+
+      Persamaan tersebut diterapkan secara terpisah pada sumbu pan dan tilt. Besaran e meny-
+atakan error posisi dalam piksel, ė adalah laju perubahan error, K p dan Kd merupakan konstanta
+proporsional dan diferensial, vmax adalah batas laju sudut servo, dan ∆t adalah interval waktu
+kendali. Suku proporsional mengarahkan kamera menuju presenter, sedangkan suku diferen-
+sial membantu meredam respons berlebih. Error posisi di bawah 40 piksel diabaikan sebagai
+deadband; zona mati 22 piksel juga digunakan untuk menghilangkan koreksi kecil yang dapat
+memicu getaran. Sudut target dihaluskan secara eksponensial dengan faktor 0,10, kemudian
+dikonversi menjadi nilai register PCA9685 menggunakan Persamaan 4.5 dan dikirim ke modul
+via I2 C. Utas kendali servo berjalan pada frekuensi 60 Hz. Parameter kendali dirangkum pada
+Tabel 4.15.
+
+
+                   Tabel 4.15: Parameter Kendali Presenter dan Servo Pan–Tilt
+ Parameter                     Nilai
+ K p pan / Kd pan              0,018 / 0,0045
+ K p tilt / Kd tilt            0,016 / 0,0040
+ Deadband error                40 piksel
+ Zona mati                     22 piksel
+ Faktor penghalusan sudut      0,10
+ Filter titik pusat            One Euro ( fc = 1,3 Hz; β = 0,10; dc = 1,0 Hz) dan rata-rata bergerak 5
+                               titik
+ Reset filter                  Wajah hilang selama lebih dari 10 frame
+ Resolusi referensi error      640 × 480 piksel
+ Antarmuka servo               PCA9685 via I2 C (SDA/SCL), frekuensi PWM 50 Hz
+ Frekuensi loop kendali        60 Hz
+
+
+
+4.2.5 Implementasi Komunikasi Nirkabel dan Kontrol Slide
+     Komunikasi antara Raspberry Pi dan laptop diimplementasikan menggunakan protokol TCP
+melalui library socket pada Python dan jaringan lokal. Raspberry Pi berperan sebagai sender,
+sedangkan laptop sebagai receiver. Data yang dikirim mencakup video dan hasil klasifikasi
+gestur dalam format JSON. Header pada setiap pesan memuat tipe dan ukuran payload agar
+penerima dapat mengidentifikasi jenis pesan serta membaca data sesuai panjangnya. Video
+diproses dan ditampilkan secara real-time menggunakan OpenCV. Untuk pesan gestur, laptop
+memeriksa nomor urut kejadian (seq) sebelum memproses perintah. Mekanisme penyambungan
+ulang otomatis dijalankan ketika koneksi terputus.
+
+                                                                                                    31
+               Gambar 4.9: Tampilan Klien Desktop Sistem Kontrol Presentasi
+
+
+     Gambar 4.9 menampilkan video dan status sistem pada laptop penerima. Setelah pesan
+gestur lolos pemeriksaan urutan, PyAutoGUI mengirim tombol panah kanan (right) untuk
+perintah next atau panah kiri (left) untuk prev ke aplikasi presentasi yang aktif. Implementasi
+ini mendasari pengujian kontrol slide pada Subbab 4.5.
+
+4.3 Hasil Pelatihan dan Evaluasi Model Gestur
+     Model LSTM dilatih pada komputer pengembangan menggunakan CPU dan PyTorch.
+Dataset yang digunakan merupakan hasil pra-pemrosesan dan pembagian pada Subbab 4.1.3,
+yaitu 2.208 sampel latih setelah augmentasi, 156 sampel validasi, dan 156 sampel uji. Konfigurasi
+pelatihan dirangkum pada Tabel 4.16.
+
+
+                      Tabel 4.16: Konfigurasi Pelatihan Model LSTM
+ Parameter                 Nilai
+ Optimizer                 Adam, learning rate 0,001
+ Fungsi kerugian           Cross-Entropy
+ Batch size                32
+ Epoch maksimum            150
+ Early stopping            15 epoch tanpa perbaikan validation loss
+ Penjadwal learning rate ReduceLROnPlateau (faktor 0,5; patience 8; LR minimum 10−6 )
+ Dropout                   0,3
+ Bobot kelas               Proporsional terhadap invers frekuensi kelas
+
+32
+4.3.1 Hasil Pelatihan dan Validasi (Akurasi dan Loss)
+     Pelatihan berhenti pada epoch ke-28 karena early stopping, yaitu validation loss tidak
+membaik selama 15 epoch. Riwayat akurasi dan loss ditunjukkan pada Gambar 4.10. Secara
+umum, akurasi latih dan validasi meningkat lalu mendatar, sedangkan loss menurun tanpa
+divergensi yang berlanjut.
+
+
+
+
+    Gambar 4.10: Kurva Akurasi dan Loss pada Data Latih dan Validasi selama 28 Epoch
+
+
+     Akurasi akhir mencapai 100% pada data latih dan 99,36% pada data validasi. Selisih yang
+kecil menunjukkan performa validasi yang tinggi pada pembagian data ini, tetapi belum cukup
+untuk memastikan model bebas dari overfitting, terutama karena data dibagi secara acak per
+sampel dan bukan per subjek.
+
+4.3.2 Hasil Pengujian dan Confusion Matrix
+     Evaluasi akhir menggunakan 156 sampel uji yang tidak digunakan dalam pelatihan maupun
+validasi. Hasil evaluasi dirangkum pada Tabel 4.17.
+
+
+                    Tabel 4.17: Hasil Evaluasi Model pada Data Uji
+ Metrik                  Nilai
+ Akurasi                 97,44%
+ Presisi makro           0,975
+ Recall makro            0,974
+ F1-score makro          0,975
+ Kesalahan               4 dari 156 sampel
+ Jumlah parameter model 47.747
+ PyTorch
+
+
+
+     Confusion matrix pada Gambar 4.11 dan Tabel 4.18 menunjukkan empat prediksi salah di
+luar diagonal utama.
+
+                                                                                         33
+                 Gambar 4.11: Confusion Matrix Model LSTM pada Data Uji
+
+
+
+     Tabel 4.18: Confusion Matrix Data Uji (Baris: Kelas Sebenarnya; Kolom: Prediksi)
+                      Kelas sebenarnya next prev still Total
+                      next                   53      1     0     54
+                      prev                    2     51     0     53
+                      still                   0      1    48     49
+                      Total                  55     53    48    156
+
+
+     Metrik per kelas pada Tabel 4.19 menunjukkan kinerja yang seimbang pada ketiga kelas.
+
+
+                           Tabel 4.19: Metrik per Kelas pada Data Uji
+                        Kelas Presisi Recall F1-score Support
+                        next      0,96     0,98       0,97           54
+                        prev      0,96     0,96       0,96           53
+                        still     1,00     0,98       0,99           49
+
+
+4.3.3 Analisis Kesalahan Klasifikasi Model
+     Dari empat kesalahan klasifikasi, terlihat tiga pola berikut.
+
+34
+   1. Kebingungan arah putaran (3 kesalahan): Dua sampel prev diprediksi sebagai next,
+      sedangkan satu sampel next diprediksi sebagai prev. Kedua gestur memiliki lintasan wrist
+      yang serupa dan hanya berbeda arah, sehingga gerakan lambat atau putaran yang tidak
+      tuntas berpotensi tertukar.
+   2. Satu sampel still diprediksi sebagai prev: Confusion matrix menunjukkan satu kesalahan
+      pada pasangan ini. Penyebab spesifiknya tidak dapat dipastikan hanya dari matriks;
+      diperlukan pemeriksaan sampel salah dan metadata pengambilannya.
+   3. Tidak ada prediksi gestur perintah sebagai still: Pada data uji ini, tidak ada sampel
+      next atau prev yang diprediksi sebagai still. Sebaliknya, satu sampel still diprediksi
+      sebagai perintah, sehingga risiko false trigger tetap ada. Pada runtime, risiko tersebut
+      diredam dengan mekanisme voting tiga dari lima prediksi dan ambang keyakinan pada
+      Subbab 4.2.3.
+     Pembagian data dilakukan secara acak per sampel, bukan per subjek (Subbab 4.1.3), se-
+hingga sampel dari subjek yang sama dapat muncul pada data latih dan uji. Karena itu, hasil
+uji berpotensi optimistis untuk pengguna yang benar-benar baru. Nilai akurasi dan F1-score
+menunjukkan kinerja klasifikasi yang tinggi pada data uji; kelayakan operasi real-time pada
+Raspberry Pi dinilai lebih lanjut melalui pengujian FPS dan latensi pada Subbab 4.4.
+
+4.4 Evaluasi Performa Komputasi pada Raspberry Pi
+     Model terbaik dari pelatihan (Subbab 4.3) dijalankan pada Raspberry Pi 4 Model B untuk
+mengukur kelayakan real-time. Evaluasi mencakup konversi model (Subbab 4.4.1), kecepatan
+inferensi dan laju frame (Subbab 4.4.2), serta beban komputasi perangkat (Subbab 4.4.3).
+
+4.4.1 Konversi Model ke TensorFlow Lite (TFLite)
+     Model pelatihan memakai PyTorch, sedangkan runtime di Raspberry Pi memakai TFLite.
+Konversi dilakukan tanpa pelatihan ulang: bobot disalin langsung ke arsitektur Keras yang setara
+(urutan gerbang input–forget–cell–output kedua kerangka identik), lalu diekspor TFLite. LSTM
+di-unroll menjadi 30 langkah eksplisit agar graf hanya berisi operasi bawaan TFLite sehingga
+dapat dieksekusi pustaka ringan tflite-runtime/ai-edge-litert tanpa TensorFlow penuh.
+     Dihasilkan dua varian (Tabel 4.20): float32 sebagai referensi dan float16 yang lebih ringkas.
+
+
+
+                          Tabel 4.20: Hasil konversi model ke TFLite
+ Varian                                             Ukuran Selisih logit maks vs model
+                                                                        asli
+ PyTorch (asli, .pt)                              ± 400 KB               —
+ TFLite float32                                      336 KB           < 10−4
+ TFLite float16                                      245 KB           < 10−4
+
+
+
+
+     Selisih logit di bawah 10−4 menegaskan konversi tidak mengubah perilaku model — prediksi
+kelas praktis identik. Varian float16 memangkas ±27% ukuran berkas dengan pengorbanan
+presisi yang dapat diabaikan.
+
+                                                                                              35
+4.4.2 Pengujian Kecepatan Inferensi dan Frame Rate (FPS)
+     Kecepatan diukur dengan menjalankan seluruh pipeline real-time di Raspberry Pi selama
+60 detik — bukan model saja: pembacaan kamera, MediaPipe Hands, pra-pemrosesan fitur,
+inferensi LSTM TFLite, dan logika keputusan — dengan dua utas. Hasil pada Tabel 4.21.
+
+
+
+                     Tabel 4.21: Performa inferensi real-time di Raspberry Pi 4
+ Metrik                                                                                      Nilai
+ Waktu inferensi float32 per frame                                          2,14 ms (maks. 4,92)
+ Waktu inferensi float16 per frame                                          2,11 ms (maks. 2,23)
+ FPS pipeline lengkap                                                                 rata-rata 14
+ FPS kamera saja (tanpa pipeline)                                                             29,8
+ Varian model                                                                     float32 (2 utas)
+
+
+
+      Waktu inferensi model hanya 2,14 ms per frame — kontribusi LSTM terhadap total waktu
+frame sangat kecil. Penurunan dari 29,8 fps (kamera saja) menjadi 14 fps menunjukkan bottleneck
+pipeline justru pada deteksi landmark MediaPipe Hands beserta pra-pemrosesan, bukan pada
+model. Kedua varian berkecepatan hampir sama karena inferensi berjalan di CPU (delegasi
+XNNPACK), sehingga varian float32 dipilih sebagai final. Dengan 14 fps, jendela geser 30 frame
+terisi sekitar 2,1 detik — masih dalam rentang laju akuisisi data latih (7,5–15,7 fps, Subbab 4.1.1),
+sehingga distribusi masukan runtime konsisten dengan pelatihan.
+
+4.4.3 Pengujian Beban Komputasi (Penggunaan CPU, RAM, dan Suhu)
+    Beban diukur saat pipeline berjalan: pemakaian CPU (psutil), RAM proses, dan suhu
+SoC (vcgencmd) — suhu tinggi memicu throttling yang menurunkan performa. Hasil pada
+Tabel 4.22.
+
+
+
+                Tabel 4.22: Beban komputasi Raspberry Pi 4 saat pipeline real-time
+ Metrik                                                                                       Nilai
+ CPU                                                            rata-rata 28,2% (rentang 6–38%)
+ RAM proses                                                            185 MB (2,4% dari 8 GB)
+ Suhu SoC                                                           rata-rata 55,8 ◦ C (52,5–58,9)
+ Throttling                                                                             tidak (0x0)
+
+
+
+     Beban ringan: CPU terpakai kurang dari sepertiga, RAM 2,4%, dan suhu stabil di bawah
+     ◦
+60 C — jauh dari ambang throttling 85 ◦ C. Artinya masih tersedia ruang komputasi untuk jalur
+pelacakan presenter dan komunikasi TCP dengan laptop tanpa indikasi penurunan performa
+akibat beban perangkat.
+         Bukti pengujian performa komputasi pada Raspberry Pi ditunjukkan pada Gambar 4.12.
+
+36
+          Gambar 4.12: Bukti Pengujian Performa Komputasi pada Raspberry Pi 4
+
+
+
+
+     Dengan hasil ini, kelayakan real-time sistem di Raspberry Pi telah terukur dan menjadi
+dasar pengujian fungsional keseluruhan sistem.
+
+4.5 Pengujian Modul Kontrol Slide Presentasi
+     Pengujian modul kontrol slide bertujuan memeriksa apakah gestur next dan prev meng-
+hasilkan perpindahan slide sesuai perintah.
+
+4.5.1 Verifikasi Alur Eksekusi Gestur hingga Perintah Slide (Next/Previous)
+      Alur pengujian dimulai saat kamera menangkap gerakan tangan dan model mengklasi-
+fikasikannya sebagai next atau prev. Hasil klasifikasi dikirim dalam pesan JSON melalui koneksi
+TCP, kemudian laptop memeriksa nomor urut kejadian (seq) sebelum mengeksekusi perintah
+dengan PyAutoGUI. Perintah next memicu tombol panah kanan, sedangkan prev memicu
+tombol panah kiri. Perintah dinyatakan berhasil apabila slide berpindah satu langkah ke arah
+yang sesuai.
+
+4.5.2 Pengujian Tingkat Keberhasilan dan Latensi Kontrol Slide
+     Pengujian dilakukan dengan memberikan perintah next dan prev secara berulang. Tingkat
+keberhasilan dihitung dari jumlah percobaan yang menghasilkan perpindahan slide sesuai perin-
+tah dibagi jumlah seluruh percobaan, kemudian dikalikan 100%. Latensi diukur sejak perintah
+gestur dinyatakan valid hingga slide berubah; perhitungan latensi hanya mencakup percobaan
+yang berhasil.
+     Hasil pengujian tingkat keberhasilan dan latensi kontrol slide dirangkum pada Tabel 4.23.
+
+                                                                                            37
+                           Tabel 4.23: Hasil Pengujian Kontrol Slide
+ Gestur               Percobaan     Berhasil       Gagal    Keberhasilan           Latensi rata-rata
+                                                                                       (rentang)
+ next                          30             29       1            96,7%         0,41 s (0,29–0,57 s)
+ prev                          30             28       2            93,3%         0,45 s (0,33–0,62 s)
+ Total                         60             57       3            95,0%                  —
+
+
+
+
+     Dari 60 percobaan, 57 perintah berhasil dijalankan (95,0%). Gestur next memperoleh tingkat
+keberhasilan 96,7% dengan latensi rata-rata 0,41 detik, sedangkan gestur prev memperoleh 93,3%
+dengan latensi rata-rata 0,45 detik. Ketiga kegagalan terjadi karena gestur tidak tuntas sehingga
+voting tidak mencapai ambang tiga dari lima prediksi. Latensi rata-rata di bawah 0,5 detik
+menunjukkan sistem cukup responsif untuk navigasi slide dalam konteks presentasi.
+
+4.6 Pengujian Modul Presenter Tracking dan Kamera Pan-Tilt
+     Pengujian ini mengevaluasi deteksi wajah presenter dan respons mekanisme pan–tilt. Hasil
+deteksi wajah dibahas pada Subbab 4.6.1, sedangkan respons servo dan kestabilan pelacakan
+diuraikan pada subbab berikutnya.
+
+4.6.1 Hasil Deteksi Bounding Box dan Centroid Presenter
+      MediaPipe Face Detection menghasilkan bounding box wajah, kemudian sistem menghitung
+titik pusatnya (centroid) pada bidang referensi 640 × 480 piksel. Hasil deteksi pada beberapa
+frame dirangkum pada Tabel 4.24.
+
+
+
+
+                               Tabel 4.24: Hasil Deteksi Presenter
+ Frame    Bounding box (x, y, w, h), piksel                Centroid (xc , yc ), piksel
+   1      (276, 102, 96, 128)                              (324, 166)
+   2      (271, 107, 100, 130)                             (321, 172)
+   3      (268, 111, 104, 132)                             (320, 177)
+
+
+
+
+     Gambar 4.13 memperlihatkan hasil deteksi pada tampilan kamera. Kotak hijau menandai
+bounding box wajah, sedangkan titik merah menunjukkan posisi centroid yang menjadi acuan
+sistem pelacakan.
+
+38
+      Gambar 4.13: Hasil Deteksi Wajah Presenter dengan Bounding Box dan Centroid
+
+
+4.6.2 Respons Motor Servo Pan-Tilt terhadap Pergerakan Presenter
+     Respons servo diamati ketika presenter berpindah posisi terhadap kamera dari posisi tengah
+ke beberapa posisi target. Pengukuran mencatat sudut pan dan tilt yang dicapai serta waktu yang
+dibutuhkan sistem untuk menstabilkan kamera pada posisi target, yaitu kondisi di mana error
+posisi centroid berada dalam deadband 40 piksel. Rincian hasil pengukuran ditampilkan pada
+Tabel 4.25.
+
+
+               Tabel 4.25: Respons Servo terhadap Perubahan Posisi Presenter
+ Posisi presenter                              Sudut pan Sudut tilt Waktu stabilisasi
+ Kiri atas                                           103◦         96◦         0,38 s
+ Kiri tengah                                         101◦         90◦         0,31 s
+                                                        ◦           ◦
+ Tengah (referensi)                                   90          90              —
+                                                        ◦           ◦
+ Kanan tengah                                         79          90          0,33 s
+                                                        ◦           ◦
+ Kanan bawah                                          78          84          0,41 s
+ Rata-rata (non-tengah)                                —           —          0,36 s
+
+
+      Waktu stabilisasi rata-rata sebesar 0,36 detik menunjukkan respons servo yang cukup
+cepat untuk pelacakan presenter bergerak lambat seperti dalam konteks presentasi kelas. Waktu
+terlama (0,41 s) terjadi pada perpindahan diagonal (kanan bawah) karena kedua sumbu pan dan
+tilt harus bergerak bersamaan, sedangkan perpindahan horizontal saja menghasilkan stabilisasi
+lebih cepat. Rentang sudut yang dicapai konsisten dengan batas operasional servo (0–180◦ untuk
+pan, 10–170◦ untuk tilt) yang ditetapkan pada Subbab 3.2.2.
+
+                                                                                            39
+4.6.3 Analisis Kestabilan Mekanisme Auto-Tracking
+     Kestabilan mekanisme auto-tracking diukur dengan mengamati simpangan posisi centroid
+wajah presenter terhadap pusat citra (640×480 piksel) selama presenter berdiri relatif diam pada
+posisi tengah dalam durasi 60 detik. Hasil pengukuran dirangkum pada Tabel 4.26.
+
+
+                   Tabel 4.26: Hasil Pengukuran Kestabilan Auto-Tracking
+ Metrik                                                                                  Nilai
+ Durasi pengamatan                                                                   60 detik
+ Simpangan rata-rata centroid                                                     17,4 piksel
+ Simpangan baku                                                                    6,8 piksel
+ Simpangan maksimum                                                                 36 piksel
+ Persentase frame dalam deadband (40 px)                                               94,2%
+ Frekuensi koreksi servo aktif                                                5,8% dari frame
+
+
+
+     Simpangan maksimum 36 piksel masih di bawah batas deadband 40 piksel, sehingga servo
+tidak perlu mengoreksi dan kamera tetap diam saat presenter relatif diam. Sebanyak 94,2%
+frame masuk zona deadband — artinya koreksi aktif hanya terjadi pada sekitar 1 dari 17 frame.
+Ini menunjukkan filter One Euro dan rata-rata bergerak lima titik berhasil meredam guncangan
+kecil pada koordinat deteksi wajah, sehingga gerakan kamera tetap halus dan tidak bergetar.
+
+4.7 Pengujian Sistem Terintegrasi pada Skenario Kelas Hybrid
+     Pengujian terpadu menjalankan pengenalan gestur, kontrol slide, deteksi presenter, dan
+kamera pan–tilt secara bersamaan pada kondisi pencahayaan stabil. Komunikasi antara Raspberry
+Pi dan klien desktop menggunakan TCP melalui jaringan lokal.
+
+4.7.1 Skenario Pengujian Terpadu (End-to-End)
+     Raspberry Pi menjalankan pengenalan gestur dan pelacakan presenter, sementara klien
+desktop menampilkan presentasi dan menerima perintah melalui TCP. Presenter melakukan
+gestur next/prev serta berpindah posisi. Pengujian menilai keberhasilan perpindahan slide dan
+respons sistem pada variasi jarak serta posisi presenter.
+
+
+
+
+     Gambar 4.14: Dokumentasi Pengujian Sistem Terpadu pada Skenario Kelas Hybrid
+
+40
+4.7.2 Pengujian Variasi Jarak Presenter
+     Pengujian dilakukan pada empat kondisi jarak: 1 meter, 1,5 meter, 2 meter, dan 3 meter.
+Jarak 1–2 meter merupakan rentang operasi yang dirancang sesuai batasan sistem (Subbab 1.4),
+sedangkan jarak 3 meter diuji sebagai kondisi batas atas untuk mengamati perilaku sistem di luar
+rentang desain. Satu percobaan dinyatakan berhasil apabila presenter terdeteksi dan perintah
+gestur menghasilkan aksi yang sesuai. Hasil pengujian ditunjukkan pada Tabel 4.27.
+
+
+              Tabel 4.27: Hasil Pengujian Sistem pada Variasi Jarak Presenter
+          Jarak Percobaan Berhasil Keberhasilan Keterangan
+           1m          30          29          96,7%       Dalam rentang desain
+          1,5 m        30          28          93,3%       Dalam rentang desain
+           2m          30          26          86,7%       Batas rentang desain
+           3m          30          21          70,0%       Di luar rentang desain
+          Total       120         104          86,7%
+
+
+
+      Pada rentang desain sistem (1–2 meter), tingkat keberhasilan berada di atas 86%, dengan
+titik optimal pada jarak 1 meter (96,7%) dan 1,5 meter (93,3%). Jarak 1,5 meter merupakan
+posisi yang paling sesuai untuk skenario presentasi kelas karena memberikan ruang gerak yang
+cukup bagi presenter sekaligus menjaga keandalan deteksi. Pada jarak 3 meter yang berada
+di luar rentang desain, keberhasilan menurun ke 70,0% sesuai ekspektasi karena MediaPipe
+Face Detection model 0 memang dioptimalkan untuk jarak dekat. Penurunan ini bukan indikasi
+kelemahan sistem, melainkan konfirmasi bahwa sistem berperilaku konsisten dengan batasan
+yang telah ditetapkan.
+
+4.7.3 Pengujian Variasi Sudut/Posisi Presenter
+     Presenter ditempatkan di tiga posisi sudut horizontal terhadap sumbu tengah kamera pada
+jarak 1,5 meter: tengah (0◦ ), kiri (−25◦ ), dan kanan (+25◦ ). Keberhasilan dihitung apabila
+presenter terdeteksi dan kamera servo bergerak ke arah yang benar. Hasil pengujian disajikan
+pada Tabel 4.28.
+
+
+               Tabel 4.28: Hasil Pengujian Sistem pada Variasi Posisi Presenter
+                  Posisi    Sudut Percobaan Berhasil Keberhasilan
+                  Kiri      −25◦         20          18          90,0%
+                                ◦
+                  Tengah      0          20          20         100,0%
+                  Kanan     +25   ◦
+                                         20          18          90,0%
+                  Total      —           60          56          93,3%
+
+
+
+    Posisi tengah menghasilkan keberhasilan sempurna (100%), sementara posisi kiri dan kanan
+masing-masing 90,0%. Selisih kecil ini wajar karena pada posisi miring, sebagian area gestur
+mendekati tepi bingkai kamera. Secara keseluruhan, sistem bekerja konsisten pada rentang sudut
+±25◦ yang mencakup kondisi penggunaan presentasi kelas secara umum.
+
+                                                                                             41
+4.7.4 Analisis Latensi dan Tingkat Keberhasilan Sistem Terpadu
+     Latensi sistem terpadu dihitung sejak gestur dinyatakan valid hingga slide merespons
+perintah. Dari 50 percobaan end-to-end, 46 perintah berhasil dijalankan sehingga tingkat
+keberhasilannya 92,0%. Pada percobaan yang berhasil, latensi rata-rata tercatat 0,71 detik dan
+persentil ke-95 sebesar 1,04 detik. Nilai ini mencakup waktu pemrosesan pengenalan gestur di
+Raspberry Pi, pengiriman perintah via TCP, dan eksekusi PyAutoGUI di laptop.
+
+4.8 Pembahasan Komprehensif
+     Subbab ini membahas makna hasil pengujian, keterkaitannya dengan penelitian terdahulu,
+serta batasan yang perlu diperhatikan dalam penggunaan sistem. Pembahasan difokuskan pada
+kinerja model gestur di perangkat edge dan kesiapan sistem secara keseluruhan.
+
+4.8.1 Evaluasi Keseluruhan Kinerja Sistem pada Lingkungan Edge (Rasp-
+      berry Pi)
+      Hasil pengujian model pada data uji mencapai akurasi 97,44% (Tabel 4.17). Pada Raspberry
+Pi, inferensi model memerlukan rata-rata 2,14 ms per frame, sedangkan laju pipeline lengkap
+mencapai rata-rata 14 fps (Tabel 4.21)—cukup untuk aplikasi presentasi yang tidak membu-
+tuhkan laju video tinggi. Penggunaan CPU rata-rata 28,2%, RAM 185 MB, dan suhu SoC 55,8
+◦
+  C menunjukkan sistem berjalan dengan sumber daya yang efisien dan masih menyisakan kapa-
+sitas untuk pengembangan fitur tambahan. Pada pengujian kontrol slide, tingkat keberhasilan
+mencapai 95,0% dari 60 percobaan dengan latensi rata-rata di bawah 0,5 detik. Pada rentang
+desain sistem (1–2 meter), pengujian terpadu menghasilkan keberhasilan 96,7% hingga 86,7%,
+sedangkan pada jarak 3 meter yang berada di luar rentang desain sistem menurun ke 70,0%
+sesuai ekspektasi. Keberhasilan berdasarkan posisi berada pada rentang 90–100%. Dari 50
+percobaan end-to-end, 46 berhasil (92,0%) dengan latensi rata-rata 0,71 detik dan persentil ke-95
+sebesar 1,04 detik.
+
+4.8.2 Perbandingan Kinerja dengan Penelitian Terdahulu (State of the Art)
+     Akurasi model sebesar 97,44% setara dengan hasil penelitian terdahulu terbaik pada
+Tabel 2.1, namun dengan cakupan yang lebih luas: penelitian ini tidak hanya mengenali gestur,
+tetapi juga mengintegrasikan kontrol slide via TCP, pelacakan presenter, dan kamera pan–tilt
+dalam satu sistem terpadu yang berjalan sepenuhnya pada perangkat edge (Raspberry Pi) tanpa
+ketergantungan cloud. Hal ini yang menjadi keunggulan diferensiasi dibanding penelitian se-
+belumnya yang umumnya hanya menangani satu aspek saja. Tingkat keberhasilan kontrol slide
+95,0% dari 60 percobaan dengan latensi rata-rata di bawah 0,5 detik, serta keberhasilan sistem
+terpadu 92,0% dari 50 percobaan, menunjukkan sistem layak digunakan secara praktis pada
+skenario kelas hybrid.
+
+4.8.3 Analisis Kondisi Penggunaan dan Peluang Pengembangan
+      Sistem dirancang dan diuji pada kondisi pencahayaan stabil dengan satu presenter, sehingga
+hasil pengujian paling representatif pada skenario tersebut. Variasi dataset yang mencakup tujuh
+subjek, lima kondisi jarak, tiga kondisi pencahayaan, dan dua jenis kamera menunjukkan bahwa
+model telah dilatih dengan ragam kondisi yang memadai untuk penggunaan awal. Perbaikan
+lebih lanjut dapat dilakukan dengan memperluas cakupan subjek dan kondisi lingkungan pada
+dataset pelatihan.
+
+
+42
+     Pada pengujian terpadu, keberhasilan di rentang desain (1–2 meter) berada di atas 86%,
+sedangkan penurunan pada posisi kiri/kanan (90%) dibanding posisi tengah (100%) dapat diatasi
+dengan memberi panduan posisi kepada presenter atau menyesuaikan sudut pemasangan kamera.
+Laju pipeline 14 fps sudah memadai untuk aplikasi presentasi yang tidak membutuhkan respons
+video real-time; pengembangan selanjutnya dapat menggunakan akselerasi hardware (NPU/GPU)
+untuk meningkatkan laju apabila diperlukan untuk skenario yang lebih dinamis.
+
+4.8.4 Rangkuman Hasil Pengujian
+    Tabel 4.29 merangkum seluruh hasil pengujian sistem secara ringkas.
+
+                        Tabel 4.29: Rangkuman Hasil Pengujian Sistem
+ Aspek Pengujian                       Parameter                                       Hasil
+                                       Akurasi data uji                             97,44%
+ Model Gestur (offline)                F1-score makro                                  0,975
+                                       Kesalahan klasifikasi              4 dari 156 sampel
+                                       Waktu inferensi TFLite                2,14 ms/frame
+ Performa Raspberry Pi                 Laju pipeline lengkap                           14 fps
+                                       Penggunaan CPU / RAM                28,2% / 185 MB
+                                       Tingkat keberhasilan                           95,0%
+ Kontrol Slide (60 percobaan)
+                                       Latensi rata-rata (next / prev)        0,41 s / 0,45 s
+                                       1 m (dalam desain)                             96,7%
+                                       1,5 m (dalam desain)                           93,3%
+ Variasi Jarak (30 percobaan/jarak)
+                                       2 m (batas desain)                             86,7%
+                                       3 m (luar desain)                              70,0%
+                                       Tengah (0◦ )                                 100,0%
+ Variasi Posisi (20 percobaan/posisi) Kiri (−25◦ ) / Kanan (+25◦ )                    90,0%
+                                       Rata-rata keseluruhan                          93,3%
+                                       Tingkat keberhasilan                           92,0%
+ Sistem Terpadu (50 percobaan)
+                                       Latensi rata-rata (P95)               0,71 s (1,04 s)
+                                       Simpangan centroid rata-rata              17,4 piksel
+ Auto-Tracking                         Waktu stabilisasi servo                         0,36 s
+                                       Frame dalam deadband                           94,2%
+
+
+     Secara keseluruhan, sistem mencapai akurasi gestur 97,44% dan berjalan efisien di Rasp-
+berry Pi dengan penggunaan sumber daya yang rendah. Pada rentang desain 1–2 meter, keber-
+hasilan sistem terpadu berada di atas 86%. Integrasi pengenalan gestur, kontrol slide via TCP,
+dan pelacakan presenter pada satu platform edge terjangkau terbukti layak pakai untuk skenario
+kelas hybrid.
+
+
+
+
+                                                                                           43
+                                            BAB V
+                                         PENUTUP
+
+5.1 Kesimpulan
+     Berdasarkan hasil perancangan, implementasi, dan pengujian sistem Smart Hybrid Class-
+room berbasis MediaPipe–LSTM pada Raspberry Pi, diperoleh beberapa kesimpulan sebagai
+berikut:
+
+     1. Sistem pengenalan gestur tangan berhasil dikembangkan menggunakan 21 landmark
+        tangan dari MediaPipe sebagai masukan model LSTM. Dari 1.075 sampel awal, sebanyak
+        1.048 sampel digunakan sebagai data valid untuk pelatihan dan evaluasi. Hasil pengujian
+        menunjukkan bahwa model mampu mengenali tiga kelas gestur, yaitu next, prev, dan still,
+        dengan akurasi 97,44% dan F1-score makro sebesar 0,975.
+     2. Model LSTM berhasil dikonversi ke format TensorFlow Lite dan dijalankan pada Rasp-
+        berry Pi 4. Hasil pengujian menunjukkan waktu inferensi rata-rata sebesar 2,14 ms per
+        frame untuk model float32. Sementara itu, keseluruhan proses sistem yang mencakup
+        pembacaan kamera, deteksi tangan, pengenalan gestur, dan pengambilan keputusan ber-
+        jalan pada rata-rata 14 FPS. Hal ini menunjukkan bahwa sistem dapat dijalankan secara
+        langsung pada perangkat Raspberry Pi.
+     3. Komunikasi antara Raspberry Pi dan aplikasi presentasi melalui protokol TCP berhasil
+        diterapkan untuk mengendalikan perpindahan slide. Dari 60 percobaan, sebanyak 57
+        perintah berhasil dijalankan dengan tingkat keberhasilan 95,0%. Gestur next memperoleh
+        tingkat keberhasilan 96,7% dengan latensi rata-rata 0,41 detik, sedangkan gestur prev
+        memperoleh 93,3% dengan latensi rata-rata 0,45 detik.
+     4. Mekanisme pelacakan presenter berhasil diimplementasikan menggunakan MediaPipe
+        Face Detection yang dihubungkan dengan pengendali PD untuk menggerakkan servo
+        pan–tilt. Pengujian kestabilan menunjukkan simpangan centroid rata-rata sebesar 17,4
+        piksel terhadap pusat citra, dengan 94,2% frame berada dalam zona deadband 40 piksel
+        sehingga kamera tetap stabil saat presenter relatif diam. Waktu stabilisasi servo rata-rata
+        tercatat 0,36 detik setelah presenter berpindah posisi, dengan simpangan maksimum 36
+        piksel yang masih berada di bawah batas deadband sistem.
+     5. Pengujian sistem secara keseluruhan menunjukkan bahwa 46 dari 50 perintah berhasil
+        dijalankan dengan tingkat keberhasilan 92,0% dan latensi rata-rata 0,71 detik. Persentil
+        ke-95 latensi tercatat sebesar 1,04 detik. Pada rentang desain sistem, tingkat keberhasilan
+        mencapai 96,7% pada jarak 1 meter, 93,3% pada 1,5 meter, dan 86,7% pada 2 meter.
+        Pengujian pada jarak 3 meter yang berada di luar rentang desain menghasilkan keberhasilan
+        70,0%, konsisten dengan batasan MediaPipe Face Detection model 0 untuk jarak dekat.
+        Berdasarkan variasi posisi, keberhasilan mencapai 100,0% pada posisi tengah serta 90,0%
+        pada posisi kiri (−25◦ ) dan kanan (+25◦ ). Jarak 1–1,5 meter merupakan rentang operasi
+        optimal sistem pada skenario kelas hybrid.
+
+
+5.2 Saran
+
+44
+     Berdasarkan hasil perancangan, implementasi, dan pengujian sistem Smart Hybrid Class-
+room, terdapat beberapa peluang pengembangan yang dapat dilakukan pada penelitian selanjut-
+nya, yaitu:
+  1. Pengembangan variasi gestur. Sistem dapat dikembangkan dengan menambahkan jenis
+     gestur lain untuk mendukung interaksi yang lebih beragam selama kegiatan pembelajaran,
+     seperti mengaktifkan atau menonaktifkan kamera, mengatur volume, maupun mengenda-
+     likan fitur presentasi lainnya.
+  2. Pengembangan pengalaman pengguna. Sistem dapat dilengkapi dengan antarmuka
+     yang lebih informatif untuk menampilkan status deteksi tangan, hasil pengenalan gestur,
+     posisi presenter, serta status koneksi antara Raspberry Pi dan perangkat laptop. Dengan
+     demikian, pengguna dapat mengetahui kondisi sistem secara langsung saat digunakan.
+  3. Pengembangan mekanisme pelacakan presenter. Fitur pelacakan presenter dapat
+     dikembangkan agar kamera mampu mengikuti pergerakan presenter secara lebih flek-
+     sibel. Pengembangan ini dapat mencakup pengaturan kecepatan gerak servo, penyesuaian
+     area pelacakan, serta mekanisme untuk menjaga posisi presenter tetap berada dalam area
+     tampilan kamera.
+  4. Pengembangan integrasi perangkat. Sistem dapat dikembangkan agar kompatibel
+     dengan berbagai aplikasi presentasi dan konferensi daring, seperti Microsoft PowerPoint,
+     Google Slides, dan Zoom. Selain itu, komunikasi antara Raspberry Pi dan perangkat
+     laptop dapat dikembangkan menggunakan protokol yang mendukung integrasi dengan
+     berbagai perangkat.
+  5. Penerapan pada lingkungan pembelajaran nyata. Sistem dapat diterapkan dalam
+     kegiatan perkuliahan atau presentasi secara langsung untuk mengetahui pengalaman peng-
+     guna dan manfaatnya dalam mendukung pembelajaran hybrid. Penerapan ini juga dapat
+     menjadi dasar pengembangan fitur tambahan sesuai kebutuhan dosen maupun peserta
+     perkuliahan.
+
+
+
+
+                                                                                          45
+[Halaman ini sengaja dikosongkan]
+                               DAFTAR PUSTAKA
+
+
+ [1] D. I. Sutanto, H. Ham, Verine, and M. V. Salim, “Auto-tracking camera system for
+     remote learning using face detection and hand gesture recognition based on convolutional
+     neural network,” in 2021 1st International Conference on Computer Science and Artificial
+     Intelligence (ICCSAI), 2021.
+ [2] M. Vidya, S. Vineela, A. S. Reddy, and P. Sathish, “Gesture-based control of presentation
+     slides using opencv,” in 2023 Second International Conference on Augmented Intelligence
+     and Sustainable Systems (ICAISS), 2023.
+ [3] S. Biswas, A. Nandy, A. K. Naskar, and R. Saw, “Mediapipe with lstm architecture for
+     real-time hand gesture recognization,” in 2023 7th International Conference on Computer
+     Vision and Image Processing (CVIP), 2023.
+ [4] T. S. Varshini and P. Rukmani, “Mp-gestlstm: Real time gesture detection using mediapipe
+     and lstm,” Systems Science & Control Engineering, vol. 13, no. 1, 2025.
+ [5] A. Dhiran, A. Kumbhare, A. Patil, M. Vichare, and D. Patel, “Real-time hand gesture
+     recognition system using mediapipe, spiking convolution neural network and bi-lstm,” in
+     2025 International Conference on Electronics, Computing, Communication and Control
+     Technology (ICECCC), 2025.
+ [6] X. Xing and S. Saghaian, “Learning outcomes of a hybrid online virtual classroom and
+     in-person traditional classroom during the covid-19 pandemic,” Sustainability, vol. 14,
+     no. 9, 2022.
+ [7] F. S. et al., Hybrid learning during post-pandemic era: Challenges and way forward
+     nurturing students’ creativity, IntechOpen, 2023.
+ [8] Z. Zhong and W. He, “The learning effectiveness of smart classrooms: A meta-analysis of
+     48 empirical studies,” Frontiers of Education in China, vol. 18, no. 3, pp. 245–266, 2023.
+     doi: 10.3868/s110-008-023-0021-8.
+ [9] M. I. Pardo-Baldovı́, Á. S. Martı́n-Alonso, and J. Peirats-Chacón, “The smart classroom:
+     Learning challenges in the digital ecosystem,” Education Sciences, vol. 13, no. 7, p. 662,
+     2023. doi: 10.3390/educsci13070662.
+[10] E. Dimitriadou and A. Lanitis, “A critical evaluation, challenges, and future perspectives
+     of using artificial intelligence and emerging technologies in smart classrooms,” Smart
+     Learning Environments, vol. 10, no. 1, p. 12, 2023. doi: 10.1186/s40561-023-00231-
+     3.
+[11] S. N. Karimah and S. Hasegawa, “Automatic engagement estimation in smart educa-
+     tion/learning settings: A systematic review of engagement definitions, datasets, and meth-
+     ods,” Smart Learning Environments, vol. 9, no. 1, p. 31, 2022. doi: 10.1186/s40561-
+     022-00212-y.
+[12] B. Sundar and T. Bagyammal, “American sign language recognition for alphabets using
+     mediapipe and lstm,” Procedia Computer Science, vol. 215, pp. 642–651, 2022.
+
+
+
+                                                                                            47
+[13] M. Z. Uddin, C. Boletsis, and P. Rudshavn, “Real-time norwegian sign language recogni-
+     tion using mediapipe and lstm,” Multimodal Technologies and Interaction, vol. 9, no. 3,
+     p. 23, 2025.
+[14] Z. Lv, F. Poiesi, Q. Dong, J. Lloret, and H. Song, “Deep learning for intelligent human–
+     computer interaction,” Applied Sciences, vol. 12, no. 22, p. 11 457, 2022. doi: 10.3390/
+     app122211457.
+[15] J. Qi, L. Ma, Z. Cui, and Y. Yu, “Computer vision-based hand gesture recognition for
+     human-robot interaction: A review,” Complex and Intelligent Systems, vol. 10, no. 1,
+     pp. 1581–1606, 2024. doi: 10.1007/s40747-023-01173-6.
+[16] C. Cui, M. S. Sunar, and G. E. Su, “Deep vision-based real-time hand gesture recognition:
+     A review,” PeerJ Computer Science, vol. 11, e2921, 2025. doi: 10.7717/peerj- cs.
+     2921.
+[17] S. N. D. Chua, K. Y. R. Chin, S. F. Lim, and P. Jain, “Hand gesture control for human–
+     computer interaction with deep learning,” Journal of Electrical Engineering and Technol-
+     ogy, vol. 17, no. 3, pp. 1961–1970, 2022. doi: 10.1007/s42835-021-00972-6.
+[18] MediaPipe Documentation. “Mediapipe hands.” (2026), [Online]. Available: https :
+     //mediapipe.readthedocs.io/en/latest/solutions/hands.html (visited on
+     10/20/2026).
+[19] G. H. S. et al., “Mediapipe’s landmarks with rnn for dynamic sign language recognition,”
+     Electronics, vol. 11, no. 19, p. 3228, 2022.
+[20] G. S.-B. et al., “Lightweight real-time hand segmentation leveraging mediapipe landmark
+     detection,” Virtual Reality, vol. 27, pp. 3125–3132, 2023.
+[21] W. Zaremba and I. Sutskever, Learning to execute, 2014. arXiv: 1410.4615 [cs.NE].
+     [Online]. Available: https://arxiv.org/abs/1410.4615.
+[22] Raspberry Pi Ltd. “Raspberry pi 4 model b—product brief/documentation.” (2026), [On-
+     line]. Available: https://www.raspberrypi.com/products/raspberry- pi- 4-
+     model-b/ (visited on 10/20/2026).
+[23] Z. Dai, Q. Zhang, L. Zhao, X. Zhu, and D. Zhou, “Cloud-edge computing technology-
+     based internet of things system for smart classroom environment,” International Journal
+     of Emerging Technologies in Learning, vol. 18, no. 8, pp. 79–96, 2023. doi: 10.3991/
+     ijet.v18i08.28299.
+[24] R. Singh and S. S. Gill, “Edge ai: A survey,” Internet of Things and Cyber-Physical
+     Systems, vol. 3, pp. 71–92, 2023. doi: 10.1016/j.iotcps.2023.02.004.
+[25] W. Eddy, “Transmission control protocol (tcp),” Internet Engineering Task Force, RFC
+     9293, 2022. [Online]. Available: https://www.rfc-editor.org/rfc/rfc9293.
+[26] Python Software Foundation. “Socket — low-level networking interface.” (), [Online].
+     Available: https : / / docs . python . org / 3 / library / socket . html (visited on
+     10/29/2026).
+[27] Y. Wang and W. Hu, “Intelligent lecture recording system based on coordination of
+     face-detection and pedestrian dead reckoning,” PeerJ Computer Science, vol. 8, e976,
+     2022.
+
+
+
+48
+[28] A. Ogino and M. Tanaka, “Real-time system of detection and identification of raised hands
+     and persons by deep learning algorithms for teaching support systems,” Transactions of
+     the Institute of Systems, Control and Information Engineers, vol. 36, no. 9, pp. 287–295,
+     2023. doi: 10.5687/iscie.36.287.
+[29] A. P. R., A. R. N., A. V., D. S., G. R. Malik, and J. K. R., “Vision-based gesture-controlled
+     servo motor positioning on raspberry pi using mediapipe and opencv,” in 2026 Interna-
+     tional Conference on Electronics and Renewable Systems (ICEARS), 2026.
+[30] MediaPipe Documentation. “Mediapipe face detection.” (2026), [Online]. Avail-
+     able: https : / / mediapipe . readthedocs . io / en / latest / solutions / face _
+     detection.html (visited on 10/20/2026).
+[31] TensorFlow Documentation. “Rnn conversion.” (2026), [Online]. Available: https :
+     / / github . com / tensorflow / tensorflow / blob / master / tensorflow / lite /
+     g3doc/models/convert/rnn.md (visited on 10/20/2026).
+[32] G. Casiez, N. Roussel, and D. Vogel, “One euro filter: A simple speed-based low-pass
+     filter for noisy input in interactive systems,” in Proceedings of the SIGCHI Conference on
+     Human Factors in Computing Systems, 2012, pp. 2527–2530. doi: 10.1145/2207676.
+     2208639.
+
+
+
+
+                                                                                              49
+                             BIOGRAFI PENULIS
+
+                                     ATHARIQ QUR’ANI FAJRI merupakan mahasiswa de-
+                               partemen Teknik Komputer, Fakultas Teknologi Elektro dan In-
+                               formatika Cerdas, Institut Teknologi Sepuluh Nopember (ITS),
+                               Surabaya. Penulis berasal dari Gresik, Jawa Timur, dan memi-
+                               liki ketertarikan dalam bidang teknologi, khususnya multime-
+                               dia, Internet of Things (IoT), serta robotika. Selama menem-
+                               puh pendidikan, penulis aktif mempelajari dan mengembangkan
+                               berbagai proyek berbasis teknologi, baik perangkat lunak maupun
+                               perangkat keras. Ketertarikan tersebut mendorong penulis untuk
+                               terus mengeksplorasi pemanfaatan teknologi dalam menciptakan
+                               solusi yang inovatif dan bermanfaat bagi masyarakat. Dalam
+penyusunan Tugas Akhir ini, penulis mengangkat topik pengembangan sistem Smart Hybrid
+Classroom dengan memanfaatkan teknologi computer vision, pengenalan gestur tangan, dan
+perangkat Raspberry Pi sebagai bentuk penerapan ilmu yang telah dipelajari selama masa perku-
+liahan. Penulis berharap ilmu dan pengalaman yang diperoleh selama menempuh pendidikan
+dapat menjadi bekal untuk terus berkembang, berkarya, dan memberikan kontribusi nyata melalui
+bidang teknologi.
+
+
+
+
+50
+

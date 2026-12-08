@@ -1,0 +1,5 @@
+no_gesture
+rotate_left
+rotate_right
+swipe_left
+swipe_right

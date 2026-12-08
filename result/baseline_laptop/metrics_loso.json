@@ -1,0 +1,132 @@
+{
+  "Devanka": {
+    "n_test": 50,
+    "acc": 0.98,
+    "per_class": {
+      "no_gesture": {
+        "n": 10,
+        "acc": 0.9
+      },
+      "rotate_left": {
+        "n": 10,
+        "acc": 1.0
+      },
+      "rotate_right": {
+        "n": 10,
+        "acc": 1.0
+      },
+      "swipe_left": {
+        "n": 10,
+        "acc": 1.0
+      },
+      "swipe_right": {
+        "n": 10,
+        "acc": 1.0
+      }
+    }
+  },
+  "Gilang": {
+    "n_test": 50,
+    "acc": 0.84,
+    "per_class": {
+      "no_gesture": {
+        "n": 10,
+        "acc": 0.6
+      },
+      "rotate_left": {
+        "n": 10,
+        "acc": 0.9
+      },
+      "rotate_right": {
+        "n": 10,
+        "acc": 1.0
+      },
+      "swipe_left": {
+        "n": 10,
+        "acc": 0.9
+      },
+      "swipe_right": {
+        "n": 10,
+        "acc": 0.8
+      }
+    }
+  },
+  "Panji": {
+    "n_test": 50,
+    "acc": 0.92,
+    "per_class": {
+      "no_gesture": {
+        "n": 10,
+        "acc": 0.7
+      },
+      "rotate_left": {
+        "n": 10,
+        "acc": 0.9
+      },
+      "rotate_right": {
+        "n": 10,
+        "acc": 1.0
+      },
+      "swipe_left": {
+        "n": 10,
+        "acc": 1.0
+      },
+      "swipe_right": {
+        "n": 10,
+        "acc": 1.0
+      }
+    }
+  },
+  "Yoga": {
+    "n_test": 50,
+    "acc": 0.58,
+    "per_class": {
+      "no_gesture": {
+        "n": 10,
+        "acc": 0.4
+      },
+      "rotate_left": {
+        "n": 10,
+        "acc": 0.7
+      },
+      "rotate_right": {
+        "n": 10,
+        "acc": 0.5
+      },
+      "swipe_left": {
+        "n": 10,
+        "acc": 0.8
+      },
+      "swipe_right": {
+        "n": 10,
+        "acc": 0.5
+      }
+    }
+  },
+  "Zaky": {
+    "n_test": 550,
+    "acc": 0.5327,
+    "per_class": {
+      "no_gesture": {
+        "n": 110,
+        "acc": 0.4727
+      },
+      "rotate_left": {
+        "n": 110,
+        "acc": 0.6364
+      },
+      "rotate_right": {
+        "n": 110,
+        "acc": 0.8818
+      },
+      "swipe_left": {
+        "n": 110,
+        "acc": 0.6364
+      },
+      "swipe_right": {
+        "n": 110,
+        "acc": 0.0364
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+\chapter*{ABSTRAK}
+\begin{center}
+  \large
+  \textbf{SISTEM KONTROL TELEVISI BERBASIS GESTUR TANGAN MENGGUNAKAN \emph{LSTM} PADA \emph{RASPBERRY PI}}
+\end{center}
+\addcontentsline{toc}{chapter}{ABSTRAK}
+% Menyembunyikan nomor halaman
+\thispagestyle{empty}
+
+\begin{flushleft}
+  \setlength{\tabcolsep}{0pt}
+  \bfseries
+  \begin{tabular}{ll@{\hspace{6pt}}l}
+  Nama Mahasiswa / NRP&:& Zaky Ahmad Septyan Pradana / 5024 23 1051\\
+  Departemen&:& Teknik Komputer FTEIC - ITS\\
+  Dosen Pembimbing&:& 1. Dr. Eko Mulyanto Yuniarno, S.T., M.T.\\
+  & & 2. Dr. Diah Puspito Wulandari, S.T., M.Sc.\\
+  \end{tabular}
+  \vspace{4ex}
+\end{flushleft}
+\textbf{Abstrak}
+
+% Isi Abstrak
+Perkembangan \emph{Human-Computer Interaction} (HCI) mendorong kebutuhan antarmuka yang lebih natural dan tanpa kontak fisik, khususnya pada perangkat rumah tangga. Penelitian ini mengusulkan sistem kontrol televisi berbasis gestur tangan dinamis menggunakan MediaPipe dan model Long Short-Term Memory (LSTM) yang diimplementasikan pada Raspberry Pi sebagai perangkat \emph{edge computing}. Sistem diawali dengan akuisisi video secara \emph{real-time} melalui kamera, kemudian dilanjutkan dengan deteksi tangan dan ekstraksi 21 titik \emph{landmark} oleh MediaPipe. Data \emph{landmark} pada setiap \emph{frame} direpresentasikan sebagai fitur sekuensial untuk diproses oleh LSTM dalam mengklasifikasikan gestur. Hasil klasifikasi dipetakan menjadi perintah televisi, seperti \emph{channel up}, \emph{channel down}, \emph{volume up}, dan \emph{volume down}, lalu dieksekusi melalui modul \emph{infrared} (IR) \emph{transmitter}. Pendekatan ini diharapkan menghasilkan kontrol televisi yang responsif, akurat, dan efisien pada sumber daya terbatas, sekaligus meningkatkan kenyamanan serta aksesibilitas pengguna dalam skenario \emph{smart home}.
+
+\vspace{2ex}
+\noindent
+\textbf{\indent Kata Kunci: \emph{Hand Gesture Recognition, MediaPipe, LSTM, Raspberry Pi, Infrared Control}}

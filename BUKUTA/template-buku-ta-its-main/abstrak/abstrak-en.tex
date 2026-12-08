@@ -1,0 +1,27 @@
+\chapter*{ABSTRACT}
+\begin{center}
+  \large
+  \textbf{TELEVISION CONTROL SYSTEM USING HAND GESTURE RECOGNITION BASED ON \emph{LSTM} ON \emph{RASPBERRY PI}}
+\end{center}
+% Menyembunyikan nomor halaman
+\thispagestyle{empty}
+
+\begin{flushleft}
+  \setlength{\tabcolsep}{0pt}
+  \bfseries
+  \begin{tabular}{lc@{\hspace{6pt}}l}
+  Student Name / NRP&: &Zaky Ahmad Septyan Pradana / 5024 23 1051\\
+  Department&: &Computer Engineering FTEIC - ITS\\
+  Advisor&: &1. Dr. Eko Mulyanto Yuniarno, S.T., M.T.\\
+  & & 2. Dr. Diah Puspito Wulandari, S.T., M.Sc.\\
+  \end{tabular}
+  \vspace{4ex}
+\end{flushleft}
+\textbf{Abstract}
+
+% Isi Abstrak
+The development of Human-Computer Interaction (HCI) has increased the demand for more natural and contactless interfaces, especially for household devices. This study designs and implements a dynamic hand gesture-based television control system using MediaPipe and a Long Short-Term Memory (LSTM) model on a Raspberry Pi as an edge computing device. The system captures video in real time through a camera, detects the hand and extracts 21 landmarks using MediaPipe, then reduces them into 31 features per frame forming a 30-frame sequence as the input to the LSTM model. The model was trained on a dataset of 750 sequences from five subjects with moderate augmentation and regularization, and evaluated using a subject-wise split protocol. The classification of five gesture classes is mapped to television commands and executed through an infrared (IR) transmitter module with an enabler mechanism and command locking to suppress unintended triggers. The results show that the model achieves a subject-wise test accuracy of 74\% on unseen subjects---considerably lower than the random-split accuracy (94.67\%), underscoring the importance of cross-subject evaluation---with the main limitations being the limited subject diversity of the training data and sensitivity to user distance. On the system side, the pipeline runs in real time at 16.5 FPS with an inference time of 1.60 ms per sequence; the system recognizes all four control gestures with 100\% accuracy for a known user, and 39 out of 40 end-to-end functional trials were successfully responded to by the television (97.5\% success rate). These results demonstrate that contactless television control based on hand gestures is feasible on resource-constrained hardware, with future work directed at broadening training-data diversity and improving robustness to distance variation.
+
+\vspace{2ex}
+\noindent
+\textbf{\indent Keywords: \emph{Hand Gesture Recognition, MediaPipe, LSTM, Raspberry Pi, Infrared Control}}

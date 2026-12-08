@@ -1,0 +1,204 @@
+% Ubah judul dan label berikut sesuai dengan yang diinginkan.
+\section{Result}
+\label{sec:hasil}
+
+This section evaluates the proposed gesture recognition system,
+focusing on the model's classification reliability, computational
+efficiency on the edge device, and robustness in real-world sequential
+interactions.
+
+\subsection{Model Training Performance}
+\label{subsec:training}
+
+The proposed LSTM model was trained to classify the 5 physical gesture
+sequences. The training process concluded with an early stopping
+mechanism to prevent model degradation, using a subject-wise split in
+which sequences from three subjects (A, B, C) were used for training
+and validation, and the two remaining subjects (D, E) were held out
+for testing. The
+training and validation curves are shown in Fig. \ref{fig:training}.
+
+\begin{figure} [ht]
+  \centering
+  \includegraphics[width=0.48\textwidth]{gambar/kurva-training.png}
+  \caption{Model training performance: accuracy and loss curves showing
+  convergence with minimal generalization gap.}
+  \label{fig:training}
+\end{figure}
+
+To illustrate the effect of the evaluation protocol, the model was
+also evaluated using a conventional random 80/20 split on the same
+dataset. The random split achieved an accuracy of 94.67\%, whereas the
+subject-wise split achieved only 74\% on the unseen test subject. This
+gap confirms that random splitting leaks identity information and does
+not reflect cross-user performance, underscoring the importance of the
+subject-wise protocol adopted in this study.
+
+\subsection{Gesture Classification Accuracy}
+\label{subsec:classification}
+
+Inferences were conducted using the unseen testing dataset comprising
+the held-out subject's sequences to robustly evaluate the model's
+predictive performance. The evaluation specifically highlights the
+performance of the deployed TFLite model, as it represents the exact
+architecture deployed on the Raspberry Pi edge device.
+
+Table \ref{tab:classificationreport} summarizes the per-class
+classification metrics on the subject-wise test set. The model
+maintained strong Precision, Recall, and F1-Scores for the four active
+gesture classes, while \emph{no\_gesture} is the weakest class in terms
+of precision (0.52) and \emph{swipe\_right} in terms of recall (0.50).
+Accuracy also varied substantially across test subjects (88\% on
+Subject D, 60\% on Subject E). Since the training set is dominated by a
+single subject (73\% of sequences), these results indicate that the
+main limitation is subject diversity rather than model capacity.
+
+\begin{table}[htbp]
+  \caption{Classification Report for the Deployed TFLite Model
+  (Subject-Wise Test Set)}
+  \label{tab:classificationreport}
+  \centering
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Gesture Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+    \midrule
+    \emph{no\_gesture} & 0.52 & 0.80 & 0.63 \\
+    \emph{rotate\_left} & 0.86 & 0.90 & 0.88 \\
+    \emph{rotate\_right} & 0.88 & 0.70 & 0.78 \\
+    \emph{swipe\_left} & 0.89 & 0.80 & 0.84 \\
+    \emph{swipe\_right} & 0.71 & 0.50 & 0.59 \\
+    \midrule
+    \textbf{Macro Average} & \textbf{0.77} & \textbf{0.74} & \textbf{0.74} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure} [ht]
+  \centering
+  \includegraphics[width=0.48\textwidth]{gambar/per-kelas-augmid.png}
+  \caption{Per-class precision, recall, and F1-score on the
+  subject-wise test set.}
+  \label{fig:perkelas}
+\end{figure}
+
+\subsection{Real-Time Performance on the Edge Device}
+\label{subsec:realtime}
+
+The ultimate viability of a contactless control system relies on its
+real-time responsiveness. The deployed pipeline runs at an average of
+16.5 FPS (15--18 FPS) when a hand is detected, exceeding the 15 FPS
+real-time target, with a TFLite inference time of only 1.60 ms per
+sequence. The heaviest processing stage is MediaPipe landmark
+detection, not model inference. Interestingly, the frame rate drops to
+7--11 FPS when no hand is present, because MediaPipe runs full palm
+detection over the entire frame before any hand is tracked.
+
+\begin{figure} [ht]
+  \centering
+  \includegraphics[width=0.48\textwidth]{gambar/tampilan-fps.png}
+  \caption{Frame rate comparison: hand detected (left, 16 FPS) versus
+  no hand detected (right, 7 FPS).}
+  \label{fig:fps}
+\end{figure}
+
+\begin{table}[htbp]
+  \caption{Real-Time Processing Performance on Edge Device}
+  \label{tab:fps}
+  \centering
+  \footnotesize
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Metric} & \textbf{Mean} & \textbf{Min--Max} & \textbf{Note} \\
+    \midrule
+    Speed, hand (FPS) & 16.5 & 15--18 & real-time met \\
+    Speed, no hand (FPS) & 9 & 7--11 & palm detection \\
+    Inference latency (ms) & 1.60 & -- & per 30-frame seq. \\
+    Trigger latency (ms) & 3.4 & 3.2--3.6 & per command \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+For a known user at a valid distance, the system recognized all four
+control gestures with 100\% accuracy over 60 trials (15 per gesture),
+with an average confidence above 0.98. Figure \ref{fig:tampilan} shows
+the real-time program interface for the four gestures.
+
+\begin{figure} [ht]
+  \centering
+  \includegraphics[width=0.48\textwidth]{gambar/tampilan-program-grid.png}
+  \caption{Real-time gesture recognition interface on the Raspberry Pi
+  for the four gestures (clockwise from top-left: \emph{swipe\_right},
+  \emph{swipe\_left}, \emph{rotate\_right}, \emph{rotate\_left}).}
+  \label{fig:tampilan}
+\end{figure}
+
+\subsection{Functional Television Control}
+\label{subsec:functional}
+
+End-to-end functional testing (10 trials per gesture) achieved a 97.5\%
+success rate: 39 of 40 commands were correctly responded to by the
+television, with an internal trigger latency of 3.4 ms per command
+(Table \ref{tab:functional}). The single failure occurred on
+\emph{swipe\_right}, which was not recognized and thus fell into the
+\emph{no\_gesture} class so that no command was sent---a safe passive
+rejection rather than a wrong command, consistent with the variation
+test findings that \emph{swipe\_right} is the most failure-prone
+gesture. The hold-to-repeat mechanism was
+validated, allowing repeated command transmission while the gesture is
+held. However, we also observed 2--3 unintended repeated commands when
+the user intended a single command, because the 0.8 s repeat interval
+is shorter than the user's reaction time to lower the hand.
+
+\begin{table}[htbp]
+  \caption{End-to-End Functional Control Results}
+  \label{tab:functional}
+  \centering
+  \begin{tabular}{lccc}
+    \toprule
+    \textbf{Gesture} & \textbf{Trials} & \textbf{Success} & \textbf{Latency (ms)} \\
+    \midrule
+    \emph{swipe\_right} & 10 & 9 & 3.6 \\
+    \emph{swipe\_left} & 10 & 10 & 3.2 \\
+    \emph{rotate\_right} & 10 & 10 & 3.2 \\
+    \emph{rotate\_left} & 10 & 10 & 3.3 \\
+    \midrule
+    \textbf{Total / Mean} & \textbf{40} & \textbf{39 (97.5\%)} & \textbf{3.4} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Sensitivity to User Distance}
+\label{subsec:distance}
+
+An important finding emerged during real-time testing: when the user
+performed gestures at approximately 0.5 m from the camera,
+\emph{swipe\_right} was consistently misclassified as
+\emph{swipe\_left} with high confidence (up to 99\%), while the other
+three gestures remained correct. Investigation of the raw feature
+sequences revealed that the fingertip-to-wrist distance features were
+2.5--3 times larger than in the training data (z-scores of 3--14),
+because MediaPipe landmark coordinates are normalized to the frame
+size. This indicates that the user's hand appeared much larger in the
+frame than anything seen during training (training distance:
+1.0--2.5 m). Moving back to a distance of at least 1.0 m immediately
+restored correct recognition for all gestures.
+
+The \emph{rotate} gestures were unaffected because they rely on
+angular features that are robust to scale, whereas \emph{swipe}
+gestures depend strongly on distance features. This finding implies
+that the system has a valid operating distance range matching the
+training data (approximately 1.0--2.5 m), and that a confidence
+threshold alone is insufficient to reject out-of-range inputs.
+
+\subsection{False Positive Resistance}
+\label{subsec:falsepositive}
+
+During a 15-minute free-movement test, the system recorded 11 command
+triggers, of which 8 (73\%) were correctly rejected as
+\emph{no\_gesture} and 3 (27\%) were false positives classified as
+\emph{swipe\_right}. Root-cause analysis showed that the problem was
+not gesture classification but the enabler pose detection: a hand
+holding a phone in front of the camera was read as a thumbs-up,
+activating control mode unintentionally. This finding motivated the
+redesign of the command-locking mechanism described in Section
+\ref{subsec:edge}.

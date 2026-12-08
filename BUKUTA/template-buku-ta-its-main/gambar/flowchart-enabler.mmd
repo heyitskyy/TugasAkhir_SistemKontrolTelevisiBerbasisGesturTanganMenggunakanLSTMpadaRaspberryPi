@@ -1,0 +1,16 @@
+stateDiagram-v2
+    [*] --> IDLE : Program dimulai
+    IDLE : Mode IDLE<br/>tidak memicu perintah
+    AKTIF : Mode AKTIF<br/>siap menerima gestur
+    LOCKED : Mode LOCKED<br/>perintah terkunci aktif
+
+    IDLE --> AKTIF : thumbs-up tahan >= 1 detik
+    IDLE --> IDLE : selain itu tidak memicu apa pun
+
+    AKTIF --> LOCKED : gestur terdeteksi stabil<br/>(4 dari 7 voting, threshold per kelas, margin top-2)
+    AKTIF --> AKTIF : gestur belum stabil atau tangan masih terdeteksi
+    AKTIF --> IDLE : tangan hilang > 1,5 detik
+
+    LOCKED --> LOCKED : kirim perintah berulang tiap 0,8 detik<br/>(hold-to-repeat) selama gestur dipertahankan
+    LOCKED --> AKTIF : thumbs-up lagi membuka kunci
+    LOCKED --> IDLE : tangan hilang > 1,5 detik

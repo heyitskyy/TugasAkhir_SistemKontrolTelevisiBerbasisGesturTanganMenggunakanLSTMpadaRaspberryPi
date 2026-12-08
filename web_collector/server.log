@@ -1,0 +1,11 @@
+============================================================
+  WEB DATA COLLECTOR - Gesture TA ITS (Mode Laptop)
+  Penyimpanan: D:\TA_Gesture\dataset_laptop
+  (Terpisah dari dataset Raspi - Fresh Start)
+  Buka Browser: http://localhost:5000
+  Arsitektur: MJPEG Stream (tanpa WebSocket)
+  Sequence ID berikutnya: #666
+  Statistik dataset laptop: {'swipe_right': 130, 'swipe_left': 130, 'rotate_right': 130, 'rotate_left': 130, 'no_gesture': 130}
+============================================================
+ * Serving Flask app 'app'
+ * Debug mode: off
