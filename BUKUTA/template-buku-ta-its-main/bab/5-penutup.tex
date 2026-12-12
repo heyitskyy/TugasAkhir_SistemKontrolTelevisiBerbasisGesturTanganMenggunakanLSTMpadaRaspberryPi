@@ -36,4 +36,6 @@ Untuk pengembangan lebih lanjut pada penelitian ini, dapat diberikan saran sebag
 
   \item Penyetelan parameter mekanisme \emph{hold-to-repeat} perlu mempertimbangkan kenyamanan pengguna. Pada pengujian fungsional ditemukan perintah berulang yang tidak disengaja (2--3 perintah terkirim ketika pengguna bermaksud mengirim satu perintah) karena interval \emph{repeat} 0,8 detik lebih singkat daripada waktu reaksi pengguna untuk menurunkan tangan. Penambahan jeda \emph{grace} sebelum pengulangan pertama (misalnya 1,5--2,0 detik) atau pembesaran interval \emph{repeat} dapat mengurangi kejadian tersebut tanpa menghilangkan manfaat fitur.
 
+  \item Fungsionalitas sistem dapat ditingkatkan dengan mengintegrasikan basis data kode \emph{remote} universal, seperti IrDB atau kumpulan konfigurasi LIRC, yang menyediakan kode inframerah untuk berbagai merek dan model televisi. Dengan integrasi ini, pengguna dapat langsung memilih merek dan model televisi tanpa perlu merekam kode \emph{remote} terlebih dahulu, sehingga proses penyiapan sistem menjadi lebih praktis. Mode rekam manual yang telah diterapkan pada penelitian ini tetap dipertahankan sebagai cadangan untuk merek atau model televisi yang belum tercakup dalam basis data tersebut.
+
 \end{enumerate}

@@ -34,11 +34,13 @@
 
 \subsection{Mapping Command}
 
-\indent Hasil klasifikasi gestur kemudian dipetakan menjadi perintah tertentu, yaitu channel up, channel down, volume up, dan volume down. Perancangan sistem sengaja dibuat tidak bergantung pada merek televisi tertentu (\emph{TV-agnostic}). Kode sinyal inframerah untuk setiap perintah tidak di-\emph{hardcode} ke dalam program, melainkan disimpan sebagai berkas terpisah yang diperoleh dengan merekam sinyal \emph{remote control} asli melalui modul IR \emph{receiver}. Dengan demikian, apabila sistem digunakan pada televisi yang berbeda, pengguna cukup merekam ulang kode keempat tombol target dari \emph{remote} televisi tersebut tanpa perlu mengubah kode program.
+\indent Hasil klasifikasi gestur kemudian dipetakan menjadi perintah tertentu, yaitu channel up, channel down, volume up, dan volume down. Setiap perintah direpresentasikan oleh sebuah kode inframerah. Sebagaimana dijelaskan pada Bab 2, yang membedakan satu perintah dengan perintah lainnya bukanlah frekuensi atau panjang gelombang inframerah, melainkan pola kode digitalnya: pada remote yang sama, tombol \emph{volume up} dan \emph{volume down} dipancarkan pada panjang gelombang dan frekuensi pembawa yang identik, tetapi membawa kode perintah yang berbeda; sedangkan tombol \emph{power} pada remote dua merek televisi yang berbeda dapat berbeda pula pada protokol dan alamat perangkatnya.
+
+\indent Perancangan sistem sengaja dibuat tidak bergantung pada merek televisi tertentu (\emph{TV-agnostic}). Kode sinyal inframerah untuk setiap perintah tidak di-\emph{hardcode} ke dalam program, melainkan disimpan sebagai berkas terpisah yang diperoleh dengan merekam sinyal \emph{remote control} asli melalui modul IR \emph{receiver}. Karena perbedaan perintah murni terletak pada pola kodenya, satu modul IR yang sama dapat meniru remote apa pun. Dengan demikian, apabila sistem digunakan pada televisi yang berbeda, pengguna cukup merekam ulang kode keempat tombol target dari \emph{remote} televisi tersebut tanpa perlu mengubah kode program.
 
 \subsection{IR Transmitter}
 
-\indent Perintah yang telah dipetakan diteruskan ke modul IR \emph{transmitter} yang dikendalikan oleh Raspberry Pi melalui pin GPIO 17. Modul ini berfungsi sebagai perangkat output yang mengirimkan sinyal inframerah ke televisi dengan cara meniru sinyal yang dihasilkan oleh \emph{remote control} televisi, sehingga setiap gestur yang dikenali sistem diterjemahkan menjadi kode sinyal IR yang sesuai dengan perintah yang dituju.
+\indent Perintah yang telah dipetakan diteruskan ke modul IR \emph{transmitter} yang dikendalikan oleh Raspberry Pi melalui pin GPIO 17. Modul ini berfungsi sebagai perangkat output yang mengirimkan sinyal inframerah ke televisi dengan cara meniru sinyal yang dihasilkan oleh \emph{remote control} televisi. Secara teknis, LED inframerah pada modul memancarkan cahaya pada panjang gelombang $\approx$940 nm yang dimodulasikan pada frekuensi pembawa $\approx$38 kHz, kemudian dinyalakan dan dimatikan mengikuti pola pulsa kode perintah yang direkam sebelumnya, sehingga keluaran yang dihasilkan identik dengan sinyal dari \emph{remote} asli. Dengan cara ini, setiap gestur yang dikenali sistem diterjemahkan menjadi kode sinyal IR yang sesuai dengan perintah yang dituju, dan televisi menerimanya sebagaimana menerima sinyal dari \emph{remote control} bawaannya.
 
 \subsection{Televisi}
 
@@ -126,7 +128,7 @@ Untuk meningkatkan kualitas dataset, pengambilan data dilakukan dengan variasi k
 
 \subsection{Kelas Gestur dan Definisi Operasional}
 
-\indent Sistem mengenali lima kelas gestur yang dipetakan menjadi perintah kontrol televisi. Rincian setiap kelas beserta perintah yang dipicunya ditunjukkan pada Tabel \ref{tab:kelas-gestur-definisi}.
+\indent Sistem mengenali lima kelas gestur yang dipetakan menjadi perintah kontrol televisi. Penelitian ini sengaja menggunakan gestur \emph{dinamis}, bukan pose statis, karena perintah kontrol televisi yang menjadi sasaran---yaitu \emph{swipe} untuk mengganti channel dan \emph{rotate} untuk mengatur volume---merupakan gerakan yang maknanya baru muncul dari urutan perubahan posisi tangan antar waktu, sehingga tidak dapat diwakili oleh satu pose tunggal. Pemilihan gestur dinamis ini pula yang menuntut penggunaan model pemroses sekuens seperti LSTM. Meskipun demikian, pose statis tetap dimanfaatkan untuk fungsi yang sesuai sifatnya, yaitu pose \emph{thumbs-up} sebagai \emph{enabler} untuk mengaktifkan mode kontrol. Rincian setiap kelas beserta perintah yang dipicunya ditunjukkan pada Tabel \ref{tab:kelas-gestur-definisi}.
 
 \begin{table}[H]
     \centering
@@ -211,27 +213,16 @@ Untuk meningkatkan kualitas dataset, pengambilan data dilakukan dengan variasi k
 
 \section{Perancangan Model Klasifikasi}
 
-\indent Model klasifikasi gestur dirancang berbasis Long Short-Term Memory (LSTM) karena kemampuannya menangkap dependensi temporal pada data sekuensial. Arsitektur model final terdiri atas dua lapisan LSTM bertumpuk dengan 64 unit pada lapisan pertama dan 32 unit pada lapisan kedua, diikuti satu lapisan \emph{dense} berukuran 32 dan lapisan keluaran \emph{softmax} berukuran lima (satu unit untuk setiap kelas gestur). Total parameter yang dapat dilatih berjumlah 38.213, cukup ringan untuk dijalankan pada Raspberry Pi setelah dikonversi ke format TensorFlow Lite. Rincian arsitektur model dirangkum pada Tabel \ref{tab:arsitektur-model}.
+\indent Model klasifikasi gestur dirancang berbasis Long Short-Term Memory (LSTM) karena kemampuannya menangkap dependensi temporal pada data sekuensial. Arsitektur model final terdiri atas dua lapisan LSTM bertumpuk dengan 64 unit pada lapisan pertama dan 32 unit pada lapisan kedua, diikuti satu lapisan \emph{dense} berukuran 32 dan lapisan keluaran \emph{softmax} berukuran lima (satu unit untuk setiap kelas gestur). Total parameter yang dapat dilatih berjumlah 38.213, cukup ringan untuk dijalankan pada Raspberry Pi setelah dikonversi ke format TensorFlow Lite. Rincian arsitektur model ditunjukkan pada Gambar \ref{fig:arsitektur-model}.
 
-\begin{table}[H]
+\begin{figure}[H]
     \centering
+    \includegraphics[width=\textwidth]{gambar/LSTM.jpeg}
     \caption{Arsitektur Model LSTM untuk Klasifikasi Gestur}
-    \label{tab:arsitektur-model}
-    \begin{tabular}{|l|l|l|}
-        \hline
-        \textbf{Lapisan} & \textbf{Konfigurasi} & \textbf{Keluaran} \\ \hline
-        Masukan & -- & (30, 31): 30 \emph{frame}, masing-masing 31 fitur \\ \hline
-        LSTM 1 & 64 unit, meneruskan seluruh sekuens & (30, 64): 64 nilai per \emph{frame} \\ \hline
-        Dropout 1 & laju 0,4 & (30, 64): bentuk tidak berubah \\ \hline
-        LSTM 2 & 32 unit & (32,): 32 nilai ringkasan satu sekuens \\ \hline
-        Dropout 2 & laju 0,4 & (32,): bentuk tidak berubah \\ \hline
-        Dense & 32 unit, aktivasi ReLU & (32,): 32 nilai \\ \hline
-        Dropout 3 & laju 0,3 & (32,): bentuk tidak berubah \\ \hline
-        Dense (keluaran) & 5 unit, aktivasi \emph{softmax} & (5,): 5 skor keyakinan, satu per kelas \\ \hline
-    \end{tabular}
-\end{table}
+    \label{fig:arsitektur-model}
+\end{figure}
 
-\indent Cara membaca kolom Keluaran pada Tabel \ref{tab:arsitektur-model}: pasangan angka $(a, b)$ menyatakan $a$ \emph{frame} dengan $b$ nilai pada setiap \emph{frame}, sedangkan satu angka $(a,)$ menyatakan $a$ nilai untuk seluruh sekuens. Dengan demikian, alur data pada model dapat dibaca sebagai berikut: satu sekuens berisi 30 \emph{frame} dengan 31 fitur per \emph{frame} masuk ke LSTM pertama dan diproses menjadi 64 nilai per \emph{frame}, kemudian LSTM kedua merangkum seluruh sekuens menjadi 32 nilai, dan lapisan keluaran mengubahnya menjadi lima skor keyakinan. Skor tertinggi menunjukkan gestur yang dikenali model. Total parameter yang dapat dilatih berjumlah 38.213, dan regularisasi diterapkan pada tiga titik dropout (setelah LSTM pertama, setelah LSTM kedua, dan sebelum lapisan keluaran) agar model tidak terlalu menghafal pola spesifik subjek latih.
+\indent Cara membaca keluaran tiap blok pada Gambar \ref{fig:arsitektur-model}: pasangan angka $(a, b)$ menyatakan $a$ \emph{frame} dengan $b$ nilai pada setiap \emph{frame}, sedangkan satu angka $(a,)$ menyatakan $a$ nilai untuk seluruh sekuens. Dengan demikian, alur data pada model dapat dibaca sebagai berikut: satu sekuens berisi 30 \emph{frame} dengan 31 fitur per \emph{frame} masuk ke LSTM pertama dan diproses menjadi 64 nilai per \emph{frame}, kemudian LSTM kedua merangkum seluruh sekuens menjadi 32 nilai, dan lapisan keluaran mengubahnya menjadi lima skor keyakinan. Skor tertinggi menunjukkan gestur yang dikenali model. Total parameter yang dapat dilatih berjumlah 38.213, dan regularisasi diterapkan pada tiga titik dropout (setelah LSTM pertama, setelah LSTM kedua, dan sebelum lapisan keluaran) agar model tidak terlalu menghafal pola spesifik subjek latih.
 
 \indent Untuk meningkatkan kemampuan generalisasi terhadap subjek yang tidak dikenal, model dilatih dengan regularisasi moderat yang terdiri atas \emph{dropout} pada tiga titik (0,4; 0,4; dan 0,3) serta \emph{L2 penalty} dengan bobot $1 \times 10^{-4}$. Data latih diperluas menggunakan augmentasi sekuens sebanyak dua kali lipat, meliputi \emph{noise injection}, \emph{time-warping}, dan penskalaan amplitudo fitur. Konfigurasi ini dipilih berdasarkan eksperimen perbandingan beberapa tingkat regularisasi, yang menunjukkan bahwa regularisasi yang terlalu agresif justru menyebabkan \emph{underfitting}, sedangkan tanpa regularisasi menyebabkan \emph{overfitting} terhadap subjek latih.
 
